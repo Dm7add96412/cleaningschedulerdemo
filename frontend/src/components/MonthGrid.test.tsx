@@ -96,6 +96,18 @@ describe('MonthGrid', () => {
     expect(screen.queryByRole('button', { name: 'Holiday' })).not.toBeInTheDocument();
   });
 
+  it.each(['location', 'employee'] as const)(
+    'filters the %s summaries down to the days with unfilled shifts',
+    (view) => {
+      renderGrid({ view, onlyUnfilled: true });
+      expect(cell('2026-12-01')).toHaveTextContent('1 unfilled');
+      expect(cell('2026-12-01')).not.toHaveTextContent(/shifts|working/);
+      expect(within(cell('2026-12-01')).getByLabelText('Has unfilled shifts')).toBeInTheDocument();
+      // Everything on 2.12 is filled, even though someone is absent that day.
+      expect(cell('2026-12-02')).not.toHaveTextContent(/shift|working|unfilled/);
+    },
+  );
+
   it('can show only the chosen shifts that still need people', () => {
     renderGrid({ focus: 2, onlyUnfilled: true });
     expect(cardIds()).toEqual(['12']);

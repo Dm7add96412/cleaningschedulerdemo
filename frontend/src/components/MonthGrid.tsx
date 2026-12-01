@@ -31,14 +31,26 @@ export function MonthGrid(props: Props) {
 
   const absencesOn = (day: string) => schedule.absences.filter((a) => a.startDate <= day && day <= a.endDate);
 
+  const unfilledDot = <span className={styles.dot} role="img" aria-label="Has unfilled shifts" />;
+
   function summary(day: string, shifts: ShiftDto[]) {
+    const open = shifts.filter((s) => shiftStatus(s) !== 'filled').length;
+    // Filtered: only the days that need attention, in either view.
+    if (props.onlyUnfilled) {
+      if (open === 0) return null;
+      return (
+        <p className={styles.summary}>
+          {open} unfilled
+          {unfilledDot}
+        </p>
+      );
+    }
     if (view === 'location') {
       if (shifts.length === 0) return null;
-      const open = shifts.filter((s) => shiftStatus(s) !== 'filled').length;
       return (
         <p className={styles.summary}>
           {plural(shifts.length, 'shift')} · {open} unfilled
-          {open > 0 && <span className={styles.dot} role="img" aria-label="Has unfilled shifts" />}
+          {open > 0 && unfilledDot}
         </p>
       );
     }
