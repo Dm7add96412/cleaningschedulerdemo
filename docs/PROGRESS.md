@@ -14,7 +14,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 6 | Scheduling rules, suggestions, assignments | ✅ | 97/97 tests pass, type check clean. |
 | 7 | Sick leave and holiday | ✅ | 123/123 tests pass, type check clean. |
 | 8 | Demo seed data | ✅ | Tests pass. Full weeks give each employee 19–24 h. |
-| 9 | Docker setup on one address | ⬜ | |
+| 9 | Docker setup on one address | ✅ | All three services healthy; API works through http://localhost:8080. |
 | 10 | Frontend basics and login page | ⬜ | |
 | 11 | Toolbar and week view | ⬜ | |
 | 12 | Month view | ⬜ | |

@@ -385,11 +385,11 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `web`, built from the repo-root context with `frontend/Dockerfile`, published as `8080:80`, with `depends_on: api`.
   - `nginx.conf`: `location /api/ { proxy_pass http://api:3000; }` and `location / { try_files $uri /index.html; }`.
 
-- [ ] **Step 1:** Run `docker compose up --build -d`.
-- [ ] **Step 2:** Run `curl -s http://localhost:8080/api/health`. Expected: `{"status":"ok"}`.
-- [ ] **Step 3:** Run `curl -s -c c.txt -H "Content-Type: application/json" -d "{\"email\":\"manager@cleaning.demo\",\"password\":\"REMOVED\"}" http://localhost:8080/api/auth/login`, then `curl -s -b c.txt "http://localhost:8080/api/schedule?from=2026-11-30&to=2026-12-06"`. Expected: a user with `role: "manager"`, then a schedule with 43 shifts.
-- [ ] **Step 4:** Run `docker compose restart api`, then check the logs. Expected: the seed is skipped (no duplicate users).
-- [ ] **Step 5:** Commit with `chore(docker): api image, nginx single-origin proxy`.
+- [x] **Step 1:** Run `docker compose up --build -d`.
+- [x] **Step 2:** Run `curl -s http://localhost:8080/api/health`. Expected: `{"status":"ok"}`.
+- [x] **Step 3:** Run `curl -s -c c.txt -H "Content-Type: application/json" -d "{\"email\":\"manager@cleaning.demo\",\"password\":\"REMOVED\"}" http://localhost:8080/api/auth/login`, then `curl -s -b c.txt "http://localhost:8080/api/schedule?from=2026-11-30&to=2026-12-06"`. Expected: a user with `role: "manager"`, then a schedule with 43 shifts.
+- [x] **Step 4:** Run `docker compose restart api`, then check the logs. Expected: the seed is skipped (no duplicate users).
+- [x] **Step 5:** Commit with `chore(docker): api image, nginx single-origin proxy`.
 
 ### Task 10: Frontend foundation: API client, calendar maths, URL state, login
 
