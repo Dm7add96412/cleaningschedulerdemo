@@ -33,7 +33,6 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Task 8: the demo schedule prefers each employee's home locations, as the spec asks. Full weeks give each person 19–24 hours.
 - Task 9: the API and web ports are also open on `127.0.0.1` only. All three services have healthchecks.
 - Task 10: React Router 7 instead of 6, because version 6 had security advisories. Vite 8 instead of 5, to match Vitest 5.
-- Task 11: the Employee view has an extra **Open shifts** row. Without it, employees couldn't see unfilled shifts in their default view.
 - Task 15: fixed the toolbar so it fits narrow screens.
 - Final review: in Month view with All selected, the unfilled button now filters the days. Before, it did nothing. The frontend now has 73 tests.
 - After the plan: the database password and the login signing key are read from a required `.env` file, with no built-in fallback. Starting the app now takes one extra step, so it differs from the spec's one-command setup. Both old values were also removed from the Git history.
@@ -41,6 +40,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - After the plan: the manager's password is a required `.env` setting (`MANAGER_PASSWORD`). The old one was replaced and removed from the Git history. The employee passwords stay public, because the login page offers them.
 - After the plan: added a left sidebar, which differs from the spec's layout. The Location and Employee views are at the top under **Views**, and the user name and **Log out** are at the bottom. The app name stays in the top bar. On phones the sidebar sits above the calendar.
 - After the plan: the unfilled button is red with a warning sign, and unfilled shifts have a red dashed border and light red stripes instead of the spec's grey. Half-filled shifts stay amber.
-- After the plan: **Open shifts** is now its own view in the sidebar, for the manager and employees, replacing the extra row in the Employee view. It lists empty and half-filled shifts by week or month. The unfilled button now appears in the Location view only.
-- After the plan: the **Open shifts** sidebar button shows a red warning sign when the week or month being viewed has empty or half-filled shifts.
+- After the plan: there is no list of open shifts of its own (the extra row from Task 11, later a separate view, was removed on request). Everyone, employees included, sees open shifts in the Location view.
+- After the plan: the **Location** sidebar button shows a red warning sign when the week or month being viewed has empty or half-filled shifts.
+- After the plan: clicking an employee's name opens **Mark absent** directly, without the spec's menu in between. The unfilled button is in the Location view only.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

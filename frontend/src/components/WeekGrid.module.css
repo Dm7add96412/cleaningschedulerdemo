@@ -64,11 +64,8 @@
   background: #eff6ff;
 }
 
-.menuContainer {
-  position: relative;
-}
-
 .name {
+  align-self: flex-start;
   padding: 0;
   border: 0;
   background: none;
@@ -77,27 +74,7 @@
   text-decoration: underline dotted;
 }
 
-.menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 5;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
-  white-space: nowrap;
-}
-
-.menu button {
-  border: 0;
-}
-
-.empty {
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+.name:hover {
+  color: var(--accent);
+  text-decoration-style: solid;
 }

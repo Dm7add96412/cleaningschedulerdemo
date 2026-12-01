@@ -25,7 +25,7 @@ export function useCalendarParams(role: Role): CalendarParams {
   const date = search.get('date');
   const focus = Number(search.get('focus'));
   const state: CalendarState = {
-    view: oneOf(search.get('view'), ['location', 'employee', 'open'], role === 'manager' ? 'location' : 'employee'),
+    view: oneOf(search.get('view'), ['location', 'employee'], role === 'manager' ? 'location' : 'employee'),
     range: oneOf(search.get('range'), ['week', 'month'], 'week'),
     date: isDate(date) ? date : format(new Date(), 'yyyy-MM-dd'),
     focus: Number.isInteger(focus) && focus > 0 ? focus : 'all',

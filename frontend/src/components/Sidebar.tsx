@@ -9,7 +9,6 @@ import { WarningSign } from './WarningSign';
 const VIEWS: [View, string][] = [
   ['location', 'Location'],
   ['employee', 'Employee'],
-  ['open', 'Open shifts'],
 ];
 
 /** The calendar's views at the top; who is logged in, and the way out, at the bottom. */
@@ -32,11 +31,11 @@ export function Sidebar({ me }: { me: UserDto }) {
             key={view}
             type="button"
             aria-pressed={params.view === view}
-            aria-describedby={view === 'open' && warn ? 'open-shifts-warning' : undefined}
+            aria-describedby={view === 'location' && warn ? 'open-shifts-warning' : undefined}
             onClick={() => params.set({ view })}
           >
             {label}
-            {view === 'open' && warn && <WarningSign className={styles.warning} />}
+            {view === 'location' && warn && <WarningSign className={styles.warning} />}
           </button>
         ))}
         {/* Read out with the button, for those who cannot see the sign. */}

@@ -40,21 +40,17 @@ describe('AppShell sidebar', () => {
     mockFetch(scheduleOf());
   });
 
-  it('has the three views under a Views title', () => {
+  it('has the Location and Employee views under a Views title', () => {
     renderShell();
     expect(within(sidebar()).getByRole('heading', { name: 'Views' })).toBeInTheDocument();
     const views = within(sidebar()).getByRole('navigation', { name: 'Views' });
-    expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Location',
-      'Employee',
-      'Open shifts',
-    ]);
+    expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual(['Location', 'Employee']);
   });
 
   it('puts the views first and the user name and Log out last', () => {
     renderShell();
     const [top, bottom] = [sidebar().firstElementChild!, sidebar().lastElementChild!];
-    expect(top).toHaveTextContent(/^ViewsLocationEmployeeOpen shifts$/);
+    expect(top).toHaveTextContent(/^ViewsLocationEmployee$/);
     expect(bottom).toHaveTextContent('Tiina Lehtonen (manager)');
     expect(within(bottom as HTMLElement).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
@@ -87,13 +83,11 @@ describe('AppShell sidebar', () => {
   });
 
   it.each([
-    ['the manager', manager],
-    ['an employee', sanna],
-  ])('lets %s open the Open shifts view, and keeps it from the address', async (_label, me) => {
-    renderShell(me);
-    await userEvent.click(viewButton('Open shifts'));
-    expect(viewButton('Open shifts')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('address')).toHaveTextContent('view=open');
+    ['the manager', manager, 'Location'],
+    ['an employee', sanna, 'Employee'],
+  ])('shows %s the usual view for an old link to the removed Open shifts view', (_label, me, current) => {
+    renderShell(me, '/?view=open');
+    expect(viewButton(current)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('logs out and goes to the login page', async () => {
@@ -106,12 +100,12 @@ describe('AppShell sidebar', () => {
   });
 });
 
-describe('the warning on the Open shifts button', () => {
+describe('the warning on the Location button', () => {
   const filled = makeShift(1, 1, '2026-12-01', [2]);
   const unfilled = makeShift(2, 1, '2026-12-02');
   const partial = makeShift(3, 1, '2026-12-02', [2], { requiredStaff: 2 });
 
-  const sign = () => viewButton('Open shifts').querySelector('svg');
+  const sign = () => viewButton('Location').querySelector('svg');
 
   /** Renders, then waits for the schedule, so that "no sign" is not just "not loaded yet". */
   async function renderWith(shifts: ShiftDto[], url = '/?date=2026-12-01', me = manager) {
@@ -130,16 +124,16 @@ describe('the warning on the Open shifts button', () => {
     expect(sign()).toBeInTheDocument();
     expect(sign()).toHaveAttribute('aria-hidden', 'true');
     // The button keeps its name; the warning is read out as its description.
-    expect(viewButton('Open shifts')).toHaveAccessibleDescription('There are open shifts');
+    expect(viewButton('Location')).toHaveAccessibleDescription('There are open shifts');
   });
 
   it('is absent when every shift is filled', async () => {
     await renderWith([filled]);
     expect(sign()).not.toBeInTheDocument();
-    expect(viewButton('Open shifts')).toHaveAccessibleDescription('');
+    expect(viewButton('Location')).toHaveAccessibleDescription('');
   });
 
-  it('is shown to employees too, and only on the Open shifts button', async () => {
+  it('is shown to employees too, and only on the Location button', async () => {
     await renderWith([unfilled], '/?date=2026-12-01', sanna);
     expect(sign()).toBeInTheDocument();
     expect(sidebar().querySelectorAll('svg')).toHaveLength(1);

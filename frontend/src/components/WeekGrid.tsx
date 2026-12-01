@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { dayHeader, formatHours, shiftHours, shiftStatus, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
-import { EmployeeMenu } from './EmployeeMenu';
 import { ShiftCard } from './ShiftCard';
 import styles from './WeekGrid.module.css';
 
@@ -16,8 +15,8 @@ interface Props {
   onlyUnfilled: boolean;
   onShiftClick(shiftId: number): void;
   onAbsenceClick(absence: AbsenceDto): void;
-  /** Given only for the manager, whose employee names open a menu. */
-  onEmployeeMenu?(employeeId: number): void;
+  /** Given only for the manager, who can click a name to mark that employee absent. */
+  onMarkAbsent?(employeeId: number): void;
 }
 
 interface Row {
@@ -61,14 +60,22 @@ export function WeekGrid(props: Props) {
     const hours = schedule.shifts
       .filter((s) => days.includes(s.date) && isAssigned(s))
       .reduce((sum, s) => sum + shiftHours(s), 0);
-    const onMenu = props.onEmployeeMenu;
+    const { onMarkAbsent } = props;
     return {
       key: `employee-${employee.id}`,
       own: employee.id === me.id,
       header: (
         <>
-          {onMenu ? (
-            <EmployeeMenu name={employee.name} onMarkAbsent={() => onMenu(employee.id)} />
+          {onMarkAbsent ? (
+            <button
+              type="button"
+              className={styles.name}
+              title="Mark absent…"
+              aria-haspopup="dialog"
+              onClick={() => onMarkAbsent(employee.id)}
+            >
+              {employee.name}
+            </button>
           ) : (
             <span>{employee.name}</span>
           )}
@@ -103,32 +110,14 @@ export function WeekGrid(props: Props) {
     return ordered.map(employeeRow);
   };
 
-  const openShifts = schedule.shifts.filter((s) => days.includes(s.date) && shiftStatus(s) !== 'filled');
-  const openRows = (): Row[] => [
-    {
-      key: 'open',
-      header: 'Open shifts',
-      cell: (day) =>
-        cards(
-          openShifts.filter((s) => s.date === day),
-          true,
-        ),
-    },
-  ];
-
-  const rows = { location: locationRows, employee: employeeRows, open: openRows }[view]();
-  const corner = { location: 'Location', employee: 'Employee', open: 'Shifts' }[view];
-
-  if (view === 'open' && openShifts.length === 0) {
-    return <p className={styles.empty}>No open shifts this week.</p>;
-  }
+  const rows = view === 'location' ? locationRows() : employeeRows();
 
   return (
     <div className={styles.scroll}>
       <div role="table" className={styles.table}>
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.corner}>
-            <span className={styles.hidden}>{corner}</span>
+            <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>
           </div>
           {days.map((day) => (
             <div key={day} role="columnheader" className={styles.dayHeader}>

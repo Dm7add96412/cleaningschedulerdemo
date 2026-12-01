@@ -81,7 +81,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onlyUnfilled={canFilter && onlyUnfilled}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
-          onEmployeeMenu={isManager ? markAbsent : undefined}
+          onMarkAbsent={isManager ? markAbsent : undefined}
         />
       ) : (
         <MonthGrid

@@ -81,10 +81,9 @@ describe('WeekGrid, employee view', () => {
     expect(rowFor('Mikko')).toHaveTextContent('3 / 37.5 h');
   });
 
-  it('has only employee rows: open shifts have their own view', () => {
+  it('has employee rows only, so a shift nobody has is not shown here', () => {
     renderGrid({ view: 'employee', me: sanna });
     expect(screen.queryByText('Open shifts')).not.toBeInTheDocument();
-    // Shift 13 has nobody on it, so no employee row can show it.
     expect(card(13)).toBeUndefined();
   });
 
@@ -132,42 +131,22 @@ describe('WeekGrid, employee view', () => {
     expect(screen.queryByRole('button', { name: 'Holiday' })).not.toBeInTheDocument();
   });
 
-  it('offers "Mark absent…" in the employee menu when allowed', async () => {
-    const onEmployeeMenu = vi.fn();
-    renderGrid({ view: 'employee', onEmployeeMenu });
-    await userEvent.click(screen.getByRole('button', { name: 'Anna Korhonen' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Mark absent…' }));
-    expect(onEmployeeMenu).toHaveBeenCalledWith(2);
+  it('asks to mark an employee absent with one click on the name', async () => {
+    const onMarkAbsent = vi.fn();
+    renderGrid({ view: 'employee', onMarkAbsent });
+    const name = screen.getByRole('button', { name: 'Anna Korhonen' });
+    // Hovering says what the click does.
+    expect(name).toHaveAttribute('title', 'Mark absent…');
+    expect(name).toHaveAttribute('aria-haspopup', 'dialog');
+
+    await userEvent.click(name);
+
+    expect(onMarkAbsent).toHaveBeenCalledWith(2);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('has no employee menu otherwise', () => {
+  it('does not make names clickable otherwise', () => {
     renderGrid({ view: 'employee' });
     expect(screen.queryByRole('button', { name: 'Anna Korhonen' })).not.toBeInTheDocument();
-  });
-});
-
-describe('WeekGrid, open shifts view', () => {
-  it('has one row with every shift that still needs people, labelled with its location', () => {
-    renderGrid({ view: 'open' });
-    expect(rows()).toHaveLength(1);
-    expect(within(rows()[0]!).getByRole('rowheader')).toHaveTextContent('Open shifts');
-    expect(cards().map((c) => c.dataset.shiftId)).toEqual(['12', '13']);
-    expect(card(12)).toHaveTextContent('Valkea');
-    expect(card(12)).toHaveClass('partial');
-    expect(card(13)).toHaveTextContent('City Hall');
-    expect(card(13)).toHaveClass('unfilled');
-  });
-
-  it('opens a shift from its card', async () => {
-    const props = renderGrid({ view: 'open', me: sanna });
-    await userEvent.click(card(13));
-    expect(props.onShiftClick).toHaveBeenCalledWith(13);
-  });
-
-  it('says so when nothing is open', () => {
-    renderGrid({ view: 'open', schedule: { ...schedule, shifts: [schedule.shifts[0]!] } });
-    expect(screen.getByText('No open shifts this week.')).toBeInTheDocument();
-    expect(cards()).toEqual([]);
   });
 });
