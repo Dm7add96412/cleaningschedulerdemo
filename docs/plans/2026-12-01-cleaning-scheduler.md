@@ -179,7 +179,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `interface Candidate { employeeId: number; name: string; weekHours: number; workedHereBefore: boolean }`
   - `compareCandidates(a: Candidate, b: Candidate): number`. It orders by weekHours ascending, then workedHereBefore true first, then name using `localeCompare(…, 'fi')`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `timesOverlap('06:00','08:30','08:30','10:00') === false`
   - `timesOverlap('06:00','09:00','08:00','10:00') === true`
   - `durationHours('06:00','08:30') === 2.5`
@@ -190,10 +190,10 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `formatDayMonth('2026-12-01') === '1.12'`
   - `formatHours(36) === '36'`
   - Ranking: sorting `[{B,10,false},{A,10,false},{C,10,true},{D,5,false}]` gives the order D, C, A, B.
-- [ ] **Step 2:** Run `npm test -- dates ranking`. Expected: FAIL.
-- [ ] **Step 3:** Implement both files. For date maths, use `parseISO`/`format`/`addDays`/`startOfISOWeek` from date-fns on date-only strings. Calendar dates are unaffected by the container TZ because no times are involved.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat: date helpers and candidate ranking`.
+- [x] **Step 2:** Run `npm test -- dates ranking`. Expected: FAIL.
+- [x] **Step 3:** Implement both files. For date maths, use `parseISO`/`format`/`addDays`/`startOfISOWeek` from date-fns on date-only strings. Calendar dates are unaffected by the container TZ because no times are involved.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit with `feat: date helpers and candidate ranking`.
 
 ### Task 4: Authentication
 

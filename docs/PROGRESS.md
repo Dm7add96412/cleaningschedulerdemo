@@ -8,7 +8,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 |---|---|---|---|
 | 1 | Repo, database container, backend health check | ✅ | All steps done, 3/3 tests pass. The database runs in Docker with `scheduler` and `scheduler_test`. |
 | 2 | Database schema and migrations | ✅ | 12/12 tests pass, type check clean, `npm audit` 0 findings. |
-| 3 | Date helpers and suggestion ranking | ⬜ | |
+| 3 | Date helpers and suggestion ranking | ✅ | 26/26 tests pass, type check clean, `npm audit` 0 findings. |
 | 4 | Login | ⬜ | |
 | 5 | Shift generation and schedule API | ⬜ | |
 | 6 | Scheduling rules, suggestions, assignments | ⬜ | |
