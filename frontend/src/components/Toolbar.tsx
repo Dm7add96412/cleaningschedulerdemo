@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import type { EmployeeDto, LocationDto } from '@shared/dto';
-import { step, toDateString, type Range, type View } from '../lib/calendar';
+import { step, toDateString, type Range } from '../lib/calendar';
 import type { CalendarParams } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
 
@@ -13,10 +13,6 @@ interface Props {
   unfilled?: { count: number; active: boolean; toggle(): void };
 }
 
-const VIEWS: [View, string][] = [
-  ['location', 'Location'],
-  ['employee', 'Employee'],
-];
 const RANGES: [Range, string][] = [
   ['week', 'Week'],
   ['month', 'Month'],
@@ -50,7 +46,6 @@ export function Toolbar({ params, label, locations, employees, unfilled }: Props
 
   return (
     <div className={styles.toolbar}>
-      <Segmented label="View" options={VIEWS} value={params.view} onChange={(view) => params.set({ view })} />
       <Segmented label="Range" options={RANGES} value={params.range} onChange={(range) => params.set({ range })} />
 
       {params.range === 'month' && (

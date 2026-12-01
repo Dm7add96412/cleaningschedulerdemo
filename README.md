@@ -73,7 +73,7 @@ all its data.
 1. Log in as the manager. Unfilled shifts are hatched and half-filled ones are amber. The
    **unfilled** button shows only those.
 2. Click one. The side panel ranks who can take it and says why the others cannot.
-3. Switch to **Employee**, click a name and choose **Mark absent…**. After you confirm, the freed
+3. In the sidebar, switch to the **Employee** view, click a name and choose **Mark absent…**. After you confirm, the freed
    shifts are listed so you can cover them one by one.
 4. Log out and log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".

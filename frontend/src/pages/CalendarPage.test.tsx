@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { AppShell } from '../components/AppShell';
 import { employees, locations, manager, sanna, schedule } from '../test/fixtures';
 import { mockFetch, renderWithProviders } from '../test/utils';
 import { CalendarPage } from './CalendarPage';
@@ -19,7 +20,12 @@ const routes = {
 
 const open = (url: string, me = manager) => {
   const fake = mockFetch(routes);
-  renderWithProviders(<CalendarPage me={me} />, { url });
+  renderWithProviders(
+    <AppShell me={me}>
+      <CalendarPage me={me} />
+    </AppShell>,
+    { url },
+  );
   return fake;
 };
 
