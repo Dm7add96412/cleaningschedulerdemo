@@ -1,6 +1,8 @@
 /* Narrow screens scroll sideways rather than squeeze the days. */
 .scroll {
   overflow-x: auto;
+  /* Keeps the visually hidden labels inside the grid; otherwise they sit far down the page and make it longer. */
+  position: relative;
 }
 
 .table {
