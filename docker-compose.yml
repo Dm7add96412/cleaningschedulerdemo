@@ -33,6 +33,7 @@ services:
       # Visitors arrive through "web", which passes their address on.
       TRUST_PROXY: "1"
       JWT_SECRET: ${JWT_SECRET:?Set it in the .env file, see .env.example}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?Set it in the .env file, see .env.example}
       NODE_ENV: demo
     ports:
       # For the frontend dev server. The app itself reaches the API through "web".

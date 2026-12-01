@@ -14,14 +14,15 @@ nothing is assigned automatically. Employees see the whole schedule, read-only.
 
 You need Docker with Compose.
 
-**1. Create the `.env` file.** It holds the database password and the key that signs logins, and the
-app does not start without it. Copy the example and fill in both values:
+**1. Create the `.env` file.** It holds the database password, the key that signs logins and the
+manager's password, and the app does not start without it. Copy the example and fill in all three values:
 
 ```sh
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-Use two different long random values. This prints one; run it once for each:
+Use a different long random value for each. This prints one; run it once for each (for the manager
+password you can also make up your own):
 
 ```sh
 docker run --rm node:22-alpine node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -43,15 +44,15 @@ To start again with fresh data, run `docker compose down -v` first. **This delet
 The database keeps the password it was first created with. If you change `POSTGRES_PASSWORD` later,
 change it in the database too, or delete the database with `docker compose down -v`.
 
-The ports are open on your own computer only (`127.0.0.1`), because the demo account passwords below
-are public. The setup is meant for local use: before running it anywhere else, remove those accounts
-and serve the app over HTTPS with `NODE_ENV=production`.
+The ports are open on your own computer only (`127.0.0.1`), because the employee passwords below are
+public. The setup is meant for local use: before running it anywhere else, remove those accounts or change
+their passwords, and serve the app over HTTPS with `NODE_ENV=production`.
 
 ## Demo accounts
 
 | Role | Name | Email | Password |
 |---|---|---|---|
-| Manager | Tiina Lehtonen | manager@cleaning.demo | REMOVED |
+| Manager | Tiina Lehtonen | manager@cleaning.demo | your `MANAGER_PASSWORD` in `.env` |
 | Employee | Anna Korhonen | anna@cleaning.demo | Employee123! |
 | Employee | Mikko Virtanen | mikko@cleaning.demo | Employee123! |
 | Employee | Laura Mäkinen | laura@cleaning.demo | Employee123! |
@@ -62,6 +63,10 @@ and serve the app over HTTPS with `NODE_ENV=production`.
 | Employee | Ville Järvinen | ville@cleaning.demo | Employee123! |
 
 The login page lists the employee accounts; click one to fill in the form.
+
+The manager's password is set when the demo data is first created. Changing `MANAGER_PASSWORD`
+afterwards has no effect until the database is recreated with `docker compose down -v`, which deletes
+all its data.
 
 ## Try this
 

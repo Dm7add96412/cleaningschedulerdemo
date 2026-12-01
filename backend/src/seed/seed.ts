@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { asc, between } from 'drizzle-orm';
+import { config } from '../config';
 import { db } from '../db/client';
 import { absences, assignments, contractSlots, locations, shifts, users } from '../db/schema';
 import { addDays, isoWeekBounds } from '../lib/dates';
@@ -14,7 +15,7 @@ export async function runSeed(today: string): Promise<boolean> {
   // Hashed before the transaction, because hashing is deliberately slow.
   const accounts = await Promise.all(
     [
-      { ...MANAGER, role: 'manager' as const, maxWeeklyHours: null },
+      { ...MANAGER, password: config.managerPassword, role: 'manager' as const, maxWeeklyHours: null },
       ...EMPLOYEES.map((e) => ({ ...e, role: 'employee' as const })),
     ].map(async ({ name, email, password, role, color, maxWeeklyHours }) => ({
       name,

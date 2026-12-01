@@ -10,7 +10,8 @@ export default defineConfig({
     environment: 'node',
     globalSetup: './test/globalSetup.ts',
     // Tests must never touch the development database.
-    env: { DATABASE_URL: testDatabaseUrl },
+    // A fixed manager password, so that tests do not depend on the one in .env.
+    env: { DATABASE_URL: testDatabaseUrl, MANAGER_PASSWORD: 'test-only-manager-password' },
     // Test files share one database, so they must not run in parallel.
     fileParallelism: false,
   },

@@ -5,7 +5,7 @@ import styles from './LoginPage.module.css';
 
 const DEMO_PASSWORD = 'Employee123!';
 
-// Employees only: the manager login is given in the README, not on this page.
+// Employees only: the manager's password is private and is not part of the app's code.
 const DEMO_ACCOUNTS = [
   'Anna Korhonen',
   'Mikko Virtanen',

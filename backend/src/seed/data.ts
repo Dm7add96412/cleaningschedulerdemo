@@ -7,7 +7,7 @@ import type { IsoWeekday } from '../lib/dates';
 export const MANAGER = {
   name: 'Tiina Lehtonen',
   email: 'manager@cleaning.demo',
-  password: 'REMOVED',
+  // The password is not here: it comes from the MANAGER_PASSWORD setting.
   color: '#374151',
 };
 

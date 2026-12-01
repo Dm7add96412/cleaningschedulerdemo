@@ -38,4 +38,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Final review: in Month view with All selected, the unfilled button now filters the days. Before, it did nothing. The frontend now has 73 tests.
 - After the plan: the database password and the login signing key are read from a required `.env` file, with no built-in fallback. Starting the app now takes one extra step, so it differs from the spec's one-command setup. Both old values were also removed from the Git history.
 - After the plan: failed logins are limited to 5 per email and address, and 20 per address, in 15 minutes (`express-rate-limit`).
+- After the plan: the manager's password is a required `.env` setting (`MANAGER_PASSWORD`). The old one was replaced and removed from the Git history. The employee passwords stay public, because the login page offers them.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

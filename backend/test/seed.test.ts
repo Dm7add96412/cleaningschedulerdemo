@@ -60,7 +60,9 @@ function hoursByEmployee(week: WeekNo) {
 
 describe('seed data', () => {
   it('matches the accounts in the spec', () => {
-    expect(MANAGER).toMatchObject({ name: 'Tiina Lehtonen', email: 'manager@cleaning.demo', password: 'REMOVED' });
+    expect(MANAGER).toMatchObject({ name: 'Tiina Lehtonen', email: 'manager@cleaning.demo' });
+    // The manager's password is a secret from the settings, so it is not part of the demo data.
+    expect(MANAGER).not.toHaveProperty('password');
     expect(EMPLOYEES.map((e) => [e.name, e.email])).toEqual([
       ['Anna Korhonen', 'anna@cleaning.demo'],
       ['Mikko Virtanen', 'mikko@cleaning.demo'],
@@ -101,6 +103,13 @@ describe('runSeed', () => {
     const anna = data.users.find((u) => u.email === 'anna@cleaning.demo')!;
     expect(await bcrypt.compare('Employee123!', anna.passwordHash)).toBe(true);
     expect(anna.maxWeeklyHours).toBe(37.5);
+  });
+
+  it("gives the manager the password from the MANAGER_PASSWORD setting, not the employees' one", async () => {
+    const manager = data.users.find((u) => u.email === 'manager@cleaning.demo')!;
+    // Set for tests in vitest.config.ts.
+    expect(await bcrypt.compare('test-only-manager-password', manager.passwordHash)).toBe(true);
+    expect(await bcrypt.compare('Employee123!', manager.passwordHash)).toBe(false);
   });
 
   it('creates contracts of 43 shifts, 59 person-shifts and 172.5 staff-hours a week', () => {

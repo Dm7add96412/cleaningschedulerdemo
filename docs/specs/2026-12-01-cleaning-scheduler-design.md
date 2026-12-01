@@ -158,7 +158,7 @@ Everything uses one simple layout:
 
 The selected view, range and date are kept in the URL query string, so a reload or a shared link keeps the same view.
 
-**Login page.** An email and password form. Below it is a "Demo accounts" list of the **8 employee accounts only**: clicking one fills in its credentials. The manager login is not listed. It is given in the README and in the job application.
+**Login page.** An email and password form. Below it is a "Demo accounts" list of the **8 employee accounts only**: clicking one fills in its credentials. The manager login is not listed. Its password is set in `.env`; for a hosted demo it is given in the job application.
 
 **Manager, Location view, Week** (default):
 
@@ -210,7 +210,7 @@ Responsive: the grid scrolls horizontally on narrow screens. There's no separate
 
 | Role | Name | Email | Password |
 |---|---|---|---|
-| Manager | Tiina Lehtonen | manager@cleaning.demo | REMOVED |
+| Manager | Tiina Lehtonen | manager@cleaning.demo | `MANAGER_PASSWORD` in `.env` |
 | Employee | Anna Korhonen | anna@cleaning.demo | Employee123! |
 | Employee | Mikko Virtanen | mikko@cleaning.demo | Employee123! |
 | Employee | Laura Mäkinen | laura@cleaning.demo | Employee123! |
