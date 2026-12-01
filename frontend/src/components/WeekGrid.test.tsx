@@ -204,9 +204,9 @@ describe('WeekGrid, names on employee view cards', () => {
 
   it('stacks the names one under another in both views', () => {
     renderGrid({ schedule: shared });
-    expect(card(12).querySelector('.people')).toHaveClass('stacked');
+    expect(card(12).querySelector('.names')).toBeInTheDocument();
     renderGrid({ view: 'employee', schedule: shared });
-    expect(screen.getAllByText('With')[0].parentElement).toHaveClass('stacked');
+    expect(screen.getAllByText('With')[0].nextElementSibling).toHaveClass('names');
   });
 
   it('keeps every name, without "With", in the location view', () => {
@@ -216,7 +216,7 @@ describe('WeekGrid, names on employee view cards', () => {
     expect(screen.queryByText('With')).not.toBeInTheDocument();
   });
 
-  it('stretches absence boxes to the height of the row in the employee view', () => {
+  it('gives absence boxes a card-like height in the employee view', () => {
     renderGrid({ view: 'employee', schedule: shared });
     for (const box of screen.getAllByRole('button', { name: 'Holiday' })) expect(box).toHaveClass('tall');
   });

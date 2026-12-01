@@ -121,7 +121,7 @@ export function WeekGrid(props: Props) {
 
   return (
     <div className={styles.scroll}>
-      <div role="table" className={styles.table}>
+      <div role="table" className={view === 'employee' ? `${styles.table} ${styles.people}` : styles.table}>
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.corner}>
             <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>

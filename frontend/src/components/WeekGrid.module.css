@@ -4,6 +4,11 @@
 }
 
 .table {
+  /* One shared set of columns, and every row below the header as tall as the tallest. */
+  display: grid;
+  grid-template-columns: 180px repeat(7, minmax(120px, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: 1fr;
   min-width: 1020px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -12,7 +17,8 @@
 
 .row {
   display: grid;
-  grid-template-columns: 180px repeat(7, minmax(120px, 1fr));
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   border-top: 1px solid var(--line);
 }
 
@@ -86,4 +92,14 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+/* Employee view: a narrower name column leaves room for "With" and a name on one line. */
+.people {
+  grid-template-columns: 128px repeat(7, minmax(130px, 1fr));
+  min-width: 1038px;
+}
+
+.people .cell {
+  padding-inline: 0.25rem;
 }

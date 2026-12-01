@@ -22,10 +22,12 @@
   gap: 0.2rem;
 }
 
-/* One name under another. */
-.stacked {
+/* One name under another; "With" stays on the line of the first. */
+.names {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 0.2rem;
 }
 
 .chip {
@@ -64,6 +66,11 @@
 }
 
 .with {
-  align-self: center;
+  align-self: flex-start;
   color: var(--text);
+}
+
+/* A little smaller beside "With", so that both fit on one line in the narrow day columns. */
+.people:has(.with) {
+  font-size: 0.74rem;
 }

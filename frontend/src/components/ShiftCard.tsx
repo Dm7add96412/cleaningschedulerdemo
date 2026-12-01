@@ -36,22 +36,24 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
           {locationName}
         </span>
       )}
-      <span className={`${styles.people} ${styles.stacked}`}>
+      <span className={styles.people}>
         {inRow && named.length > 0 && <span className={styles.with}>With</span>}
-        {named.map((assignment) => {
-          const employee = employees.find((e) => e.id === assignment.employeeId);
-          return (
-            <span key={assignment.id} className={styles.chip} style={{ background: employee?.color }}>
-              {employee?.name}
+        <span className={styles.names}>
+          {named.map((assignment) => {
+            const employee = employees.find((e) => e.id === assignment.employeeId);
+            return (
+              <span key={assignment.id} className={styles.chip} style={{ background: employee?.color }}>
+                {employee?.name}
+              </span>
+            );
+          })}
+          {status === 'unfilled' && <span className={styles.note}>Unfilled</span>}
+          {status === 'partial' && (
+            <span className={styles.note}>
+              {shift.assignments.length}/{shift.requiredStaff}
             </span>
-          );
-        })}
-        {status === 'unfilled' && <span className={styles.note}>Unfilled</span>}
-        {status === 'partial' && (
-          <span className={styles.note}>
-            {shift.assignments.length}/{shift.requiredStaff}
-          </span>
-        )}
+          )}
+        </span>
       </span>
     </button>
   );

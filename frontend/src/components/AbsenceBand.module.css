@@ -29,8 +29,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  /* Fills the day cell, which is as tall as the tallest shift card in the row. */
-  flex: 1 0 auto;
-  min-height: 3.6rem;
+  /* About as tall as a shift card with a location name and one colleague. */
+  flex: none;
+  min-height: 4.4rem;
   padding-top: 0.3rem;
 }
