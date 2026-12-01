@@ -5,7 +5,7 @@ import { createApp } from '../src/app';
 import { db, pool } from '../src/db/client';
 import { absences, assignments } from '../src/db/schema';
 import { assignEmployee } from '../src/services/assignments';
-import { assign, loginAs, makeEmployee, makeLocation, makeShift, resetDb } from './helpers';
+import { assign, loginAs, makeEmployee, makeLocation, makeShift, resetDb, warmPool } from './helpers';
 
 const PASSWORD = 'Test123!';
 const passwordHash = bcrypt.hashSync(PASSWORD, 4);
@@ -36,12 +36,6 @@ const postAssignment = (shiftId: number, employeeId: number) =>
   manager.post(`/api/shifts/${shiftId}/assignments`).send({ employeeId });
 
 const allAssignments = () => db.select().from(assignments);
-
-/**
- * Opens database connections ahead of a race test. Opening one takes longer than a whole
- * assignment, so without this the "simultaneous" requests would run one after another.
- */
-const warmPool = () => Promise.all(Array.from({ length: 5 }, () => pool.query('select pg_sleep(0.02)')));
 
 describe('POST /api/shifts/:id/assignments', () => {
   it('assigns an available employee', async () => {

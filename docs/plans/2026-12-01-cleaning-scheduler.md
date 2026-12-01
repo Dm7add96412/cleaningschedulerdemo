@@ -320,7 +320,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `DELETE /api/absences/:id`, returning 204
     Zod rejects `endDate < startDate`, an unknown `type`, and an `employeeId` that is not an employee, each with 400.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - An employee has 3 shifts on 1.12, 2.12 and 5.12. Preview for 1.12–2.12 returns 2 shifts.
   - Creating sick leave for 1.12–2.12 returns 2 freed shifts. The 5.12 assignment remains, and the employee is no longer assigned to the freed shifts.
   - A holiday behaves identically, and its `type` is `holiday`.
@@ -328,10 +328,10 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - Deleting the absence returns 204, and the freed shifts stay unassigned.
   - An employee calling POST gets 403.
   - `endDate < startDate` returns 400.
-- [ ] **Step 2:** Run `npm test -- absences`. Expected: FAIL.
-- [ ] **Step 3:** Implement the service and routes.
-- [ ] **Step 4:** Run `npm test`. Expected: all PASS.
-- [ ] **Step 5:** Commit with `feat: sick leave and holiday absences`.
+- [x] **Step 2:** Run `npm test -- absences`. Expected: FAIL.
+- [x] **Step 3:** Implement the service and routes.
+- [x] **Step 4:** Run `npm test`. Expected: all PASS.
+- [x] **Step 5:** Commit with `feat: sick leave and holiday absences`.
 
 ### Task 8: Seed data
 

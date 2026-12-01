@@ -1,7 +1,7 @@
 import { getTableName, sql } from 'drizzle-orm';
 import type { Express } from 'express';
 import request from 'supertest';
-import { db } from '../src/db/client';
+import { db, pool } from '../src/db/client';
 import { isoWeekday } from '../src/lib/dates';
 import { absences, assignments, contractSlots, locations, shifts, users } from '../src/db/schema';
 
@@ -72,3 +72,9 @@ export async function loginAs(app: Express, email: string, password: string) {
   await agent.post('/api/auth/login').send({ email, password }).expect(200);
   return agent;
 }
+
+/**
+ * Opens database connections ahead of a race test. Opening one takes longer than a whole
+ * assignment, so without this the "simultaneous" requests would run one after another.
+ */
+export const warmPool = () => Promise.all(Array.from({ length: 5 }, () => pool.query('select pg_sleep(0.02)')));

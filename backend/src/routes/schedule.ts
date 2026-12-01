@@ -3,13 +3,11 @@ import { z } from 'zod';
 import { requireAuth } from '../auth/middleware';
 import { asyncHandler } from '../lib/asyncHandler';
 import { addDays } from '../lib/dates';
+import { calendarDate } from '../lib/validation';
 import { getSchedule } from '../services/shifts';
 
 /** Six weeks, which covers any month grid. */
 const MAX_DAYS = 42;
-
-// `abort` stops the range checks below from running on something that is not a date.
-const calendarDate = z.iso.date({ abort: true });
 
 const scheduleQuery = z
   .object({ from: calendarDate, to: calendarDate })

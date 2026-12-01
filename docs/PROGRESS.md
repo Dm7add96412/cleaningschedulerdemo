@@ -12,7 +12,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 4 | Login | ✅ | 44/44 tests pass, type check clean, `npm audit` 0 findings. |
 | 5 | Shift generation and schedule API | ✅ | 63/63 tests pass, type check clean. |
 | 6 | Scheduling rules, suggestions, assignments | ✅ | 97/97 tests pass, type check clean. |
-| 7 | Sick leave and holiday | ⬜ | |
+| 7 | Sick leave and holiday | ✅ | 123/123 tests pass, type check clean. |
 | 8 | Demo seed data | ⬜ | |
 | 9 | Docker setup on one address | ⬜ | |
 | 10 | Frontend basics and login page | ⬜ | |
@@ -29,4 +29,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Task 2: `package.json` overrides an old `esbuild` inside `drizzle-kit` that had security advisories.
 - Task 2: added schema tests beyond the two in the plan, and `resetDb()` refuses to erase a database whose name doesn't end in `_test`.
 - Task 6: assigning also locks the employee, not just the shift. Without this, simultaneous requests could give one person overlapping shifts.
+- Task 7: recording an absence also locks the employee, so a simultaneous assignment can't end up inside it. Absence notes are trimmed and limited to 500 characters.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.
