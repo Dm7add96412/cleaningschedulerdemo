@@ -16,6 +16,7 @@
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
     "tsx": "^4.23.15",

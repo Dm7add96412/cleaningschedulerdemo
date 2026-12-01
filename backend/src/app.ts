@@ -1,6 +1,6 @@
 import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
-import { authRouter } from './auth/routes';
+import { createAuthRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
 import { absencesRouter } from './routes/absences';
 import { assignmentsRouter } from './routes/assignments';
@@ -10,6 +10,9 @@ import { shiftsRouter } from './routes/shifts';
 
 export function createApp(): Express {
   const app = express();
+  // Behind nginx, every request comes from the proxy; this reads the visitor's address that the
+  // proxy passes on, which the login limit needs. Without a proxy, such a header could be forged.
+  if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
   app.use(express.json());
   app.use(cookieParser());
 
@@ -17,7 +20,7 @@ export function createApp(): Express {
   api.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  api.use('/auth', authRouter);
+  api.use('/auth', createAuthRouter());
   api.use('/schedule', scheduleRouter);
   api.use('/shifts', shiftsRouter);
   api.use('/assignments', assignmentsRouter);

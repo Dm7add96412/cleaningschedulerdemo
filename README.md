@@ -77,6 +77,21 @@ The login page lists the employee accounts; click one to fill in the form.
 
 ![What an employee sees](docs/screenshots/employee-week.png)
 
+## Login limit
+
+After 5 failed logins for one email from one address, or 20 failed logins from one address in total,
+further attempts are refused until the 15-minute period ends, even with the right password. Successful
+logins don't count. Restarting the API clears the counts: `docker compose restart api`.
+
+nginx passes each visitor's address to the API, which trusts it because of `TRUST_PROXY=1` in
+`docker-compose.yml`. Keep these in mind before running the app anywhere else:
+
+- Don't expose the API's port 3000. Anyone who reaches it directly can fake an address.
+- If you put another proxy in front of nginx, such as for HTTPS, all visitors will seem to share its
+  address until nginx is set up to read theirs.
+- With Docker Desktop, visitors may all appear under one internal address.
+- Someone guessing from many addresses gets 5 tries per account from each.
+
 ## Scheduling rules
 
 The server enforces rules 1–4, so the interface and the API always agree.

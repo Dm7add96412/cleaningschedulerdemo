@@ -30,6 +30,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_HOST: db
+      # Visitors arrive through "web", which passes their address on.
+      TRUST_PROXY: "1"
       JWT_SECRET: ${JWT_SECRET:?Set it in the .env file, see .env.example}
       NODE_ENV: demo
     ports:
