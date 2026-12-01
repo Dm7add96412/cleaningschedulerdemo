@@ -107,6 +107,9 @@ export function absentEmployeeIds(absences: AbsenceDto[], range: Range, date: st
 
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
+/** Shifts that start before noon belong to the morning row, the rest to the evening row. */
+export const isMorningShift = (shift: ShiftDto) => toMinutes(shift.startTime) < 12 * 60;
+
 export const shiftHours = (shift: ShiftDto) => (toMinutes(shift.endTime) - toMinutes(shift.startTime)) / 60;
 
 /** At most two decimals and no trailing zeros, matching the server's messages. */

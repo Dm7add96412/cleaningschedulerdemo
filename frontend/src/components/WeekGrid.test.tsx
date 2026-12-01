@@ -77,9 +77,26 @@ describe('WeekGrid, location view', () => {
 describe('WeekGrid, employee view', () => {
   it('has a row per employee with the weekly hours', () => {
     renderGrid({ view: 'employee' });
-    expect(rows()).toHaveLength(3);
+    expect(rows()).toHaveLength(6);
     expect(rowFor('Anna')).toHaveTextContent('5 / 37.5 h');
     expect(rowFor('Mikko')).toHaveTextContent('3 / 37.5 h');
+  });
+
+  it('gives each employee a morning row and an evening row', () => {
+    renderGrid({ view: 'employee' });
+    const [morning, evening] = rows().slice(0, 2);
+    expect(morning).toHaveTextContent('Morning');
+    expect(evening).toHaveTextContent('Evening');
+    expect(evening).toHaveClass('second');
+  });
+
+  it('puts shifts that start before noon in the morning row and the others in the evening row', () => {
+    const late = makeShift(21, 1, '2026-12-01', [2], { startTime: '17:00', endTime: '20:00' });
+    renderGrid({ view: 'employee', schedule: { ...schedule, shifts: [...schedule.shifts, late] } });
+    const [morning, evening] = [rows()[0]!, rows()[1]!];
+    expect(within(morning).queryByRole('button', { name: /17:00/ })).not.toBeInTheDocument();
+    expect(within(evening).getByRole('button', { name: /17:00/ })).toBeInTheDocument();
+    expect(within(morning).getAllByRole('button', { name: /^0\d:/ }).length).toBeGreaterThan(0);
   });
 
   it('has employee rows only, so a shift nobody has is not shown here', () => {
@@ -97,7 +114,8 @@ describe('WeekGrid, employee view', () => {
     renderGrid({ view: 'employee', me: sanna });
     expect(rows()[0]).toHaveTextContent('Sanna Heikkinen');
     expect(rows()[0]).toHaveClass('own');
-    expect(rows()[1]).not.toHaveClass('own');
+    expect(rows()[1]).toHaveClass('own');
+    expect(rows()[2]).not.toHaveClass('own');
     expect(card(15)).toHaveClass('mine');
     expect(card(11)).not.toHaveClass('mine');
   });
@@ -155,7 +173,7 @@ describe('WeekGrid, employee view', () => {
 describe('WeekGrid, only absent people', () => {
   it('keeps just the rows of people absent this week, with all their days', () => {
     renderGrid({ view: 'employee', onlyAbsent: true });
-    expect(rows()).toHaveLength(1);
+    expect(rows()).toHaveLength(2);
     expect(rows()[0]).toHaveTextContent('Mikko Virtanen');
     expect(within(rows()[0]!).getAllByRole('button', { name: 'Holiday' })).toHaveLength(2);
     // Mikko's shift on a day outside the absence still shows, as do the weekly hours.

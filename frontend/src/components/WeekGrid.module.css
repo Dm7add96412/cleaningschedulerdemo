@@ -103,3 +103,17 @@
 .people .cell {
   padding-inline: 0.25rem;
 }
+
+/* The evening row of a person sits close under the morning row. */
+.second {
+  border-top-style: dashed;
+}
+
+.part {
+  margin-top: auto;
+  font-size: 0.72rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
-import { absentEmployeeIds, dayHeader, formatHours, shiftHours, shiftStatus, type View } from '../lib/calendar';
+import { absentEmployeeIds, dayHeader, formatHours, isMorningShift, shiftHours, shiftStatus, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './WeekGrid.module.css';
@@ -25,6 +25,8 @@ interface Row {
   key: string;
   header: ReactNode;
   own?: boolean;
+  /** Employee view: each person has a morning row and an evening row. */
+  part?: 'Morning' | 'Evening';
   cell(day: string): ReactNode;
 }
 
@@ -55,36 +57,41 @@ export function WeekGrid(props: Props) {
         cards(visible.filter((s) => s.locationId === location.id && s.date === day)),
     }));
 
-  const employeeRow = (employee: EmployeeDto): Row => {
+  /** Each person gets a morning row and an evening row, so that empty halves of the day stand out. */
+  const personRows = (employee: EmployeeDto): Row[] => {
     const isAssigned = (shift: ShiftDto) => shift.assignments.some((a) => a.employeeId === employee.id);
     // Counted from every shift, so that the filter does not change anyone's hours.
     const hours = schedule.shifts
       .filter((s) => days.includes(s.date) && isAssigned(s))
       .reduce((sum, s) => sum + shiftHours(s), 0);
     const { onMarkAbsent } = props;
-    return {
-      key: `employee-${employee.id}`,
+    const build = (part: 'Morning' | 'Evening'): Row => ({
+      key: `employee-${employee.id}-${part}`,
       own: employee.id === me.id,
-      header: (
-        <>
-          {onMarkAbsent ? (
-            <button
-              type="button"
-              className={styles.name}
-              title="Mark absent…"
-              aria-haspopup="dialog"
-              onClick={() => onMarkAbsent(employee.id)}
-            >
-              {employee.name}
-            </button>
-          ) : (
-            <span>{employee.name}</span>
-          )}
-          <small>
-            {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h
-          </small>
-        </>
-      ),
+      part,
+      header:
+        part === 'Morning' ? (
+          <>
+            {onMarkAbsent ? (
+              <button
+                type="button"
+                className={styles.name}
+                title="Mark absent…"
+                aria-haspopup="dialog"
+                onClick={() => onMarkAbsent(employee.id)}
+              >
+                {employee.name}
+              </button>
+            ) : (
+              <span>{employee.name}</span>
+            )}
+            <small>
+              {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h
+            </small>
+          </>
+        ) : (
+          <span className={styles.hidden}>{employee.name}</span>
+        ),
       cell: (day) => (
         <>
           {schedule.absences
@@ -98,19 +105,20 @@ export function WeekGrid(props: Props) {
               />
             ))}
           {cards(
-            visible.filter((s) => s.date === day && isAssigned(s)),
+            visible.filter((s) => s.date === day && isAssigned(s) && isMorningShift(s) === (part === 'Morning')),
             employee.id,
           )}
         </>
       ),
-    };
+    });
+    return [build('Morning'), build('Evening')];
   };
 
   const employeeRows = (): Row[] => {
     // A logged-in employee's own row comes first.
     const ordered = [...employees].sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id));
     const absent = absentEmployeeIds(schedule.absences, 'week', days[0]!);
-    return ordered.filter((e) => !props.onlyAbsent || absent.has(e.id)).map(employeeRow);
+    return ordered.filter((e) => !props.onlyAbsent || absent.has(e.id)).flatMap(personRows);
   };
 
   const rows = view === 'location' ? locationRows() : employeeRows();
@@ -133,9 +141,16 @@ export function WeekGrid(props: Props) {
           ))}
         </div>
         {rows.map((row) => (
-          <div key={row.key} role="row" className={row.own ? `${styles.row} ${styles.own}` : styles.row}>
+          <div
+            key={row.key}
+            role="row"
+            className={[styles.row, row.own && styles.own, row.part === 'Evening' && styles.second]
+              .filter(Boolean)
+              .join(' ')}
+          >
             <div role="rowheader" className={styles.rowHeader}>
               {row.header}
+              {row.part && <span className={styles.part}>{row.part}</span>}
             </div>
             {days.map((day) => (
               <div key={day} role="cell" className={styles.cell}>
