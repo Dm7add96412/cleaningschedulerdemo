@@ -167,7 +167,7 @@ The selected view, range and date are kept in the URL query string, so a reload 
                  Mon 30.11         Tue 1.12          Wed 2.12     ...
 City Hall        06–08:30 Anna     06–08:30 ░EMPTY░  06–08:30 Mikko
 Valkea           06–09 Anna+Juho   06–09 ░1/2░ Sanna ...
-OYS Hospital     17–21 Laura+Ville 17–21 ░EMPTY░     ...
+Hospital          17–21 Laura+Ville 17–21 ░EMPTY░     ...
 ```
 
 - Each cell holds shift cards. A filled card shows the employee names in their colors, an empty card is grey and hatched, and a partially filled card is amber and shows "1/2".
@@ -226,16 +226,16 @@ The times follow how each kind of site is really cleaned. Offices, shops, librar
 
 | # | Location | Address | Contract slots | Staff | h/week |
 |---|---|---|---|---|---|
-| 1 | Oulu City Hall (Oulun kaupungintalo) | Torikatu 10, 90100 Oulu | Mon–Fri 06:00–08:30 | 1 | 12.5 |
+| 1 | Oulu City Hall | Torikatu 10, 90100 Oulu | Mon–Fri 06:00–08:30 | 1 | 12.5 |
 | 2 | Kauppakeskus Valkea | Isokatu 25, 90100 Oulu | Mon–Sat 06:00–09:00 | 2 | 36 |
 |   |  |  | Sun 08:00–11:00 | 1 | 3 |
 | 3 | University of Oulu, Linnanmaa campus | Pentti Kaiteran katu 1, 90570 Oulu | Mon–Fri 17:00–20:00 | 2 | 30 |
-| 4 | Oulu City Library (pääkirjasto) | Kaarlenväylä 3, 90100 Oulu | Mon–Fri 07:30–09:30 | 1 | 10 |
+| 4 | Oulu City Library | Kaarlenväylä 3, 90100 Oulu | Mon–Fri 07:30–09:30 | 1 | 10 |
 |   |  |  | Sat 08:00–10:00 | 1 | 2 |
-| 5 | Oulu City Theatre (Oulun teatteri) | Kaarlenväylä 2, 90100 Oulu | Tue–Sat 10:00–13:00 | 1 | 15 |
+| 5 | Oulu City Theatre | Kaarlenväylä 2, 90100 Oulu | Tue–Sat 10:00–13:00 | 1 | 15 |
 | 6 | Tietomaa Science Centre | Nahkatehtaankatu 6, 90130 Oulu | Mon–Fri 17:30–19:30 | 1 | 10 |
-| 7 | Oulu Art Museum (OMA) | Kasarmintie 7, 90100 Oulu | Tue, Thu, Sat 08:00–10:00 | 1 | 6 |
-| 8 | Oulu University Hospital (OYS), outpatient wing | Kajaanintie 50, 90220 Oulu | Mon–Fri 17:00–21:00 | 2 | 40 |
+| 7 | Oulu Art Museum | Kasarmintie 7, 90100 Oulu | Tue, Thu, Sat 08:00–10:00 | 1 | 6 |
+| 8 | Oulu University Hospital, outpatient wing | Kajaanintie 50, 90220 Oulu | Mon–Fri 17:00–21:00 | 2 | 40 |
 |   |  |  | Sat–Sun 08:00–12:00 | 1 | 8 |
 |   | **Total** |  | 43 shifts, 59 person-shifts a week |  | **172.5** |
 
@@ -249,9 +249,9 @@ The times follow how each kind of site is really cleaned. Offices, shops, librar
 
 - On average each employee works about **21.5 h a week**, well under 37.5 h, so nobody is maxed out.
 - The most people needed at the same moment is **5**:
-  - weekday mornings around 08:00: City Hall, Valkea × 2, the Library, plus OMA on Tue/Thu;
-  - weekday evenings around 18:00: the University × 2 and OYS × 2, plus Tietomaa;
-  - Saturday around 08:00: Valkea × 2, the Library, OMA and OYS.
+  - weekday mornings around 08:00: City Hall, Valkea × 2, the Library, plus the Art Museum on Tue/Thu;
+  - weekday evenings around 18:00: the University × 2 and the Hospital × 2, plus Tietomaa;
+  - Saturday around 08:00: Valkea × 2, the Library, the Art Museum and the Hospital.
   Even with 2 of the 8 absent, 6 people remain, so every slot can still be covered without anyone exceeding 37.5 h.
 
 **Addresses should be double-checked before the demo.**

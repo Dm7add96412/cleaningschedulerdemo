@@ -11,14 +11,14 @@ export const MANAGER = {
   color: '#374151',
 };
 
-const CITY_HALL = 'Oulu City Hall (Oulun kaupungintalo)';
+const CITY_HALL = 'Oulu City Hall';
 const VALKEA = 'Kauppakeskus Valkea';
 const UNIVERSITY = 'University of Oulu, Linnanmaa campus';
-const LIBRARY = 'Oulu City Library (pääkirjasto)';
-const THEATRE = 'Oulu City Theatre (Oulun teatteri)';
+const LIBRARY = 'Oulu City Library';
+const THEATRE = 'Oulu City Theatre';
 const TIETOMAA = 'Tietomaa Science Centre';
-const ART_MUSEUM = 'Oulu Art Museum (OMA)';
-const HOSPITAL = 'Oulu University Hospital (OYS), outpatient wing';
+const ART_MUSEUM = 'Oulu Art Museum';
+const HOSPITAL = 'Oulu University Hospital, outpatient wing';
 
 const employee = (name: string, color: string, homes: string[]) => ({
   name,
