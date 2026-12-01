@@ -7,8 +7,6 @@
   --accent: #1d4ed8;
   --danger: #b91c1c;
   --warning: #b45309;
-  /* Shift cards and absence boxes in a person's row are all this tall. */
-  --row-box-height: 7.75rem;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   color: var(--text);

@@ -127,7 +127,6 @@ describe('MonthGrid', () => {
     renderGrid({ view: 'employee', focus: 3, schedule: shared });
     const shiftCard = within(cell('2026-12-01')).getByRole('button', { name: /06:00/ });
     expect(shiftCard).toHaveTextContent(/^06:00–08:30ValkeaWithAnna Korhonen$/);
-    expect(shiftCard).toHaveClass('inRow');
     expect(within(cell('2026-12-02')).getByRole('button', { name: 'Holiday' })).toHaveClass('tall');
   });
 

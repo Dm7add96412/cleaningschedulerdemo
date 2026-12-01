@@ -45,5 +45,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - After the plan: clicking an employee's name opens **Mark absent** directly, without the spec's menu in between. The unfilled button is in the Location view only.
 - After the plan: in the Employee view the manager has an **N absent** button, in the same place as the unfilled button. It counts people with sick leave or a holiday in the week or month shown, and filters to them: their rows by week, or who is absent each day by month.
 - After the plan: the right side panel (shift details and shifts to cover) closes on a click anywhere else. Clicking another shift switches to it, and using a scrollbar leaves the panel open.
-- After the plan: in the Employee view (and a month filtered to one employee) cards leave out that person's name and introduce anyone else with **With**. These cards and the Sick, Holiday and Absent boxes share one fixed height.
+- After the plan: in the Employee view (and a month filtered to one employee) cards leave out that person's name and introduce anyone else with **With**. Cards keep the same natural size as in the Location view; Sick, Holiday and Absent boxes stretch to the height of their row.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

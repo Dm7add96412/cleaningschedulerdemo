@@ -87,12 +87,3 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-
-/* Wider days, so that a location name fits its fixed-height card; the names beside them need less. */
-.people {
-  min-width: 1096px;
-}
-
-.people .row {
-  grid-template-columns: 144px repeat(7, minmax(136px, 1fr));
-}

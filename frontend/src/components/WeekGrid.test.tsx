@@ -209,15 +209,9 @@ describe('WeekGrid, names on employee view cards', () => {
     expect(screen.queryByText('With')).not.toBeInTheDocument();
   });
 
-  it('gives shift cards and absence boxes the same fixed size in the employee view only', () => {
+  it('stretches absence boxes to the height of the row in the employee view', () => {
     renderGrid({ view: 'employee', schedule: shared });
-    for (const shiftCard of cards()) expect(shiftCard).toHaveClass('inRow');
     for (const box of screen.getAllByRole('button', { name: 'Holiday' })) expect(box).toHaveClass('tall');
-  });
-
-  it('leaves location view cards at their natural size', () => {
-    renderGrid({ schedule: shared });
-    for (const shiftCard of cards()) expect(shiftCard).not.toHaveClass('inRow');
   });
 
   it('gives the box an employee cannot click the same size', () => {

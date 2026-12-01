@@ -61,17 +61,3 @@
   align-self: center;
   color: var(--text);
 }
-
-.inRow {
-  height: var(--row-box-height);
-  align-content: start;
-  overflow: hidden;
-}
-
-/* Three lines at most, so that the names under a long location name always fit. */
-.inRow .location {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
