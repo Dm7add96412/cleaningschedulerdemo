@@ -72,6 +72,21 @@ describe('CalendarPage', () => {
     expect(screen.queryByRole('dialog', { name: 'Mark Anna Korhonen absent' })).not.toBeInTheDocument();
   });
 
+  it('closes the side panel on a click elsewhere, and switches shifts with one click', async () => {
+    open('/?date=2026-12-01');
+    await userEvent.click(await screen.findByRole('button', { name: /Unfilled/ }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'City Hall' })).getByText(/Torikatu/));
+    expect(screen.getByRole('dialog', { name: 'City Hall' })).toBeInTheDocument();
+
+    // Another shift: the panel changes straight to it.
+    await userEvent.click(screen.getByRole('button', { name: /1\/2/ }));
+    expect(screen.getByRole('dialog', { name: 'Valkea' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'City Hall' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('heading', { name: /^Week 49/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('counts unfilled shifts for the manager and filters on them', async () => {
     open('/?date=2026-12-01');
     const chip = await screen.findByRole('button', { name: '2 unfilled' });
