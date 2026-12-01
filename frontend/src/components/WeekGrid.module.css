@@ -117,3 +117,20 @@
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+
+/* A person with two shifts in the same half of the day: both boxes squeeze into the height of
+   one, with just the time and the start of the location (the whole card is in its tooltip). */
+.people .cell:has([data-shift-id] + [data-shift-id]) [data-shift-id] {
+  height: calc((var(--card-height-with-location) - 0.3rem) / 2);
+  min-height: 0;
+  padding-block: 0.15rem;
+  gap: 0;
+}
+
+.people .cell:has([data-shift-id] + [data-shift-id]) [data-shift-id] > :nth-child(2) {
+  -webkit-line-clamp: 1;
+}
+
+.people .cell:has([data-shift-id] + [data-shift-id]) [data-shift-id] > :nth-child(3) {
+  display: none;
+}

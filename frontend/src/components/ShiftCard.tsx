@@ -24,9 +24,19 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
     .filter(Boolean)
     .join(' ');
   const named = shift.assignments.filter((a) => a.employeeId !== rowEmployeeId);
+  // Squeezed cards show less, so the tooltip gives all of it.
+  const tooltip = [
+    `${shift.startTime}–${shift.endTime}`,
+    locationName,
+    named.length > 0 && `With ${named.map((a) => employees.find((e) => e.id === a.employeeId)?.name).join(', ')}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <button type="button" className={classes} data-shift-id={shift.id} onClick={() => onClick(shift.id)}>
+    <button type="button" className={classes} data-shift-id={shift.id}
+      title={inRow ? tooltip : undefined}
+      onClick={() => onClick(shift.id)}>
       <span className={styles.time}>
         {shift.startTime}–{shift.endTime}
       </span>
