@@ -475,17 +475,17 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `absent` is grey and labeled "Absent".
   - `CalendarPage` reads the params, fetches `useSchedule(rangeFor(...))`, and renders `Toolbar` plus `WeekGrid` (or `MonthGrid` after Task 12). It also holds the selected-shift, dialog and cover-panel state used in Tasks 13 and 14.
 
-- [ ] **Step 1: Write the failing tests**, with a fixture schedule of 2 locations, 3 employees, one unfilled shift, one partial shift and one holiday:
+- [x] **Step 1: Write the failing tests**, with a fixture schedule of 2 locations, 3 employees, one unfilled shift, one partial shift and one holiday:
   - The Location view renders 2 rows, and the unfilled card has class `unfilled`.
   - `onlyUnfilled` hides filled cards.
   - The Employee view shows `5 / 37.5 h` for an employee with two 2.5 h shifts.
   - With `me` set to an employee, that employee's row is first, has class `own`, and their cards have class `mine`.
   - A holiday renders the "Holiday" band for the manager, and an `absent` record renders "Absent".
   - Clicking a card calls `onShiftClick` with its id.
-- [ ] **Step 2:** Run `npm test -- WeekGrid`. Expected: FAIL.
-- [ ] **Step 3:** Implement. The grid is CSS grid with `grid-template-columns: 180px repeat(7, minmax(120px, 1fr))` inside a horizontally scrollable wrapper.
-- [ ] **Step 4:** Run `npm test`. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat(frontend): toolbar and week grid`.
+- [x] **Step 2:** Run `npm test -- WeekGrid`. Expected: FAIL.
+- [x] **Step 3:** Implement. The grid is CSS grid with `grid-template-columns: 180px repeat(7, minmax(120px, 1fr))` inside a horizontally scrollable wrapper.
+- [x] **Step 4:** Run `npm test`. Expected: PASS.
+- [x] **Step 5:** Commit with `feat(frontend): toolbar and week grid`.
 
 ### Task 12: Month grid
 

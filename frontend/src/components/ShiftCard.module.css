@@ -1,0 +1,53 @@
+.card {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.location {
+  color: var(--muted);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.chip {
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  color: #fff;
+  /* Employee colours are chosen so that white text is readable. */
+}
+
+.note {
+  font-weight: 600;
+}
+
+.filled {
+  background: var(--surface);
+}
+
+.partial {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.unfilled {
+  background: repeating-linear-gradient(45deg, #e5e7eb, #e5e7eb 6px, #f3f4f6 6px, #f3f4f6 12px);
+  border: 1px dashed #6b7280;
+}
+
+.mine {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}

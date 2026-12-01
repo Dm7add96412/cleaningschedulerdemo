@@ -1,0 +1,94 @@
+/* Narrow screens scroll sideways rather than squeeze the days. */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 1020px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 180px repeat(7, minmax(120px, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.corner,
+.dayHeader,
+.rowHeader,
+.cell {
+  padding: 0.4rem;
+}
+
+.dayHeader {
+  font-weight: 600;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rowHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rowHeader small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+.own {
+  background: #eff6ff;
+}
+
+.menuContainer {
+  position: relative;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline dotted;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+  white-space: nowrap;
+}
+
+.menu button {
+  border: 0;
+}

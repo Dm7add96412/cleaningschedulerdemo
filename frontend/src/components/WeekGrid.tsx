@@ -1,0 +1,150 @@
+import type { ReactNode } from 'react';
+import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
+import { dayHeader, formatHours, shiftHours, shiftStatus, type View } from '../lib/calendar';
+import { AbsenceBand } from './AbsenceBand';
+import { EmployeeMenu } from './EmployeeMenu';
+import { ShiftCard } from './ShiftCard';
+import styles from './WeekGrid.module.css';
+
+interface Props {
+  view: View;
+  days: string[];
+  schedule: ScheduleDto;
+  locations: LocationDto[];
+  employees: EmployeeDto[];
+  me: UserDto;
+  onlyUnfilled: boolean;
+  onShiftClick(shiftId: number): void;
+  onAbsenceClick(absence: AbsenceDto): void;
+  /** Given only for the manager, whose employee names open a menu. */
+  onEmployeeMenu?(employeeId: number): void;
+}
+
+interface Row {
+  key: string;
+  header: ReactNode;
+  own?: boolean;
+  cell(day: string): ReactNode;
+}
+
+export function WeekGrid(props: Props) {
+  const { view, days, schedule, locations, employees, me, onlyUnfilled } = props;
+  const visible = onlyUnfilled ? schedule.shifts.filter((s) => shiftStatus(s) !== 'filled') : schedule.shifts;
+  const locationName = (id: number) => locations.find((l) => l.id === id)?.name;
+
+  const cards = (shifts: ShiftDto[], withLocation: boolean) =>
+    shifts.map((shift) => (
+      <ShiftCard
+        key={shift.id}
+        shift={shift}
+        employees={employees}
+        me={me}
+        locationName={withLocation ? locationName(shift.locationId) : undefined}
+        onClick={props.onShiftClick}
+      />
+    ));
+
+  const locationRows = (): Row[] =>
+    locations.map((location) => ({
+      key: `location-${location.id}`,
+      header: location.name,
+      cell: (day) =>
+        cards(
+          visible.filter((s) => s.locationId === location.id && s.date === day),
+          false,
+        ),
+    }));
+
+  const employeeRow = (employee: EmployeeDto): Row => {
+    const isAssigned = (shift: ShiftDto) => shift.assignments.some((a) => a.employeeId === employee.id);
+    // Counted from every shift, so that the filter does not change anyone's hours.
+    const hours = schedule.shifts
+      .filter((s) => days.includes(s.date) && isAssigned(s))
+      .reduce((sum, s) => sum + shiftHours(s), 0);
+    const onMenu = props.onEmployeeMenu;
+    return {
+      key: `employee-${employee.id}`,
+      own: employee.id === me.id,
+      header: (
+        <>
+          {onMenu ? (
+            <EmployeeMenu name={employee.name} onMarkAbsent={() => onMenu(employee.id)} />
+          ) : (
+            <span>{employee.name}</span>
+          )}
+          <small>
+            {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h
+          </small>
+        </>
+      ),
+      cell: (day) => (
+        <>
+          {schedule.absences
+            .filter((a) => a.employeeId === employee.id && a.startDate <= day && day <= a.endDate)
+            .map((absence) => (
+              <AbsenceBand
+                key={absence.id}
+                absence={absence}
+                onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
+              />
+            ))}
+          {cards(
+            visible.filter((s) => s.date === day && isAssigned(s)),
+            true,
+          )}
+        </>
+      ),
+    };
+  };
+
+  const employeeRows = (): Row[] => {
+    // A logged-in employee's own row comes first.
+    const ordered = [...employees].sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id));
+    const rows = ordered.map(employeeRow);
+    // Shifts nobody has yet would otherwise be invisible in this view.
+    const open = visible.filter((s) => days.includes(s.date) && shiftStatus(s) !== 'filled');
+    if (open.length > 0) {
+      rows.push({
+        key: 'open',
+        header: 'Open shifts',
+        cell: (day) =>
+          cards(
+            open.filter((s) => s.date === day),
+            true,
+          ),
+      });
+    }
+    return rows;
+  };
+
+  const rows = view === 'location' ? locationRows() : employeeRows();
+
+  return (
+    <div className={styles.scroll}>
+      <div role="table" className={styles.table}>
+        <div role="row" className={styles.row}>
+          <div role="columnheader" className={styles.corner}>
+            <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>
+          </div>
+          {days.map((day) => (
+            <div key={day} role="columnheader" className={styles.dayHeader}>
+              {dayHeader(day)}
+            </div>
+          ))}
+        </div>
+        {rows.map((row) => (
+          <div key={row.key} role="row" className={row.own ? `${styles.row} ${styles.own}` : styles.row}>
+            <div role="rowheader" className={styles.rowHeader}>
+              {row.header}
+            </div>
+            {days.map((day) => (
+              <div key={day} role="cell" className={styles.cell}>
+                {row.cell(day)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
