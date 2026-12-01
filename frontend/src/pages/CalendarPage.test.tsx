@@ -81,6 +81,15 @@ describe('CalendarPage', () => {
     expect(screen.queryByText('Anna Korhonen')).not.toBeInTheDocument();
   });
 
+  it('puts a warning sign in the unfilled button, without changing how it is read out', async () => {
+    open('/?date=2026-12-01');
+    // The sign is decoration: the button is still called "2 unfilled".
+    const chip = await screen.findByRole('button', { name: '2 unfilled' });
+    const sign = chip.querySelector('svg');
+    expect(sign).toBeInTheDocument();
+    expect(sign).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('gives an employee a read-only calendar starting from the employee view', async () => {
     open('/?date=2026-12-01', sanna);
     await screen.findByRole('table');

@@ -40,4 +40,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - After the plan: failed logins are limited to 5 per email and address, and 20 per address, in 15 minutes (`express-rate-limit`).
 - After the plan: the manager's password is a required `.env` setting (`MANAGER_PASSWORD`). The old one was replaced and removed from the Git history. The employee passwords stay public, because the login page offers them.
 - After the plan: added a left sidebar, which differs from the spec's layout. The Location and Employee views are at the top under **Views**, and the user name and **Log out** are at the bottom. The app name stays in the top bar. On phones the sidebar sits above the calendar.
+- After the plan: the unfilled button is red with a warning sign, and unfilled shifts have a red dashed border and light red stripes instead of the spec's grey. Half-filled shifts stay amber.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

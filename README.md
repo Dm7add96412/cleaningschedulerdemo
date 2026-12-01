@@ -70,7 +70,7 @@ all its data.
 
 ## Try this
 
-1. Log in as the manager. Unfilled shifts are hatched and half-filled ones are amber. The
+1. Log in as the manager. Unfilled shifts have red stripes and half-filled ones are amber. The
    **unfilled** button shows only those.
 2. Click one. The side panel ranks who can take it and says why the others cannot.
 3. In the sidebar, switch to the **Employee** view, click a name and choose **Mark absent…**. After you confirm, the freed

@@ -31,14 +31,21 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   border-radius: 999px;
-  color: var(--warning);
-  border-color: #d97706;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
 }
 
+/* Pressed means the filter is on: darker, with a ring around it. */
 .chip[aria-pressed='true'] {
-  background: #fef3c7;
-  font-weight: 600;
+  background: #7f1d1d;
+  border-color: #7f1d1d;
+  box-shadow: 0 0 0 3px #fca5a5;
 }
 
 .navigation {

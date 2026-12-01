@@ -43,8 +43,13 @@
 }
 
 .unfilled {
-  background: repeating-linear-gradient(45deg, #e5e7eb, #e5e7eb 6px, #f3f4f6 6px, #f3f4f6 12px);
-  border: 1px dashed #6b7280;
+  background: repeating-linear-gradient(45deg, #fecaca, #fecaca 6px, #fee2e2 6px, #fee2e2 12px);
+  border: 1px dashed var(--danger);
+}
+
+/* The usual grey is too faint on the red stripes. */
+.unfilled .location {
+  color: var(--text);
 }
 
 .mine {
