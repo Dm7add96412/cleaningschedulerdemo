@@ -20,7 +20,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 12 | Month view | ✅ | 40 frontend tests pass. |
 | 13 | Shift side panel | ✅ | 49 frontend tests pass. |
 | 14 | Absence dialog and "Shifts to cover" | ✅ | 71 frontend tests pass. |
-| 15 | README and full demo check | ⬜ | |
+| 15 | README and full demo check | ✅ | README with screenshots. All demo steps pass in a headless browser. |
 
 ## Changes from the plan
 
@@ -30,4 +30,9 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Task 2: added schema tests beyond the two in the plan, and `resetDb()` refuses to erase a database whose name doesn't end in `_test`.
 - Task 6: assigning also locks the employee, not just the shift. Without this, simultaneous requests could give one person overlapping shifts.
 - Task 7: recording an absence also locks the employee, so a simultaneous assignment can't end up inside it. Absence notes are trimmed and limited to 500 characters.
+- Task 8: the demo schedule prefers each employee's home locations, as the spec asks. Full weeks give each person 19–24 hours.
+- Task 9: the API and web ports are also open on `127.0.0.1` only. All three services have healthchecks.
+- Task 10: React Router 7 instead of 6, because version 6 had security advisories. Vite 8 instead of 5, to match Vitest 5.
+- Task 11: the Employee view has an extra **Open shifts** row. Without it, employees couldn't see unfilled shifts in their default view.
+- Task 15: fixed the toolbar so it fits narrow screens.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

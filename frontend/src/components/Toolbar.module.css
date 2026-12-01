@@ -43,6 +43,8 @@
 
 .navigation {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
@@ -50,7 +52,8 @@
 
 .navigation h1 {
   margin: 0;
-  min-width: 17rem;
+  width: 17rem;
+  max-width: 100%;
   text-align: center;
   font-size: 1.05rem;
 }

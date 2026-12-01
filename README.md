@@ -1,0 +1,126 @@
+# Cleaning Scheduler
+
+A shift-scheduling demo for a fictional cleaning company in Oulu, Finland. Contracts decide when each
+of 8 sites must be cleaned. The manager assigns employees to those shifts and, when someone is sick or
+on holiday, fills the gaps with help from ranked suggestions. The app suggests and the manager decides:
+nothing is assigned automatically. Employees see the whole schedule, read-only.
+
+![The manager's week view by location](docs/screenshots/manager-week.png)
+
+> Demo – all people, contracts and schedules are fictional; location names and addresses are real
+> public places in Oulu.
+
+## Run it
+
+You need Docker with Compose.
+
+```sh
+docker compose up --build
+```
+
+Then open <http://localhost:8080>. The first start creates the database and fills it with demo data
+dated around today.
+
+To start again with fresh data, run `docker compose down -v` first. **This deletes the database.**
+
+The ports are open on your own computer only (`127.0.0.1`), because the passwords below are public.
+The setup is meant for local use: before running it anywhere else, change the database password and
+`JWT_SECRET` in `docker-compose.yml`, and serve it over HTTPS with `NODE_ENV=production`.
+
+## Demo accounts
+
+| Role | Name | Email | Password |
+|---|---|---|---|
+| Manager | Tiina Lehtonen | manager@cleaning.demo | REMOVED |
+| Employee | Anna Korhonen | anna@cleaning.demo | Employee123! |
+| Employee | Mikko Virtanen | mikko@cleaning.demo | Employee123! |
+| Employee | Laura Mäkinen | laura@cleaning.demo | Employee123! |
+| Employee | Juho Nieminen | juho@cleaning.demo | Employee123! |
+| Employee | Sanna Heikkinen | sanna@cleaning.demo | Employee123! |
+| Employee | Antti Koskinen | antti@cleaning.demo | Employee123! |
+| Employee | Elina Laine | elina@cleaning.demo | Employee123! |
+| Employee | Ville Järvinen | ville@cleaning.demo | Employee123! |
+
+The login page lists the employee accounts; click one to fill in the form.
+
+## Try this
+
+1. Log in as the manager. Unfilled shifts are hatched and half-filled ones are amber. The
+   **unfilled** button shows only those.
+2. Click one. The side panel ranks who can take it and says why the others cannot.
+3. Switch to **Employee**, click a name and choose **Mark absent…**. After you confirm, the freed
+   shifts are listed so you can cover them one by one.
+4. Log out and log in as an employee. Their own row comes first, and colleagues' absences show only
+   as "Absent".
+
+![Suggestions for an unfilled shift](docs/screenshots/suggestions.png)
+
+![What an employee sees](docs/screenshots/employee-week.png)
+
+## Scheduling rules
+
+The server enforces rules 1–4, so the interface and the API always agree.
+
+1. **No double booking.** Shifts on the same day cannot overlap. One may start exactly when another ends.
+2. **No work while absent**, whether on sick leave or holiday.
+3. **No overfilling.** A shift takes at most the number of people its contract requires.
+4. **At most 37.5 hours** in an ISO week (Monday to Sunday).
+5. **Recording an absence** removes the employee from every shift in it.
+6. **Removing an absence** does not give those shifts back, as someone else may be covering them.
+7. **Suggestions** rank available employees by fewest hours that week, then earlier work at the site,
+   then name. Unavailable employees are listed with every reason.
+
+Rules 1–4 also hold when requests arrive at the same moment: assigning locks the shift and the
+employee in the database, and tests race the requests against each other.
+
+## How it is built
+
+```
+browser ──► web (nginx, :8080) ──┬─► the built React app
+                                 └─► /api/* ──► api (Express, :3000) ──► db (PostgreSQL 16)
+```
+
+One origin serves both the app and the API, so the login cookie needs no cross-site setup.
+
+| Folder | Contents |
+|---|---|
+| `frontend/` | React, TypeScript, Vite, React Router, TanStack Query, CSS modules |
+| `backend/` | Express, TypeScript, Drizzle ORM, zod; `routes/` → `services/` → `db/` |
+| `shared/` | The API's types, used by both |
+| `docker/` | nginx configuration and database setup |
+| `docs/` | The [design spec](docs/specs/2026-12-01-cleaning-scheduler-design.md) and [implementation plan](docs/plans/2026-12-01-cleaning-scheduler.md) |
+
+Contract times are turned into dated shifts the first time a date range is viewed. Passwords are
+stored as bcrypt hashes, and the session is a signed token in an `HttpOnly` cookie. Dates and times
+are Finnish wall-clock values without timezones.
+
+## Development
+
+You need Node.js 22.12 or newer.
+
+```sh
+docker compose up -d --build db api   # database and API, with demo data
+cd frontend
+npm install
+npm run dev                           # http://localhost:5173, passes /api to the API
+```
+
+The `api` container does not reload on changes. To work on the backend, start only the database and
+run the API yourself:
+
+```sh
+docker compose up -d db
+cd backend
+npm install
+npm run dev
+```
+
+## Tests
+
+The backend tests use a separate `scheduler_test` database in the same container.
+
+```sh
+docker compose up -d db
+cd backend && npm install && npm test && npm run typecheck
+cd ../frontend && npm install && npm test && npm run build
+```

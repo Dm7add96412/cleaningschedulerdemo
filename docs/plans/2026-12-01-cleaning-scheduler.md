@@ -581,16 +581,16 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
 
 **Contents:** a one-paragraph description; `docker compose up --build` → `http://localhost:8080`; dev mode; the credentials table from spec §10 including the manager; the architecture sketch; the business rules summary; test commands; and the note "Demo – all people, contracts and schedules are fictional; location names and addresses are real public places in Oulu."
 
-- [ ] **Step 1:** Run `docker compose down -v && docker compose up --build -d`. Expected: all 3 services are healthy.
-- [ ] **Step 2:** Run `cd backend && npm test && cd ../frontend && npm test`. Expected: all PASS.
-- [ ] **Step 3: Manual demo script** at `http://localhost:8080`, where every step must behave as described:
+- [x] **Step 1:** Run `docker compose down -v && docker compose up --build -d`. Expected: all 3 services are healthy.
+- [x] **Step 2:** Run `cd backend && npm test && cd ../frontend && npm test`. Expected: all PASS.
+- [x] **Step 3: Manual demo script** at `http://localhost:8080`, where every step must behave as described:
   1. Log in as manager. The Location/Week view of the current week shows hatched unfilled cards, and the "N unfilled" chip filters them.
   2. Click an unfilled card. The panel shows Available employees, ranked with their hours, and greyed Unavailable ones with reasons. Assign one, and the card updates.
   3. Switch to the Employee view. Hours are shown per row, and Elina's holiday shows as a blue band in week 51.
   4. On an employee, choose Mark absent… → Sick leave for 3 days. The preview count matches. Confirm, and Shifts to cover opens; cover every shift.
   5. Check Month view, with All and with one location. Then cross Dec→Jan with ▶; the labels are correct.
   6. Log out and use the demo list to log in as anna. The view is read-only, anna's row is pinned and highlighted, colleagues' absences show as "Absent", and the Map link opens Google Maps.
-- [ ] **Step 4:** Commit with `docs: README with demo instructions`.
+- [x] **Step 4:** Commit with `docs: README with demo instructions`.
 
 ---
 
