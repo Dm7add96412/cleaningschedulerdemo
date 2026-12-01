@@ -216,8 +216,9 @@ describe('WeekGrid, names on employee view cards', () => {
     expect(screen.queryByText('With')).not.toBeInTheDocument();
   });
 
-  it('gives absence boxes a card-like height in the employee view', () => {
+  it('gives cards and absence boxes the same height in the employee view', () => {
     renderGrid({ view: 'employee', schedule: shared });
+    for (const shiftCard of cards()) expect(shiftCard).toHaveClass('inRow');
     for (const box of screen.getAllByRole('button', { name: 'Holiday' })) expect(box).toHaveClass('tall');
   });
 

@@ -5,6 +5,9 @@
   padding: 0.3rem 0.4rem;
   text-align: left;
   font-size: 0.8rem;
+  /* Alike in every cell, however little is in them. */
+  min-height: var(--card-height);
+  align-content: start;
 }
 
 .time {
@@ -73,4 +76,17 @@
 /* A little smaller beside "With", so that both fit on one line in the narrow day columns. */
 .people:has(.with) {
   font-size: 0.74rem;
+}
+
+.inRow {
+  height: var(--card-height-with-location);
+  overflow: hidden;
+}
+
+/* Three lines at most, so that the colleague under a long location name always fits. */
+.inRow .location {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }

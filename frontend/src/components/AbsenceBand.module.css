@@ -29,8 +29,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  /* About as tall as a shift card with a location name and one colleague. */
+  /* As tall as a shift card in the same row. */
   flex: none;
-  min-height: 4.4rem;
+  height: var(--card-height-with-location);
   padding-top: 0.3rem;
 }

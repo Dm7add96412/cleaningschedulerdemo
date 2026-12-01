@@ -20,7 +20,7 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
   const status = shiftStatus(shift);
   const mine = shift.assignments.some((a) => a.employeeId === me.id);
   const inRow = rowEmployeeId !== undefined;
-  const classes = [styles.card, styles[status], mine && styles.mine]
+  const classes = [styles.card, styles[status], mine && styles.mine, inRow && styles.inRow]
     .filter(Boolean)
     .join(' ');
   const named = shift.assignments.filter((a) => a.employeeId !== rowEmployeeId);
