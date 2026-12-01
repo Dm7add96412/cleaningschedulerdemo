@@ -357,7 +357,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     4. plans and inserts assignments with `seed: 49`, `unfilledRatio: 0.1`, and the unfilled window being the current and next ISO weeks;
     5. returns `true`.
 
-- [ ] **Step 1: Write the failing tests**, running `runSeed('2026-12-01')` against the test DB:
+- [x] **Step 1: Write the failing tests**, running `runSeed('2026-12-01')` against the test DB:
   - The DB has 9 users, 8 locations, and contracts totalling **43 shifts and 172.5 staff-hours** per week (sum of `durationHours × requiredStaff` over one week's shifts).
   - Week 49 has **59 person-places**.
   - At no moment in a sample week are more than **5** people required at once. Check each shift's start minute against all shifts that day.
@@ -365,10 +365,10 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - In weeks 49–50, between 5% and 15% of person-places are empty. In weeks 48, 51 and 52, every place is filled except during Elina's holiday week, where all places should still be filled thanks to the spare capacity.
   - Elina has a holiday from 2026-12-14 to 2026-12-20 and no assignments in that range.
   - A second `runSeed` returns `false` and changes nothing.
-- [ ] **Step 2:** Run `npm test -- seed`. Expected: FAIL.
-- [ ] **Step 3:** Implement the seed files. `seed.ts` hashes the passwords and inserts everything in one transaction.
-- [ ] **Step 4:** Run the tests. Expected: PASS. If the hour-spread assertion fails, adjust only the tie-breaking in `planAssignments`, not the contracts.
-- [ ] **Step 5:** Commit with `feat: deterministic demo seed for Oulu locations`.
+- [x] **Step 2:** Run `npm test -- seed`. Expected: FAIL.
+- [x] **Step 3:** Implement the seed files. `seed.ts` hashes the passwords and inserts everything in one transaction.
+- [x] **Step 4:** Run the tests. Expected: PASS. If the hour-spread assertion fails, adjust only the tie-breaking in `planAssignments`, not the contracts.
+- [x] **Step 5:** Commit with `feat: deterministic demo seed for Oulu locations`.
 
 ### Task 9: Containerised backend and single-origin compose
 

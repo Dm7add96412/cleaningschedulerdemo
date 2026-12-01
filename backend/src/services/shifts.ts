@@ -5,8 +5,8 @@ import { absences, assignments, contractSlots, shifts } from '../db/schema';
 import { eachDate, isoWeekday } from '../lib/dates';
 
 /** Creates any missing shifts that the contracts require between two dates, including both. */
-export async function ensureShifts(from: string, to: string): Promise<void> {
-  const slots = await db.select().from(contractSlots);
+export async function ensureShifts(from: string, to: string, executor: Executor = db): Promise<void> {
+  const slots = await executor.select().from(contractSlots);
   const required = eachDate(from, to).flatMap((date) => {
     const weekday = isoWeekday(date);
     return slots
@@ -22,7 +22,7 @@ export async function ensureShifts(from: string, to: string): Promise<void> {
   });
   if (required.length === 0) return;
   // The unique (slot, date) constraint skips shifts that exist, even ones another request just made.
-  await db.insert(shifts).values(required).onConflictDoNothing();
+  await executor.insert(shifts).values(required).onConflictDoNothing();
 }
 
 /** Adds each shift's assignments, keeping the order of the rows. */

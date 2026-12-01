@@ -13,7 +13,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 5 | Shift generation and schedule API | ✅ | 63/63 tests pass, type check clean. |
 | 6 | Scheduling rules, suggestions, assignments | ✅ | 97/97 tests pass, type check clean. |
 | 7 | Sick leave and holiday | ✅ | 123/123 tests pass, type check clean. |
-| 8 | Demo seed data | ⬜ | |
+| 8 | Demo seed data | ✅ | Tests pass. Full weeks give each employee 19–24 h. |
 | 9 | Docker setup on one address | ⬜ | |
 | 10 | Frontend basics and login page | ⬜ | |
 | 11 | Toolbar and week view | ⬜ | |
