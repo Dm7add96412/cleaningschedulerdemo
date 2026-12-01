@@ -1,0 +1,85 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { employees, locations, manager, sanna, schedule } from '../test/fixtures';
+import { mockFetch, renderWithProviders } from '../test/utils';
+import { CalendarPage } from './CalendarPage';
+
+const routes = {
+  'GET /api/schedule': { body: schedule },
+  'GET /api/locations': { body: locations },
+  'GET /api/employees': { body: employees },
+  'GET /api/shifts/13/suggestions': { body: [] },
+  'GET /api/absences/preview': { body: [schedule.shifts[0]] },
+  'POST /api/absences': {
+    status: 201,
+    body: { absence: schedule.absences[0], freedShifts: [schedule.shifts[2]] },
+  },
+};
+
+const open = (url: string, me = manager) => {
+  const fake = mockFetch(routes);
+  renderWithProviders(<CalendarPage me={me} />, { url });
+  return fake;
+};
+
+describe('CalendarPage', () => {
+  it('fetches and labels the week in the address bar, and moves to the next one', async () => {
+    const fake = open('/?date=2026-12-01');
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Week 49 · 30 Nov – 6 Dec 2026' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Next week' }));
+
+    expect(screen.getByRole('heading', { name: 'Week 50 · 7 Dec – 13 Dec 2026' })).toBeInTheDocument();
+    expect(fake.mock.calls.map(([url]) => String(url))).toContain('/api/schedule?from=2026-12-07&to=2026-12-13');
+  });
+
+  it('switches to the month and back to a week by its day number', async () => {
+    open('/?date=2026-12-15');
+    await screen.findByRole('table');
+    await userEvent.click(screen.getByRole('button', { name: 'Month' }));
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Show week of 1.12' }));
+    expect(screen.getByRole('heading', { name: 'Week 49 · 30 Nov – 6 Dec 2026' })).toBeInTheDocument();
+  });
+
+  it('forgets the chosen location when switching to the employee view', async () => {
+    open('/?date=2026-12-01&range=month&focus=2');
+    await userEvent.click(await screen.findByRole('button', { name: 'Employee' }));
+    expect(screen.getByRole('combobox', { name: 'Show' })).toHaveValue('all');
+  });
+
+  it('opens a shift, then replaces it with the cover list after an absence', async () => {
+    open('/?date=2026-12-01');
+    await userEvent.click(await screen.findByRole('button', { name: /Unfilled/ }));
+    expect(screen.getByRole('dialog', { name: 'City Hall' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Employee' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Anna Korhonen' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mark absent…' }));
+    expect(screen.queryByRole('dialog', { name: 'City Hall' })).not.toBeInTheDocument();
+
+    const dialog = screen.getByRole('dialog', { name: 'Mark Anna Korhonen absent' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Shifts to cover (1)' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Mark Anna Korhonen absent' })).not.toBeInTheDocument();
+  });
+
+  it('counts unfilled shifts for the manager and filters on them', async () => {
+    open('/?date=2026-12-01');
+    const chip = await screen.findByRole('button', { name: '2 unfilled' });
+    await userEvent.click(chip);
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('Anna Korhonen')).not.toBeInTheDocument();
+  });
+
+  it('gives an employee a read-only calendar starting from the employee view', async () => {
+    open('/?date=2026-12-01', sanna);
+    await screen.findByRole('table');
+    expect(screen.getByRole('button', { name: 'Employee' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: /^\d+ unfilled$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Anna Korhonen' })).not.toBeInTheDocument();
+  });
+});

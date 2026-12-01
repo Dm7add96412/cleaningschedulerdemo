@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   addWeeks,
+  differenceInCalendarDays,
   endOfISOWeek,
   endOfMonth,
   format,
@@ -60,6 +61,23 @@ export function weekLabel(date: string): string {
 export const monthLabel = (date: string) => formatDate(date, 'MMMM yyyy');
 export const shortDate = (date: string) => formatDate(date, 'd.M');
 export const dayHeader = (date: string) => `${formatDate(date, 'EEE')} ${shortDate(date)}`;
+
+/** The longest range the server returns in one request. */
+const MAX_SCHEDULE_DAYS = 42;
+
+/** As few ranges as the server accepts that together cover all the dates. */
+export function dateWindows(dates: string[]): { from: string; to: string }[] {
+  const windows: { from: string; to: string }[] = [];
+  for (const date of [...dates].sort()) {
+    const current = windows.at(-1);
+    if (current && differenceInCalendarDays(parseISO(date), parseISO(current.from)) < MAX_SCHEDULE_DAYS) {
+      current.to = date;
+    } else {
+      windows.push({ from: date, to: date });
+    }
+  }
+  return windows;
+}
 
 export function shiftStatus(shift: ShiftDto): 'unfilled' | 'partial' | 'filled' {
   if (shift.assignments.length === 0) return 'unfilled';

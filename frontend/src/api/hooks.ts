@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
   AssignmentDto,
   CreateAbsenceResult,
@@ -9,6 +9,7 @@ import type {
   SuggestionDto,
   UserDto,
 } from '@shared/dto';
+import { dateWindows } from '../lib/calendar';
 import { apiFetch, postJson } from './client';
 
 export interface AbsenceRange {
@@ -47,11 +48,24 @@ export function useLogout() {
   });
 }
 
-export const useSchedule = (from: string, to: string) =>
-  useQuery({
-    queryKey: ['schedule', from, to],
-    queryFn: () => apiFetch<ScheduleDto>(`/api/schedule?from=${from}&to=${to}`),
+const scheduleQuery = (from: string, to: string) => ({
+  queryKey: ['schedule', from, to],
+  queryFn: () => apiFetch<ScheduleDto>(`/api/schedule?from=${from}&to=${to}`),
+});
+
+export const useSchedule = (from: string, to: string) => useQuery(scheduleQuery(from, to));
+
+/**
+ * The latest version of some shifts, wherever the calendar is. Falls back to the versions given
+ * until the server has answered.
+ */
+export function useLiveShifts(shifts: ShiftDto[]): ShiftDto[] {
+  const results = useQueries({
+    queries: dateWindows(shifts.map((s) => s.date)).map(({ from, to }) => scheduleQuery(from, to)),
   });
+  const latest = new Map(results.flatMap((r) => r.data?.shifts ?? []).map((s) => [s.id, s]));
+  return shifts.map((s) => latest.get(s.id) ?? s);
+}
 
 export const useLocations = () =>
   useQuery({ queryKey: ['locations'], queryFn: () => apiFetch<LocationDto[]>('/api/locations') });

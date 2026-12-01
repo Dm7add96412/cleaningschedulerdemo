@@ -1,0 +1,33 @@
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form fieldset {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.form p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

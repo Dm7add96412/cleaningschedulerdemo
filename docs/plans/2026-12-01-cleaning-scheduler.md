@@ -560,7 +560,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `CoverPanel` props: `{ shifts: ShiftDto[]; locations; employees; me; onClose(): void }`. Its title is `Shifts to cover ({n})`. It lists each freed shift, and clicking one opens it in `ShiftPanel` with a "Back to list" link. Shifts that become filled show a ✓.
   - The manager clicks an `AbsenceBand` to open a small popover showing type, dates, note and a **Remove absence** button.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `AbsenceDialog`:
     - Changing the start date to 2026-12-03 also sets the end date to 2026-12-03.
     - An end date before the start disables Confirm.
@@ -569,10 +569,10 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `CoverPanel`:
     - Its title shows `Shifts to cover (2)`.
     - Clicking an item renders `ShiftPanel` for that shift.
-- [ ] **Step 2:** Run `npm test -- Absence Cover`. Expected: FAIL.
-- [ ] **Step 3:** Implement, and wire them into `CalendarPage`: the employee menu "Mark absent…" opens `AbsenceDialog`, `onCreated` opens `CoverPanel`, and the absence band click opens the popover.
-- [ ] **Step 4:** Run `npm test`. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat(frontend): absences with cover suggestions`.
+- [x] **Step 2:** Run `npm test -- Absence Cover`. Expected: FAIL.
+- [x] **Step 3:** Implement, and wire them into `CalendarPage`: the employee menu "Mark absent…" opens `AbsenceDialog`, `onCreated` opens `CoverPanel`, and the absence band click opens the popover.
+- [x] **Step 4:** Run `npm test`. Expected: PASS.
+- [x] **Step 5:** Commit with `feat(frontend): absences with cover suggestions`.
 
 ### Task 15: README and end-to-end demo check
 

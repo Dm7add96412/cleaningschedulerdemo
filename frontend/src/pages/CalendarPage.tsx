@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
-import type { UserDto } from '@shared/dto';
+import type { AbsenceDto, ShiftDto, UserDto } from '@shared/dto';
 import { useEmployees, useLocations, useSchedule } from '../api/hooks';
+import { AbsenceDialog } from '../components/AbsenceDialog';
+import { AbsencePopover } from '../components/AbsencePopover';
+import { CoverPanel } from '../components/CoverPanel';
 import { MonthGrid } from '../components/MonthGrid';
 import { ShiftPanel } from '../components/ShiftPanel';
 import { Toolbar } from '../components/Toolbar';
@@ -21,6 +24,25 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const selectedShift = schedule.data?.shifts.find((s) => s.id === selectedShiftId);
   const selectedLocation = locations.data?.find((l) => l.id === selectedShift?.locationId);
   const closeShift = useCallback(() => setSelectedShiftId(null), []);
+
+  const [absentEmployeeId, setAbsentEmployeeId] = useState<number | null>(null);
+  const absentEmployee = employees.data?.find((e) => e.id === absentEmployeeId);
+  const closeAbsenceDialog = useCallback(() => setAbsentEmployeeId(null), []);
+  const [freedShifts, setFreedShifts] = useState<ShiftDto[] | null>(null);
+  const closeCover = useCallback(() => setFreedShifts(null), []);
+  const [openAbsence, setOpenAbsence] = useState<AbsenceDto | null>(null);
+  const closeAbsence = useCallback(() => setOpenAbsence(null), []);
+
+  // The two side panels take turns.
+  const openShift = (shiftId: number) => {
+    setFreedShifts(null);
+    setSelectedShiftId(shiftId);
+  };
+  const markAbsent = (employeeId: number) => {
+    setSelectedShiftId(null);
+    setFreedShifts(null);
+    setAbsentEmployeeId(employeeId);
+  };
 
   const error = schedule.error ?? locations.error ?? employees.error;
   const unfilledCount = schedule.data?.shifts.filter((s) => shiftStatus(s) !== 'filled').length ?? 0;
@@ -54,8 +76,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={isManager && onlyUnfilled}
-          onShiftClick={setSelectedShiftId}
-          onAbsenceClick={() => {}}
+          onShiftClick={openShift}
+          onAbsenceClick={setOpenAbsence}
+          onEmployeeMenu={isManager ? markAbsent : undefined}
         />
       ) : (
         <MonthGrid
@@ -67,8 +90,8 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={isManager && onlyUnfilled}
-          onShiftClick={setSelectedShiftId}
-          onAbsenceClick={() => {}}
+          onShiftClick={openShift}
+          onAbsenceClick={setOpenAbsence}
           onDayClick={(date) => params.set({ range: 'week', date })}
         />
       )}
@@ -79,6 +102,32 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onClose={closeShift}
+        />
+      )}
+      {freedShifts && locations.data && employees.data && (
+        <CoverPanel
+          shifts={freedShifts}
+          locations={locations.data}
+          employees={employees.data}
+          me={me}
+          onClose={closeCover}
+        />
+      )}
+      {absentEmployee && (
+        <AbsenceDialog
+          employee={absentEmployee}
+          onClose={closeAbsenceDialog}
+          onCreated={(result) => {
+            setAbsentEmployeeId(null);
+            setFreedShifts(result.freedShifts);
+          }}
+        />
+      )}
+      {openAbsence && (
+        <AbsencePopover
+          absence={openAbsence}
+          employeeName={employees.data?.find((e) => e.id === openAbsence.employeeId)?.name ?? ''}
+          onClose={closeAbsence}
         />
       )}
     </>

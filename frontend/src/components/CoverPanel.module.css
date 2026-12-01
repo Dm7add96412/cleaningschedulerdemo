@@ -1,0 +1,32 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+
+.list small {
+  display: block;
+  color: var(--muted);
+}
+
+.done {
+  color: #15803d;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.open {
+  color: var(--warning);
+  font-weight: 600;
+}
