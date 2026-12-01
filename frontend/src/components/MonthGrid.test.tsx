@@ -122,11 +122,28 @@ describe('MonthGrid', () => {
     expect(props.onDayClick).toHaveBeenCalledWith('2026-12-09');
   });
 
+  it('names only the others on cards when one employee is chosen', () => {
+    const shared = { ...month, shifts: [makeShift(12, 2, '2026-12-01', [3, 2], { requiredStaff: 2 })] };
+    renderGrid({ view: 'employee', focus: 3, schedule: shared });
+    const shiftCard = within(cell('2026-12-01')).getByRole('button', { name: /06:00/ });
+    expect(shiftCard).toHaveTextContent(/^06:00–08:30ValkeaWithAnna Korhonen$/);
+    expect(shiftCard).toHaveClass('inRow');
+    expect(within(cell('2026-12-02')).getByRole('button', { name: 'Holiday' })).toHaveClass('tall');
+  });
+
+  it('keeps every name when one location is chosen', () => {
+    renderGrid({ focus: 2 });
+    expect(cell('2026-12-01')).toHaveTextContent('Mikko Virtanen');
+    expect(screen.queryByText('With')).not.toBeInTheDocument();
+  });
+
   describe('only absent people', () => {
     it('names who is absent on each day, in place of the summaries', () => {
       renderGrid({ view: 'employee', onlyAbsent: true });
       expect(within(cell('2026-12-02')).getByRole('button', { name: 'Holiday · Mikko Virtanen' })).toBeInTheDocument();
       expect(cell('2026-12-03')).toHaveTextContent('Holiday · Mikko Virtanen');
+      // A list of names, so these stay small.
+      expect(within(cell('2026-12-02')).getByRole('button', { name: /Holiday/ })).not.toHaveClass('tall');
       expect(cell('2026-12-01')).not.toHaveTextContent(/working|Mikko/);
       expect(screen.queryByText(/working/)).not.toBeInTheDocument();
       expect(screen.queryByText('No one is absent this month.')).not.toBeInTheDocument();

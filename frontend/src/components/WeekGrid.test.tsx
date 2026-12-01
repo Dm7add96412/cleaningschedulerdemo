@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { weekDays } from '../lib/calendar';
-import { employees, locations, manager, sanna, schedule } from '../test/fixtures';
+import { employees, locations, makeShift, manager, sanna, schedule } from '../test/fixtures';
 import { WeekGrid } from './WeekGrid';
 
 function renderGrid(overrides: Partial<ComponentProps<typeof WeekGrid>> = {}) {
@@ -168,5 +168,60 @@ describe('WeekGrid, only absent people', () => {
     renderGrid({ view: 'employee', onlyAbsent: true, schedule: { ...schedule, absences: [later] } });
     expect(screen.getByText('No one is absent this week.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+});
+
+describe('WeekGrid, names on employee view cards', () => {
+  /** Anna and Mikko share shift 12. Anna is alone on 11, and alone on the two-person shift 17. */
+  const shared = {
+    ...schedule,
+    shifts: [
+      makeShift(11, 1, '2026-12-01', [2]),
+      makeShift(12, 2, '2026-12-01', [3, 2], { requiredStaff: 2 }),
+      makeShift(17, 2, '2026-12-04', [2], { requiredStaff: 2 }),
+    ],
+    absences: schedule.absences,
+  };
+  const cardIn = (name: string, shiftId: number) =>
+    cards(rowFor(name)).find((c) => c.dataset.shiftId === String(shiftId))!;
+
+  it("leaves out the name of the person whose row it is", () => {
+    renderGrid({ view: 'employee', schedule: shared });
+    expect(cardIn('Anna', 11)).toHaveTextContent(/^06:00–08:30City Hall$/);
+  });
+
+  it('says who else is on the shift, after "With", in each person\'s row', () => {
+    renderGrid({ view: 'employee', schedule: shared });
+    expect(cardIn('Anna Korhonen', 12)).toHaveTextContent(/^06:00–08:30ValkeaWithMikko Virtanen$/);
+    expect(cardIn('Mikko Virtanen', 12)).toHaveTextContent(/^06:00–08:30ValkeaWithAnna Korhonen$/);
+    expect(within(cardIn('Anna Korhonen', 12)).getByText('With')).toBeInTheDocument();
+  });
+
+  it('shows no "With" when nobody else is on it, but keeps the staffing note', () => {
+    renderGrid({ view: 'employee', schedule: shared });
+    expect(cardIn('Anna', 17)).toHaveTextContent(/^06:00–08:30Valkea1\/2$/);
+  });
+
+  it('keeps every name, without "With", in the location view', () => {
+    renderGrid({ schedule: shared });
+    expect(card(12)).toHaveTextContent('Mikko Virtanen');
+    expect(card(12)).toHaveTextContent('Anna Korhonen');
+    expect(screen.queryByText('With')).not.toBeInTheDocument();
+  });
+
+  it('gives shift cards and absence boxes the same fixed size in the employee view only', () => {
+    renderGrid({ view: 'employee', schedule: shared });
+    for (const shiftCard of cards()) expect(shiftCard).toHaveClass('inRow');
+    for (const box of screen.getAllByRole('button', { name: 'Holiday' })) expect(box).toHaveClass('tall');
+  });
+
+  it('leaves location view cards at their natural size', () => {
+    renderGrid({ schedule: shared });
+    for (const shiftCard of cards()) expect(shiftCard).not.toHaveClass('inRow');
+  });
+
+  it('gives the box an employee cannot click the same size', () => {
+    renderGrid({ view: 'employee', me: sanna, schedule: shared });
+    for (const box of screen.getAllByText('Holiday')) expect(box).toHaveClass('tall');
   });
 });

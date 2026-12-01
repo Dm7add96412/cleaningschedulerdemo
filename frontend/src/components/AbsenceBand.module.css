@@ -23,3 +23,13 @@
   background: #e5e7eb;
   color: #374151;
 }
+
+.tall {
+  /* A flex column keeps the label at the top; a button would otherwise centre it. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: none;
+  height: var(--row-box-height);
+  padding-top: 0.3rem;
+}

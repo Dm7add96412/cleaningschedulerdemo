@@ -33,14 +33,16 @@ export function WeekGrid(props: Props) {
   const visible = onlyUnfilled ? schedule.shifts.filter((s) => shiftStatus(s) !== 'filled') : schedule.shifts;
   const locationName = (id: number) => locations.find((l) => l.id === id)?.name;
 
-  const cards = (shifts: ShiftDto[], withLocation: boolean) =>
+  /** `rowEmployeeId` is given for cards in a person's row, which also name the location. */
+  const cards = (shifts: ShiftDto[], rowEmployeeId?: number) =>
     shifts.map((shift) => (
       <ShiftCard
         key={shift.id}
         shift={shift}
         employees={employees}
         me={me}
-        locationName={withLocation ? locationName(shift.locationId) : undefined}
+        locationName={rowEmployeeId === undefined ? undefined : locationName(shift.locationId)}
+        rowEmployeeId={rowEmployeeId}
         onClick={props.onShiftClick}
       />
     ));
@@ -50,10 +52,7 @@ export function WeekGrid(props: Props) {
       key: `location-${location.id}`,
       header: location.name,
       cell: (day) =>
-        cards(
-          visible.filter((s) => s.locationId === location.id && s.date === day),
-          false,
-        ),
+        cards(visible.filter((s) => s.locationId === location.id && s.date === day)),
     }));
 
   const employeeRow = (employee: EmployeeDto): Row => {
@@ -94,12 +93,13 @@ export function WeekGrid(props: Props) {
               <AbsenceBand
                 key={absence.id}
                 absence={absence}
+                tall
                 onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
               />
             ))}
           {cards(
             visible.filter((s) => s.date === day && isAssigned(s)),
-            true,
+            employee.id,
           )}
         </>
       ),
@@ -121,7 +121,7 @@ export function WeekGrid(props: Props) {
 
   return (
     <div className={styles.scroll}>
-      <div role="table" className={styles.table}>
+      <div role="table" className={view === 'employee' ? `${styles.table} ${styles.people}` : styles.table}>
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.corner}>
             <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>
