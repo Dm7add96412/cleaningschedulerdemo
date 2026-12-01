@@ -35,7 +35,7 @@
 - UI copy is in English. Location names are kept as in the spec table. The footer reads `Demo – fictional data`.
 - The login page lists the 8 employee demo accounts only, never the manager.
 - Error response shape: `{ error: { code: string, message: string } }`.
-- Commit after each task. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commit after each task. Commit messages end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
 
@@ -121,13 +121,13 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `config` with fields `{ databaseUrl, jwtSecret, port }`.
   - The compose `db` service: user and db `scheduler` (password from `.env`), port 5432, volume `pgdata`. The init SQL creates `scheduler_test`.
 
-- [ ] **Step 1:** Run `git init` in `D:\ClaudeProjekti`. Add `.gitignore` covering `node_modules`, `dist`, `.env` and coverage output.
-- [ ] **Step 2: Write the failing test.** In `health.test.ts`, `GET /api/health` returns 200 with body `{ status: 'ok' }`. `GET /api/nope` returns 404 with `body.error.code === 'NOT_FOUND'`.
-- [ ] **Step 3:** Run `cd backend && npm test`. Expected: FAIL (`createApp` not found).
-- [ ] **Step 4:** Implement `createApp`. It applies `express.json()` and `cookie-parser`, mounts an `/api` router with `/health`, adds a 404 handler that raises `AppError(404,'NOT_FOUND','Not found')`, and finishes with `errorHandler`.
-- [ ] **Step 5:** Run `npm test`. Expected: PASS.
+- [x] **Step 1:** Run `git init` in `D:\ClaudeProjekti`. Add `.gitignore` covering `node_modules`, `dist`, `.env` and coverage output.
+- [x] **Step 2: Write the failing test.** In `health.test.ts`, `GET /api/health` returns 200 with body `{ status: 'ok' }`. `GET /api/nope` returns 404 with `body.error.code === 'NOT_FOUND'`.
+- [x] **Step 3:** Run `cd backend && npm test`. Expected: FAIL (`createApp` not found).
+- [x] **Step 4:** Implement `createApp`. It applies `express.json()` and `cookie-parser`, mounts an `/api` router with `/health`, adds a 404 handler that raises `AppError(404,'NOT_FOUND','Not found')`, and finishes with `errorHandler`.
+- [x] **Step 5:** Run `npm test`. Expected: PASS.
 - [ ] **Step 6:** Run `docker compose up -d db`, then `docker compose exec db psql -U scheduler -lqt`. Expected: both `scheduler` and `scheduler_test` are listed.
-- [ ] **Step 7:** Commit with `chore: scaffold repo, db container and backend health endpoint`.
+- [x] **Step 7:** Commit with `chore: scaffold repo, db container and backend health endpoint`.
 
 ### Task 2: Database schema, migrations, test DB helpers
 

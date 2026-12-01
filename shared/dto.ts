@@ -1,0 +1,14 @@
+export type Role = 'manager' | 'employee';
+/** 'absent' only appears in masked responses sent to employees about colleagues. */
+export type AbsenceType = 'sick' | 'holiday' | 'absent';
+
+export interface UserDto { id: number; name: string; email: string; role: Role; color: string; maxWeeklyHours: number | null }
+export interface LocationDto { id: number; name: string; address: string; description: string }
+export interface EmployeeDto { id: number; name: string; color: string; maxWeeklyHours: number }
+export interface AssignmentDto { id: number; shiftId: number; employeeId: number }
+export interface ShiftDto { id: number; locationId: number; date: string; startTime: string; endTime: string; requiredStaff: number; assignments: AssignmentDto[] }
+export interface AbsenceDto { id: number; employeeId: number; type: AbsenceType; startDate: string; endDate: string; note: string | null }
+export interface ScheduleDto { from: string; to: string; shifts: ShiftDto[]; absences: AbsenceDto[] }
+export interface SuggestionDto { employeeId: number; name: string; color: string; available: boolean; weekHours: number; workedHereBefore: boolean; reasons: string[] }
+export interface CreateAbsenceResult { absence: AbsenceDto; freedShifts: ShiftDto[] }
+export interface ApiErrorBody { error: { code: string; message: string } }
