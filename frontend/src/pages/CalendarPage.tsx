@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { UserDto } from '@shared/dto';
 import { useEmployees, useLocations, useSchedule } from '../api/hooks';
+import { MonthGrid } from '../components/MonthGrid';
 import { Toolbar } from '../components/Toolbar';
 import { WeekGrid } from '../components/WeekGrid';
 import { monthLabel, rangeFor, shiftStatus, weekDays, weekLabel } from '../lib/calendar';
@@ -36,7 +37,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
           {error.message}
         </p>
       )}
-      {schedule.data && locations.data && employees.data ? (
+      {!(schedule.data && locations.data && employees.data) ? (
+        !error && <p>Loading…</p>
+      ) : params.range === 'week' ? (
         <WeekGrid
           view={params.view}
           days={weekDays(params.date)}
@@ -49,7 +52,19 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onAbsenceClick={() => {}}
         />
       ) : (
-        !error && <p>Loading…</p>
+        <MonthGrid
+          view={params.view}
+          date={params.date}
+          focus={params.focus}
+          schedule={schedule.data}
+          locations={locations.data}
+          employees={employees.data}
+          me={me}
+          onlyUnfilled={isManager && onlyUnfilled}
+          onShiftClick={() => {}}
+          onAbsenceClick={() => {}}
+          onDayClick={(date) => params.set({ range: 'week', date })}
+        />
       )}
     </>
   );

@@ -503,16 +503,16 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - Days outside the month are dimmed.
   - Clicking a day number calls `onDayClick`. `CalendarPage` then sets `range: 'week'` and `date` to that day.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `date='2026-12-15'` renders 35 day cells.
   - The cell for 1.12 shows `3 shifts · 1 unfilled` and a red dot.
   - The Employee view summary counts are correct.
   - With focus on a location, only that location's cards render.
   - Clicking day number `9` calls `onDayClick('2026-12-09')`.
-- [ ] **Step 2:** Run `npm test -- MonthGrid`. Expected: FAIL.
-- [ ] **Step 3:** Implement, and wire it into `CalendarPage` using the toolbar focus select (options: All, then each location or employee depending on the view).
-- [ ] **Step 4:** Run `npm test`. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat(frontend): month view`.
+- [x] **Step 2:** Run `npm test -- MonthGrid`. Expected: FAIL.
+- [x] **Step 3:** Implement, and wire it into `CalendarPage` using the toolbar focus select (options: All, then each location or employee depending on the view).
+- [x] **Step 4:** Run `npm test`. Expected: PASS.
+- [x] **Step 5:** Commit with `feat(frontend): month view`.
 
 ### Task 13: Shift side panel (manager assign/unassign; employee read-only)
 

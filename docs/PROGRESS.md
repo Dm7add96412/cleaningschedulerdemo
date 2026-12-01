@@ -17,7 +17,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 9 | Docker setup on one address | ✅ | All three services healthy; API works through http://localhost:8080. |
 | 10 | Frontend basics and login page | ✅ | 14 frontend tests pass, build succeeds. |
 | 11 | Toolbar and week view | ✅ | 30 frontend tests pass. Adds an Open shifts row to the Employee view. |
-| 12 | Month view | ⬜ | |
+| 12 | Month view | ✅ | 40 frontend tests pass. |
 | 13 | Shift side panel | ⬜ | |
 | 14 | Absence dialog and "Shifts to cover" | ⬜ | |
 | 15 | README and full demo check | ⬜ | |

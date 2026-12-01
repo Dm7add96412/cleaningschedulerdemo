@@ -1,0 +1,116 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import type { ScheduleDto } from '@shared/dto';
+import { employees, locations, makeShift, manager, sanna, schedule } from '../test/fixtures';
+import { MonthGrid } from './MonthGrid';
+
+/** 1.12 has three shifts, one of them partly staffed. Anna works two of them. */
+const month: ScheduleDto = {
+  ...schedule,
+  to: '2027-01-03',
+  shifts: [
+    makeShift(11, 1, '2026-12-01', [2]),
+    makeShift(12, 2, '2026-12-01', [3], { requiredStaff: 2 }),
+    makeShift(16, 1, '2026-12-01', [2], { startTime: '09:00', endTime: '11:00' }),
+    makeShift(13, 1, '2026-12-02', [2]),
+    makeShift(15, 2, '2026-12-04', [4]),
+  ],
+};
+
+function renderGrid(overrides: Partial<ComponentProps<typeof MonthGrid>> = {}) {
+  const props: ComponentProps<typeof MonthGrid> = {
+    view: 'location',
+    date: '2026-12-15',
+    focus: 'all',
+    schedule: month,
+    locations,
+    employees,
+    me: manager,
+    onlyUnfilled: false,
+    onShiftClick: vi.fn(),
+    onDayClick: vi.fn(),
+    onAbsenceClick: vi.fn(),
+    ...overrides,
+  };
+  render(<MonthGrid {...props} />);
+  return props;
+}
+
+const cell = (date: string) => screen.getByTestId(`day-${date}`);
+const cardIds = (container: HTMLElement = document.body) =>
+  within(container)
+    .queryAllByRole('button')
+    .map((b) => b.dataset.shiftId)
+    .filter(Boolean);
+
+describe('MonthGrid', () => {
+  it('shows whole weeks, dimming the days outside the month', () => {
+    renderGrid();
+    expect(screen.getAllByTestId(/^day-/)).toHaveLength(35);
+    expect(cell('2026-11-30')).toHaveClass('outside');
+    expect(cell('2026-12-01')).not.toHaveClass('outside');
+    expect(cell('2027-01-03')).toHaveClass('outside');
+  });
+
+  it('summarises shifts per day, counting partly staffed ones as unfilled', () => {
+    renderGrid();
+    expect(cell('2026-12-01')).toHaveTextContent('3 shifts · 1 unfilled');
+    expect(within(cell('2026-12-01')).getByLabelText('Has unfilled shifts')).toBeInTheDocument();
+    expect(cell('2026-12-02')).toHaveTextContent('1 shift · 0 unfilled');
+    expect(within(cell('2026-12-02')).queryByLabelText('Has unfilled shifts')).not.toBeInTheDocument();
+    expect(cell('2026-12-08')).not.toHaveTextContent('shift');
+    expect(cardIds()).toEqual([]);
+  });
+
+  it('summarises people working and absent in the employee view', () => {
+    renderGrid({ view: 'employee' });
+    // Anna has two shifts on 1.12 but is one person.
+    expect(cell('2026-12-01')).toHaveTextContent('2 working · 0 absent');
+    expect(cell('2026-12-02')).toHaveTextContent('1 working · 1 absent');
+  });
+
+  it("shows only the chosen location's shifts", () => {
+    renderGrid({ focus: 2 });
+    expect(cardIds()).toEqual(['12', '15']);
+    expect(cardIds(cell('2026-12-01'))).toEqual(['12']);
+  });
+
+  it("shows the chosen employee's shifts and absence", async () => {
+    const props = renderGrid({ view: 'employee', focus: 3 });
+    expect(cardIds()).toEqual(['12']);
+    expect(cell('2026-12-01')).toHaveTextContent('Valkea');
+    const band = within(cell('2026-12-02')).getByRole('button', { name: 'Holiday' });
+    await userEvent.click(band);
+    expect(props.onAbsenceClick).toHaveBeenCalledWith(month.absences[0]);
+  });
+
+  it("does not show other people's absences when one employee is chosen", () => {
+    renderGrid({ view: 'employee', focus: 2 });
+    expect(screen.queryByText('Holiday')).not.toBeInTheDocument();
+  });
+
+  it('does not make absences clickable for an employee', () => {
+    renderGrid({ view: 'employee', focus: 3, me: sanna });
+    expect(screen.queryByRole('button', { name: 'Holiday' })).not.toBeInTheDocument();
+  });
+
+  it('can show only the chosen shifts that still need people', () => {
+    renderGrid({ focus: 2, onlyUnfilled: true });
+    expect(cardIds()).toEqual(['12']);
+  });
+
+  it('opens a shift from a card and a week from a day number', async () => {
+    const props = renderGrid({ focus: 2 });
+    await userEvent.click(within(cell('2026-12-04')).getByRole('button', { name: /06:00/ }));
+    expect(props.onShiftClick).toHaveBeenCalledWith(15);
+    await userEvent.click(screen.getByRole('button', { name: 'Show week of 9.12' }));
+    expect(props.onDayClick).toHaveBeenCalledWith('2026-12-09');
+  });
+
+  it('treats a focus that matches nothing as showing everything', () => {
+    renderGrid({ focus: 999 });
+    expect(cell('2026-12-01')).toHaveTextContent('3 shifts');
+  });
+});
