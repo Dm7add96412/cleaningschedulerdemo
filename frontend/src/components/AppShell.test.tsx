@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
-import { manager, sanna } from '../test/fixtures';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ShiftDto } from '@shared/dto';
+import { makeShift, manager, sanna } from '../test/fixtures';
 import { mockFetch, renderWithProviders, sentBodies } from '../test/utils';
 import { AppShell } from './AppShell';
 
@@ -29,7 +30,16 @@ const renderShell = (me = manager, url = '/') =>
 const sidebar = () => screen.getByRole('complementary', { name: 'Sidebar' });
 const viewButton = (name: string) => within(sidebar()).getByRole('button', { name });
 
+/** The server's answer to any schedule request. */
+const scheduleOf = (...shifts: ShiftDto[]) => ({
+  'GET /api/schedule': { body: { from: '', to: '', shifts, absences: [] } },
+});
+
 describe('AppShell sidebar', () => {
+  beforeEach(() => {
+    mockFetch(scheduleOf());
+  });
+
   it('has the three views under a Views title', () => {
     renderShell();
     expect(within(sidebar()).getByRole('heading', { name: 'Views' })).toBeInTheDocument();
@@ -93,5 +103,60 @@ describe('AppShell sidebar', () => {
 
     expect(await screen.findByText('login page')).toBeInTheDocument();
     await waitFor(() => expect(sentBodies(fake, 'POST', '/api/auth/logout')).toHaveLength(1));
+  });
+});
+
+describe('the warning on the Open shifts button', () => {
+  const filled = makeShift(1, 1, '2026-12-01', [2]);
+  const unfilled = makeShift(2, 1, '2026-12-02');
+  const partial = makeShift(3, 1, '2026-12-02', [2], { requiredStaff: 2 });
+
+  const sign = () => viewButton('Open shifts').querySelector('svg');
+
+  /** Renders, then waits for the schedule, so that "no sign" is not just "not loaded yet". */
+  async function renderWith(shifts: ShiftDto[], url = '/?date=2026-12-01', me = manager) {
+    const fake = mockFetch(scheduleOf(...shifts));
+    renderShell(me, url);
+    await waitFor(() => expect(fake).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return fake;
+  }
+
+  it.each([
+    ['an unfilled shift', unfilled],
+    ['a half-filled shift', partial],
+  ])('appears when there is %s', async (_label, shift) => {
+    await renderWith([filled, shift]);
+    expect(sign()).toBeInTheDocument();
+    expect(sign()).toHaveAttribute('aria-hidden', 'true');
+    // The button keeps its name; the warning is read out as its description.
+    expect(viewButton('Open shifts')).toHaveAccessibleDescription('There are open shifts');
+  });
+
+  it('is absent when every shift is filled', async () => {
+    await renderWith([filled]);
+    expect(sign()).not.toBeInTheDocument();
+    expect(viewButton('Open shifts')).toHaveAccessibleDescription('');
+  });
+
+  it('is shown to employees too, and only on the Open shifts button', async () => {
+    await renderWith([unfilled], '/?date=2026-12-01', sanna);
+    expect(sign()).toBeInTheDocument();
+    expect(sidebar().querySelectorAll('svg')).toHaveLength(1);
+  });
+
+  it('looks at the week being viewed', async () => {
+    const fake = await renderWith([], '/?date=2026-12-09&view=employee');
+    expect(String(fake.mock.calls[0]![0])).toBe('/api/schedule?from=2026-12-07&to=2026-12-13');
+  });
+
+  it("in the month range, ignores the neighbouring months' greyed days", async () => {
+    await renderWith([makeShift(4, 1, '2026-11-30')], '/?date=2026-12-15&range=month');
+    expect(sign()).not.toBeInTheDocument();
+  });
+
+  it('in the month range, counts a shift anywhere in the month', async () => {
+    await renderWith([makeShift(5, 1, '2026-12-31')], '/?date=2026-12-15&range=month');
+    expect(sign()).toBeInTheDocument();
   });
 });

@@ -85,6 +85,16 @@ export function shiftStatus(shift: ShiftDto): 'unfilled' | 'partial' | 'filled' 
   return shift.assignments.length < shift.requiredStaff ? 'partial' : 'filled';
 }
 
+/**
+ * Whether any shift in the viewed week or month still needs people. A month's grid also shows
+ * days of the months around it, and those do not count.
+ */
+export function hasOpenShifts(shifts: ShiftDto[], range: Range, date: string): boolean {
+  return shifts.some(
+    (s) => shiftStatus(s) !== 'filled' && (range === 'week' || s.date.startsWith(date.slice(0, 7))),
+  );
+}
+
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 export const shiftHours = (shift: ShiftDto) => (toMinutes(shift.endTime) - toMinutes(shift.startTime)) / 60;

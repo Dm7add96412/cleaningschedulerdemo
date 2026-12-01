@@ -3,6 +3,7 @@ import type { EmployeeDto, LocationDto } from '@shared/dto';
 import { step, toDateString, type Range } from '../lib/calendar';
 import type { CalendarParams } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
+import { WarningSign } from './WarningSign';
 
 interface Props {
   params: CalendarParams;
@@ -12,16 +13,6 @@ interface Props {
   /** The "N unfilled" filter, for the manager only. */
   unfilled?: { count: number; active: boolean; toggle(): void };
 }
-
-/** Drawn here so that it takes the button's text colour and looks the same on every system. */
-const WarningSign = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-    <path
-      fillRule="evenodd"
-      d="M10.3 3.2 1.5 18.4A2 2 0 0 0 3.2 21.4h17.6a2 2 0 0 0 1.7-3L13.700 3.200a2 2 0 0 0-3.400 0ZM10.800 9h2.400v6h-2.400Zm0 7.500h2.400v2.400h-2.400Z"
-    />
-  </svg>
-);
 
 const RANGES: [Range, string][] = [
   ['week', 'Week'],

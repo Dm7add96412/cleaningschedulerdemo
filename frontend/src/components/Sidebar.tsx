@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import type { UserDto } from '@shared/dto';
-import { useLogout } from '../api/hooks';
-import type { View } from '../lib/calendar';
+import { useLogout, useSchedule } from '../api/hooks';
+import { hasOpenShifts, rangeFor, type View } from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
 import styles from './Sidebar.module.css';
+import { WarningSign } from './WarningSign';
 
 const VIEWS: [View, string][] = [
   ['location', 'Location'],
@@ -15,6 +16,10 @@ const VIEWS: [View, string][] = [
 export function Sidebar({ me }: { me: UserDto }) {
   // The address bar holds the view, so this and the calendar cannot disagree.
   const params = useCalendarParams(me.role);
+  // The same request as the calendar's, so it is made once and refreshes after every change.
+  const { from, to } = rangeFor(params.range, params.date);
+  const schedule = useSchedule(from, to);
+  const warn = schedule.data !== undefined && hasOpenShifts(schedule.data.shifts, params.range, params.date);
   const logout = useLogout();
   const navigate = useNavigate();
 
@@ -27,11 +32,19 @@ export function Sidebar({ me }: { me: UserDto }) {
             key={view}
             type="button"
             aria-pressed={params.view === view}
+            aria-describedby={view === 'open' && warn ? 'open-shifts-warning' : undefined}
             onClick={() => params.set({ view })}
           >
             {label}
+            {view === 'open' && warn && <WarningSign className={styles.warning} />}
           </button>
         ))}
+        {/* Read out with the button, for those who cannot see the sign. */}
+        {warn && (
+          <span id="open-shifts-warning" hidden>
+            There are open shifts
+          </span>
+        )}
       </nav>
       <div className={styles.account}>
         <span>
