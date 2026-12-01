@@ -92,3 +92,12 @@
 .menu button {
   border: 0;
 }
+
+.empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

@@ -8,6 +8,7 @@ import styles from './Sidebar.module.css';
 const VIEWS: [View, string][] = [
   ['location', 'Location'],
   ['employee', 'Employee'],
+  ['open', 'Open shifts'],
 ];
 
 /** The calendar's views at the top; who is logged in, and the way out, at the bottom. */

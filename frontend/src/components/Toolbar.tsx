@@ -58,7 +58,7 @@ export function Toolbar({ params, label, locations, employees, unfilled }: Props
     <div className={styles.toolbar}>
       <Segmented label="Range" options={RANGES} value={params.range} onChange={(range) => params.set({ range })} />
 
-      {params.range === 'month' && (
+      {params.range === 'month' && params.view !== 'open' && (
         <select
           aria-label="Show"
           value={String(params.focus)}

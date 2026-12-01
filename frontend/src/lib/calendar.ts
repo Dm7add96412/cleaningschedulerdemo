@@ -16,7 +16,8 @@ import { enGB } from 'date-fns/locale';
 import type { ShiftDto } from '@shared/dto';
 
 export type Range = 'week' | 'month';
-export type View = 'location' | 'employee';
+/** What the calendar is organised by. 'open' lists the shifts that still need people. */
+export type View = 'location' | 'employee' | 'open';
 
 export const toDateString = (date: Date) => format(date, 'yyyy-MM-dd');
 const formatDate = (date: string, pattern: string) => format(parseISO(date), pattern, { locale: enGB });

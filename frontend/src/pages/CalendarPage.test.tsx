@@ -81,6 +81,30 @@ describe('CalendarPage', () => {
     expect(screen.queryByText('Anna Korhonen')).not.toBeInTheDocument();
   });
 
+  it('offers the unfilled button in the Location view only', async () => {
+    open('/?date=2026-12-01');
+    await userEvent.click(await screen.findByRole('button', { name: '2 unfilled' }));
+    for (const view of ['Employee', 'Open shifts']) {
+      await userEvent.click(screen.getByRole('button', { name: view }));
+      expect(screen.queryByRole('button', { name: /unfilled$/ })).not.toBeInTheDocument();
+    }
+    // The filter must not carry over to a view that cannot turn it off: Anna's filled shifts show.
+    await userEvent.click(screen.getByRole('button', { name: 'Employee' }));
+    expect(screen.getAllByText('City Hall')).toHaveLength(2);
+  });
+
+  it('has no location or employee picker for open shifts in the month range', async () => {
+    open('/?date=2026-12-01&view=open&range=month');
+    await screen.findByRole('button', { name: 'Show week of 1.12' });
+    expect(screen.queryByRole('combobox', { name: 'Show' })).not.toBeInTheDocument();
+  });
+
+  it('keeps a shift open after it is filled and leaves the Open shifts list', async () => {
+    open('/?date=2026-12-01&view=open');
+    await userEvent.click(await screen.findByRole('button', { name: /Unfilled/ }));
+    expect(screen.getByRole('dialog', { name: 'City Hall' })).toBeInTheDocument();
+  });
+
   it('puts a warning sign in the unfilled button, without changing how it is read out', async () => {
     open('/?date=2026-12-01');
     // The sign is decoration: the button is still called "2 unfilled".

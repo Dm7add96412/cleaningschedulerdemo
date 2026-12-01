@@ -30,17 +30,21 @@ const sidebar = () => screen.getByRole('complementary', { name: 'Sidebar' });
 const viewButton = (name: string) => within(sidebar()).getByRole('button', { name });
 
 describe('AppShell sidebar', () => {
-  it('has the Location and Employee views under a Views title', () => {
+  it('has the three views under a Views title', () => {
     renderShell();
     expect(within(sidebar()).getByRole('heading', { name: 'Views' })).toBeInTheDocument();
     const views = within(sidebar()).getByRole('navigation', { name: 'Views' });
-    expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual(['Location', 'Employee']);
+    expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Location',
+      'Employee',
+      'Open shifts',
+    ]);
   });
 
   it('puts the views first and the user name and Log out last', () => {
     renderShell();
     const [top, bottom] = [sidebar().firstElementChild!, sidebar().lastElementChild!];
-    expect(top).toHaveTextContent(/^ViewsLocationEmployee$/);
+    expect(top).toHaveTextContent(/^ViewsLocationEmployeeOpen shifts$/);
     expect(bottom).toHaveTextContent('Tiina Lehtonen (manager)');
     expect(within(bottom as HTMLElement).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
@@ -70,6 +74,16 @@ describe('AppShell sidebar', () => {
     expect(screen.getByTestId('address')).toHaveTextContent(
       '?view=employee&range=month&date=2026-12-01&focus=all',
     );
+  });
+
+  it.each([
+    ['the manager', manager],
+    ['an employee', sanna],
+  ])('lets %s open the Open shifts view, and keeps it from the address', async (_label, me) => {
+    renderShell(me);
+    await userEvent.click(viewButton('Open shifts'));
+    expect(viewButton('Open shifts')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('address')).toHaveTextContent('view=open');
   });
 
   it('logs out and goes to the login page', async () => {

@@ -121,6 +121,24 @@ describe('MonthGrid', () => {
     expect(props.onDayClick).toHaveBeenCalledWith('2026-12-09');
   });
 
+  it('shows the open shifts on their days in the open shifts view', () => {
+    renderGrid({ view: 'open' });
+    expect(cardIds()).toEqual(['12']);
+    expect(cardIds(cell('2026-12-01'))).toEqual(['12']);
+    expect(cell('2026-12-01')).toHaveTextContent('Valkea');
+    expect(screen.queryByText(/working|shifts ·/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Holiday')).not.toBeInTheDocument();
+    expect(screen.queryByText('No open shifts this month.')).not.toBeInTheDocument();
+  });
+
+  it('says so when nothing is open that month, ignoring the greyed days of other months', () => {
+    // The only open shift is on 30.11, a neighbouring day shown in December's grid.
+    const shifts = [month.shifts[0]!, makeShift(30, 1, '2026-11-30')];
+    renderGrid({ view: 'open', schedule: { ...month, shifts } });
+    expect(screen.getByText('No open shifts this month.')).toBeInTheDocument();
+    expect(cardIds()).toEqual(['30']);
+  });
+
   it('treats a focus that matches nothing as showing everything', () => {
     renderGrid({ focus: 999 });
     expect(cell('2026-12-01')).toHaveTextContent('3 shifts');

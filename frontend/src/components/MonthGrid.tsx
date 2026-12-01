@@ -29,6 +29,10 @@ export function MonthGrid(props: Props) {
   // A stale or mistyped link may name an id that does not exist.
   const focus = choices.some((c) => c.id === props.focus) ? (props.focus as number) : 'all';
 
+  const isOpen = (shift: ShiftDto) => shiftStatus(shift) !== 'filled';
+  // The greyed days of neighbouring months do not count towards "this month".
+  const nothingOpen = view === 'open' && !schedule.shifts.some((s) => s.date.startsWith(month) && isOpen(s));
+
   const absencesOn = (day: string) => schedule.absences.filter((a) => a.startDate <= day && day <= a.endDate);
 
   const unfilledDot = <span className={styles.dot} role="img" aria-label="Has unfilled shifts" />;
@@ -64,6 +68,22 @@ export function MonthGrid(props: Props) {
     );
   }
 
+  const card = (shift: ShiftDto, withLocation: boolean) => (
+    <ShiftCard
+      key={shift.id}
+      shift={shift}
+      employees={employees}
+      me={me}
+      locationName={withLocation ? locations.find((l) => l.id === shift.locationId)?.name : undefined}
+      onClick={props.onShiftClick}
+    />
+  );
+
+  function cell(day: string, shifts: ShiftDto[]) {
+    if (view === 'open') return shifts.filter(isOpen).map((shift) => card(shift, true));
+    return focus === 'all' ? summary(day, shifts) : details(day, shifts, focus);
+  }
+
   function details(day: string, shifts: ShiftDto[], id: number) {
     const chosen = shifts.filter(
       (s) =>
@@ -82,24 +102,14 @@ export function MonthGrid(props: Props) {
                 onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
               />
             ))}
-        {chosen.map((shift) => (
-          <ShiftCard
-            key={shift.id}
-            shift={shift}
-            employees={employees}
-            me={me}
-            locationName={
-              view === 'employee' ? locations.find((l) => l.id === shift.locationId)?.name : undefined
-            }
-            onClick={props.onShiftClick}
-          />
-        ))}
+        {chosen.map((shift) => card(shift, view === 'employee'))}
       </>
     );
   }
 
   return (
     <div className={styles.scroll}>
+      {nothingOpen && <p>No open shifts this month.</p>}
       <div className={styles.grid}>
         {weeks[0]!.map((day) => (
           <div key={day} className={styles.weekday}>
@@ -122,7 +132,7 @@ export function MonthGrid(props: Props) {
               >
                 {Number(day.slice(8))}
               </button>
-              {focus === 'all' ? summary(day, shifts) : details(day, shifts, focus)}
+              {cell(day, shifts)}
             </div>
           );
         })}

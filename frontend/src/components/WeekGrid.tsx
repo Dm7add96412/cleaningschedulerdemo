@@ -100,31 +100,35 @@ export function WeekGrid(props: Props) {
   const employeeRows = (): Row[] => {
     // A logged-in employee's own row comes first.
     const ordered = [...employees].sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id));
-    const rows = ordered.map(employeeRow);
-    // Shifts nobody has yet would otherwise be invisible in this view.
-    const open = visible.filter((s) => days.includes(s.date) && shiftStatus(s) !== 'filled');
-    if (open.length > 0) {
-      rows.push({
-        key: 'open',
-        header: 'Open shifts',
-        cell: (day) =>
-          cards(
-            open.filter((s) => s.date === day),
-            true,
-          ),
-      });
-    }
-    return rows;
+    return ordered.map(employeeRow);
   };
 
-  const rows = view === 'location' ? locationRows() : employeeRows();
+  const openShifts = schedule.shifts.filter((s) => days.includes(s.date) && shiftStatus(s) !== 'filled');
+  const openRows = (): Row[] => [
+    {
+      key: 'open',
+      header: 'Open shifts',
+      cell: (day) =>
+        cards(
+          openShifts.filter((s) => s.date === day),
+          true,
+        ),
+    },
+  ];
+
+  const rows = { location: locationRows, employee: employeeRows, open: openRows }[view]();
+  const corner = { location: 'Location', employee: 'Employee', open: 'Shifts' }[view];
+
+  if (view === 'open' && openShifts.length === 0) {
+    return <p className={styles.empty}>No open shifts this week.</p>;
+  }
 
   return (
     <div className={styles.scroll}>
       <div role="table" className={styles.table}>
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.corner}>
-            <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>
+            <span className={styles.hidden}>{corner}</span>
           </div>
           {days.map((day) => (
             <div key={day} role="columnheader" className={styles.dayHeader}>

@@ -44,6 +44,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
     setAbsentEmployeeId(employeeId);
   };
 
+  // Offered in the Location view only: it is the one view where filtering keeps every counted shift.
+  const canFilter = isManager && params.view === 'location';
+
   const error = schedule.error ?? locations.error ?? employees.error;
   const unfilledCount = schedule.data?.shifts.filter((s) => shiftStatus(s) !== 'filled').length ?? 0;
 
@@ -55,7 +58,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
         locations={locations.data ?? []}
         employees={employees.data ?? []}
         unfilled={
-          isManager
+          canFilter
             ? { count: unfilledCount, active: onlyUnfilled, toggle: () => setOnlyUnfilled(!onlyUnfilled) }
             : undefined
         }
@@ -75,7 +78,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           locations={locations.data}
           employees={employees.data}
           me={me}
-          onlyUnfilled={isManager && onlyUnfilled}
+          onlyUnfilled={canFilter && onlyUnfilled}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onEmployeeMenu={isManager ? markAbsent : undefined}
@@ -89,7 +92,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           locations={locations.data}
           employees={employees.data}
           me={me}
-          onlyUnfilled={isManager && onlyUnfilled}
+          onlyUnfilled={canFilter && onlyUnfilled}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onDayClick={(date) => params.set({ range: 'week', date })}

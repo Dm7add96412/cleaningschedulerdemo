@@ -41,4 +41,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - After the plan: the manager's password is a required `.env` setting (`MANAGER_PASSWORD`). The old one was replaced and removed from the Git history. The employee passwords stay public, because the login page offers them.
 - After the plan: added a left sidebar, which differs from the spec's layout. The Location and Employee views are at the top under **Views**, and the user name and **Log out** are at the bottom. The app name stays in the top bar. On phones the sidebar sits above the calendar.
 - After the plan: the unfilled button is red with a warning sign, and unfilled shifts have a red dashed border and light red stripes instead of the spec's grey. Half-filled shifts stay amber.
+- After the plan: **Open shifts** is now its own view in the sidebar, for the manager and employees, replacing the extra row in the Employee view. It lists empty and half-filled shifts by week or month. The unfilled button now appears in the Location view only.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.
