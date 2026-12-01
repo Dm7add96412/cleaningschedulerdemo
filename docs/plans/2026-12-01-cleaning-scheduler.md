@@ -150,13 +150,13 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `insertFixture(...)` builders: `makeEmployee(name, opts?)`, `makeLocation(name)`, `makeSlot(locationId, weekday, start, end, staff)`.
   - `globalSetup` runs migrations against the test DB.
 
-- [ ] **Step 1: Write the failing test.**
+- [x] **Step 1: Write the failing test.**
   - After `resetDb()`, inserting two shifts with the same `(contractSlotId, date)` rejects.
   - Inserting an absence with `endDate < startDate` rejects.
-- [ ] **Step 2:** Run `npm test -- schema`. Expected: FAIL.
-- [ ] **Step 3:** Write the schema. Run `npx drizzle-kit generate` to produce the migration, then implement `runMigrations` with `drizzle-orm/node-postgres/migrator`.
-- [ ] **Step 4:** Run `npm test`. Expected: all PASS.
-- [ ] **Step 5:** Commit with `feat(db): schema and migrations`.
+- [x] **Step 2:** Run `npm test -- schema`. Expected: FAIL.
+- [x] **Step 3:** Write the schema. Run `npx drizzle-kit generate` to produce the migration, then implement `runMigrations` with `drizzle-orm/node-postgres/migrator`.
+- [x] **Step 4:** Run `npm test`. Expected: all PASS.
+- [x] **Step 5:** Commit with `feat(db): schema and migrations`.
 
 ### Task 3: Date/time helpers and ranking comparator (pure)
 

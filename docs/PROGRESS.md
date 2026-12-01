@@ -7,7 +7,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | # | Task | Status | Notes |
 |---|---|---|---|
 | 1 | Repo, database container, backend health check | ✅ | All steps done, 3/3 tests pass. The database runs in Docker with `scheduler` and `scheduler_test`. |
-| 2 | Database schema and migrations | ⬜ | |
+| 2 | Database schema and migrations | ✅ | 12/12 tests pass, type check clean, `npm audit` 0 findings. |
 | 3 | Date helpers and suggestion ranking | ⬜ | |
 | 4 | Login | ⬜ | |
 | 5 | Shift generation and schedule API | ⬜ | |
@@ -25,4 +25,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 ## Changes from the plan
 
 - Task 1: uses zod 4 and Vitest 5, because the older versions the install picked had security advisories (`npm audit`: 0 findings now).
+- Task 1: the database port is open on `127.0.0.1` only, so other devices on the network can't reach it. The default database URLs use `127.0.0.1` to match.
+- Task 2: `package.json` overrides an old `esbuild` inside `drizzle-kit` that had security advisories.
+- Task 2: added schema tests beyond the two in the plan, and `resetDb()` refuses to erase a database whose name doesn't end in `_test`.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.
