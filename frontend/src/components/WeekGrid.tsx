@@ -92,15 +92,21 @@ export function WeekGrid(props: Props) {
         ) : (
           <span className={styles.hidden}>{employee.name}</span>
         ),
-      cell: (day) => (
+      cell: (day) => {
+        // With nothing else that day, an absence is one box over both rows; it is drawn
+        // from the morning row and the evening row stays empty.
+        const free = !schedule.shifts.some((s) => s.date === day && isAssigned(s));
+        return (
         <>
           {schedule.absences
             .filter((a) => a.employeeId === employee.id && a.startDate <= day && day <= a.endDate)
+            .filter(() => !free || part === 'Morning')
             .map((absence) => (
               <AbsenceBand
                 key={absence.id}
                 absence={absence}
                 tall
+                span={free}
                 onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
               />
             ))}
@@ -109,7 +115,8 @@ export function WeekGrid(props: Props) {
             employee.id,
           )}
         </>
-      ),
+        );
+      },
     });
     return [build('Morning'), build('Evening')];
   };

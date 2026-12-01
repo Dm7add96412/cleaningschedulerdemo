@@ -99,6 +99,14 @@ describe('WeekGrid, employee view', () => {
     expect(within(morning).getAllByRole('button', { name: /^0\d:/ }).length).toBeGreaterThan(0);
   });
 
+  it('draws an absence as one box over the morning and evening rows', () => {
+    renderGrid({ view: 'employee' });
+    const morning = rowFor('Mikko');
+    const evening = rows()[rows().indexOf(morning) + 1];
+    expect(within(morning!).getAllByRole('button', { name: 'Holiday' })[0]).toHaveClass('span');
+    expect(within(evening!).queryByRole('button', { name: 'Holiday' })).not.toBeInTheDocument();
+  });
+
   it('has employee rows only, so a shift nobody has is not shown here', () => {
     renderGrid({ view: 'employee', me: sanna });
     expect(screen.queryByText('Open shifts')).not.toBeInTheDocument();

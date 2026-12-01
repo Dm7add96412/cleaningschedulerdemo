@@ -136,3 +136,7 @@
 .people .cell:has([data-shift-id] + [data-shift-id]) [data-shift-id] > :nth-child(3) {
   display: none;
 }
+
+.people .cell {
+  position: relative;
+}

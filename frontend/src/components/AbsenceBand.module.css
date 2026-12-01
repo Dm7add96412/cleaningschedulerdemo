@@ -34,3 +34,13 @@
   height: var(--card-height-with-location);
   padding-top: 0.3rem;
 }
+
+/* Laid over the morning cell and the evening cell under it, which are the same height. */
+.span {
+  position: absolute;
+  top: 0.4rem;
+  inset-inline: 0.25rem;
+  z-index: 1;
+  width: auto;
+  height: calc(200% - 0.8rem);
+}
