@@ -242,16 +242,16 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `GET /api/locations` returns `LocationDto[]` ordered by id.
   - `GET /api/employees` returns `EmployeeDto[]` for employees only, ordered by name.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - With one location and a slot on weekday 1 (06:00–08:30, staff 1), `/schedule?from=2026-11-30&to=2026-12-13` returns 2 shifts, dated `2026-11-30` and `2026-12-07`. Calling it twice still gives 2 shifts (idempotent).
   - **Review Focus 4:** a holiday from `2026-12-06` to `2026-12-09` appears in `/schedule?from=2026-11-30&to=2026-12-06`.
   - Masking: as employee A, A's own sick leave has `type: 'sick'`, employee B's holiday has `type: 'absent'`, and `note` is null. As the manager, both show their real types and notes.
   - A 43-day span returns 400. No cookie returns 401.
   - `/employees` excludes the manager and has no `email` key.
-- [ ] **Step 2:** Run `npm test -- schedule`. Expected: FAIL.
-- [ ] **Step 3:** Implement the service and routes.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat: on-demand shift generation and schedule endpoint`.
+- [x] **Step 2:** Run `npm test -- schedule`. Expected: FAIL.
+- [x] **Step 3:** Implement the service and routes.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit with `feat: on-demand shift generation and schedule endpoint`.
 
 ### Task 6: Availability, suggestions and assignments (rules 1–4 and 7)
 

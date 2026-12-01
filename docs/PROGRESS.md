@@ -10,7 +10,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 2 | Database schema and migrations | ✅ | 12/12 tests pass, type check clean, `npm audit` 0 findings. |
 | 3 | Date helpers and suggestion ranking | ✅ | 26/26 tests pass, type check clean, `npm audit` 0 findings. |
 | 4 | Login | ✅ | 44/44 tests pass, type check clean, `npm audit` 0 findings. |
-| 5 | Shift generation and schedule API | ⬜ | |
+| 5 | Shift generation and schedule API | ✅ | 63/63 tests pass, type check clean. |
 | 6 | Scheduling rules, suggestions, assignments | ⬜ | |
 | 7 | Sick leave and holiday | ⬜ | |
 | 8 | Demo seed data | ⬜ | |
