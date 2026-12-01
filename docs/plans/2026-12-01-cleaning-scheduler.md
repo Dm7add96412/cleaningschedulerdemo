@@ -212,17 +212,17 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - Routes `POST /api/auth/login` (body `{email,password}` → `UserDto`; a bad login is 401 `INVALID_CREDENTIALS`), `POST /api/auth/logout` (204), and `GET /api/auth/me` (`UserDto`).
   - Test helper `loginAs(app, email, password): Promise<supertest.Agent>`.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - A correct login returns 200 with `role === 'employee'`, and the response sets a `session` cookie.
   - A wrong password returns 401 with code `INVALID_CREDENTIALS`.
   - `/me` with no cookie returns 401.
   - `/me` after login returns the same user.
   - After logout, `/me` returns 401.
   - The response never contains `passwordHash`.
-- [ ] **Step 2:** Run `npm test -- auth`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Hash passwords with `bcryptjs` at cost 10. Login looks the user up by lower-cased email.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat(auth): cookie JWT login, logout, me`.
+- [x] **Step 2:** Run `npm test -- auth`. Expected: FAIL.
+- [x] **Step 3:** Implement. Hash passwords with `bcryptjs` at cost 10. Login looks the user up by lower-cased email.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Commit with `feat(auth): cookie JWT login, logout, me`.
 
 ### Task 5: Shift generation, schedule, locations and employees endpoints
 

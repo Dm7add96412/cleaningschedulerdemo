@@ -1,4 +1,6 @@
 import { getTableName, sql } from 'drizzle-orm';
+import type { Express } from 'express';
+import request from 'supertest';
 import { db } from '../src/db/client';
 import { absences, assignments, contractSlots, locations, shifts, users } from '../src/db/schema';
 
@@ -45,4 +47,11 @@ export async function makeSlot(locationId: number, weekday: number, start: strin
     .values({ locationId, weekday, startTime: start, endTime: end, requiredStaff: staff })
     .returning();
   return row!;
+}
+
+/** Returns a client that keeps the session cookie, like a browser. */
+export async function loginAs(app: Express, email: string, password: string) {
+  const agent = request.agent(app);
+  await agent.post('/api/auth/login').send({ email, password }).expect(200);
+  return agent;
 }

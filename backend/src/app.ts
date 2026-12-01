@@ -1,5 +1,6 @@
 import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
+import { authRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
 
 export function createApp(): Express {
@@ -11,6 +12,7 @@ export function createApp(): Express {
   api.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  api.use('/auth', authRouter);
   app.use('/api', api);
 
   app.use(() => {
