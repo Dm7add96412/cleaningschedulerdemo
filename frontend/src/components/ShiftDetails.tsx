@@ -1,0 +1,127 @@
+import type { EmployeeDto, LocationDto, ShiftDto, SuggestionDto, UserDto } from '@shared/dto';
+import { useAssign, useSuggestions, useUnassign } from '../api/hooks';
+import { dayHeader, formatHours, mapsUrl } from '../lib/calendar';
+import styles from './ShiftPanel.module.css';
+
+interface Props {
+  shift: ShiftDto;
+  location: LocationDto;
+  employees: EmployeeDto[];
+  me: UserDto;
+}
+
+/** One shift: where and when, who is on it, and for the manager, who could be. */
+export function ShiftDetails({ shift, location, employees, me }: Props) {
+  const isManager = me.role === 'manager';
+  const assign = useAssign();
+  const unassign = useUnassign();
+  const suggestions = useSuggestions(isManager ? shift.id : null);
+  const isFull = shift.assignments.length >= shift.requiredStaff;
+  const busy = assign.isPending || unassign.isPending;
+  const error = assign.error ?? unassign.error ?? suggestions.error;
+
+  const employee = (id: number) => employees.find((e) => e.id === id);
+
+  const suggestionList = (title: string, list: SuggestionDto[]) => {
+    if (list.length === 0) return null;
+    const headingId = `shift-${shift.id}-${title.toLowerCase()}`;
+    return (
+      <>
+        <h3 id={headingId}>{title}</h3>
+        <ul aria-labelledby={headingId} className={styles.list}>
+          {list.map((person) => (
+            <li key={person.employeeId} className={person.available ? styles.item : styles.unavailable}>
+              <div>
+                <span className={styles.swatch} style={{ background: person.color }} />
+                <strong>{person.name}</strong>
+                {person.available ? (
+                  <small>
+                    {formatHours(person.weekHours)} /{' '}
+                    {formatHours(employee(person.employeeId)?.maxWeeklyHours ?? 37.5)} h this week
+                    {person.workedHereBefore && ' · worked here before'}
+                  </small>
+                ) : (
+                  person.reasons.map((reason) => <small key={reason}>{reason}</small>)
+                )}
+              </div>
+              <button
+                type="button"
+                className={person.available ? 'primary' : undefined}
+                aria-label={`Assign ${person.name}`}
+                disabled={!person.available || isFull || busy}
+                onClick={() => {
+                  unassign.reset();
+                  assign.mutate({ shiftId: shift.id, employeeId: person.employeeId });
+                }}
+              >
+                Assign
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <p className={styles.meta}>
+        {location.address}{' '}
+        <a href={mapsUrl(location.address)} target="_blank" rel="noreferrer">
+          Map
+        </a>
+      </p>
+      <p>
+        <strong>
+          {dayHeader(shift.date)} · {shift.startTime}–{shift.endTime}
+        </strong>
+        <br />
+        {shift.assignments.length}/{shift.requiredStaff} staffed
+      </p>
+
+      {error && (
+        <p role="alert" className="error">
+          {error.message}
+        </p>
+      )}
+
+      <h3 id={`shift-${shift.id}-assigned`}>Assigned</h3>
+      <ul aria-labelledby={`shift-${shift.id}-assigned`} className={styles.list}>
+        {shift.assignments.map((assignment) => {
+          const name = employee(assignment.employeeId)?.name;
+          return (
+            <li key={assignment.id} className={styles.item}>
+              <div>
+                <span className={styles.swatch} style={{ background: employee(assignment.employeeId)?.color }} />
+                <strong>{name}</strong>
+              </div>
+              {isManager && (
+                <button
+                  type="button"
+                  aria-label={`Remove ${name}`}
+                  disabled={busy}
+                  onClick={() => {
+                    assign.reset();
+                    unassign.mutate(assignment.id);
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {shift.assignments.length === 0 && <p className={styles.meta}>Nobody yet.</p>}
+
+      {isManager && (
+        <>
+          {isFull && <p className={styles.meta}>This shift is fully staffed. Remove someone to swap.</p>}
+          {suggestions.isPending && <p>Loading suggestions…</p>}
+          {suggestionList('Available', suggestions.data?.filter((s) => s.available) ?? [])}
+          {suggestionList('Unavailable', suggestions.data?.filter((s) => !s.available) ?? [])}
+        </>
+      )}
+    </>
+  );
+}

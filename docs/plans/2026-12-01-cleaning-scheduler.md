@@ -531,15 +531,15 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - **Employees:** no suggestions section and no buttons.
   - An `ApiError` on assign is shown inline using its message.
 
-- [ ] **Step 1: Write the failing tests**, with `fetch` mocked:
+- [x] **Step 1: Write the failing tests**, with `fetch` mocked:
   - The manager sees "Available" rows in the API order, plus an unavailable row showing `Sick leave 1.12–3.12` with its Assign button disabled.
   - Clicking Assign POSTs to `/api/shifts/7/assignments` with `{"employeeId":3}`.
   - An employee viewer sees no Assign or × buttons, and the Map link `href` contains `maps/search`.
   - A 409 response shows its message.
-- [ ] **Step 2:** Run `npm test -- ShiftPanel`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Open the panel from `onShiftClick` in both grids.
-- [ ] **Step 4:** Run `npm test`. Expected: PASS.
-- [ ] **Step 5:** Commit with `feat(frontend): shift panel with suggestions`.
+- [x] **Step 2:** Run `npm test -- ShiftPanel`. Expected: FAIL.
+- [x] **Step 3:** Implement. Open the panel from `onShiftClick` in both grids.
+- [x] **Step 4:** Run `npm test`. Expected: PASS.
+- [x] **Step 5:** Commit with `feat(frontend): shift panel with suggestions`.
 
 ### Task 14: Absence dialog, "Shifts to cover" panel, remove absence
 
