@@ -1,0 +1,77 @@
+/** Pure calendar helpers. Dates are `YYYY-MM-DD` strings and times are `HH:MM` strings. */
+import {
+  addDays,
+  addMonths,
+  addWeeks,
+  endOfISOWeek,
+  endOfMonth,
+  format,
+  getISOWeek,
+  parseISO,
+  startOfISOWeek,
+  startOfMonth,
+} from 'date-fns';
+import { enGB } from 'date-fns/locale';
+import type { ShiftDto } from '@shared/dto';
+
+export type Range = 'week' | 'month';
+export type View = 'location' | 'employee';
+
+export const toDateString = (date: Date) => format(date, 'yyyy-MM-dd');
+const formatDate = (date: string, pattern: string) => format(parseISO(date), pattern, { locale: enGB });
+
+/** The 7 days, Monday to Sunday, of the week that contains the date. */
+export function weekDays(date: string): string[] {
+  const monday = startOfISOWeek(parseISO(date));
+  return Array.from({ length: 7 }, (_, i) => toDateString(addDays(monday, i)));
+}
+
+/** The whole Monday-to-Sunday weeks that cover the date's month: 4 to 6 rows. */
+export function monthGrid(date: string): string[][] {
+  const day = parseISO(date);
+  const last = toDateString(endOfISOWeek(endOfMonth(day)));
+  const weeks: string[][] = [];
+  let monday = startOfISOWeek(startOfMonth(day));
+  while (toDateString(monday) <= last) {
+    weeks.push(weekDays(toDateString(monday)));
+    monday = addWeeks(monday, 1);
+  }
+  return weeks;
+}
+
+/** The first and last dates visible, which is what the schedule is fetched for. */
+export function rangeFor(range: Range, date: string): { from: string; to: string } {
+  const days = range === 'week' ? weekDays(date) : monthGrid(date).flat();
+  return { from: days[0]!, to: days.at(-1)! };
+}
+
+export function step(range: Range, date: string, direction: -1 | 1): string {
+  const add = range === 'week' ? addWeeks : addMonths;
+  return toDateString(add(parseISO(date), direction));
+}
+
+export function weekLabel(date: string): string {
+  const { from, to } = rangeFor('week', date);
+  const spansYears = from.slice(0, 4) !== to.slice(0, 4);
+  const start = formatDate(from, spansYears ? 'd MMM yyyy' : 'd MMM');
+  return `Week ${getISOWeek(parseISO(from))} · ${start} – ${formatDate(to, 'd MMM yyyy')}`;
+}
+
+export const monthLabel = (date: string) => formatDate(date, 'MMMM yyyy');
+export const shortDate = (date: string) => formatDate(date, 'd.M');
+export const dayHeader = (date: string) => `${formatDate(date, 'EEE')} ${shortDate(date)}`;
+
+export function shiftStatus(shift: ShiftDto): 'unfilled' | 'partial' | 'filled' {
+  if (shift.assignments.length === 0) return 'unfilled';
+  return shift.assignments.length < shift.requiredStaff ? 'partial' : 'filled';
+}
+
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+export const shiftHours = (shift: ShiftDto) => (toMinutes(shift.endTime) - toMinutes(shift.startTime)) / 60;
+
+/** At most two decimals and no trailing zeros, matching the server's messages. */
+export const formatHours = (hours: number) => String(Math.round(hours * 100) / 100);
+
+export const mapsUrl = (address: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;

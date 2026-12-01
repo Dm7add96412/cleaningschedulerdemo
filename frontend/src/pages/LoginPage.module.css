@@ -1,0 +1,38 @@
+.page {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 3rem 1rem 1rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.demo {
+  margin-top: 2rem;
+}
+
+.demo ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.demo button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.demo small {
+  color: var(--muted);
+}

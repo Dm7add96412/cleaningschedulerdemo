@@ -1,0 +1,24 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.user {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.main {
+  flex: 1;
+  padding: 1rem;
+}

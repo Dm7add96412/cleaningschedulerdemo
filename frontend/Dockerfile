@@ -1,4 +1,14 @@
-# A placeholder page until the React app is built here.
+# Built from the repository root, so that shared/ is available.
+FROM node:22-alpine AS build
+WORKDIR /app/frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend ./
+COPY shared /app/shared
+RUN npm run build
+
 FROM nginx:alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-RUN echo '<!doctype html><title>Cleaning Scheduler</title><p>Frontend coming soon.</p>' > /usr/share/nginx/html/index.html
+COPY --from=build /app/frontend/dist /usr/share/nginx/html

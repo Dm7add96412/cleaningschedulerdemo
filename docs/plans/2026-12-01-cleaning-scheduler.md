@@ -431,7 +431,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `/` → `AppShell` wrapping `CalendarPage`, guarded by `useMe`; a 401 redirects to `/login`.
     - `AppShell` shows the app name, the user name, a logout button, and the footer `Demo – fictional data`.
 
-- [ ] **Step 1: Write the failing tests** in `calendar.test.ts`:
+- [x] **Step 1: Write the failing tests** in `calendar.test.ts`:
   - `weekLabel('2026-12-01') === 'Week 49 · 30 Nov – 6 Dec 2026'`
   - **Review Focus 5:** `weekLabel('2026-12-30') === 'Week 53 · 28 Dec 2026 – 3 Jan 2027'`. When the range spans years, both dates get their year.
   - `rangeFor('month','2026-12-15')` gives `{from:'2026-11-30', to:'2027-01-03'}`.
@@ -439,15 +439,15 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - `monthGrid('2027-02-10').length === 4`
   - `shiftStatus` returns all three statuses for 0/2, 1/2 and 2/2 assignments.
   - `formatHours(22.5) === '22.5'`
-- [ ] **Step 2: Write the failing tests** in `LoginPage.test.tsx`:
+- [x] **Step 2: Write the failing tests** in `LoginPage.test.tsx`:
   - It renders 8 demo rows and none containing `manager@`.
   - Clicking `anna@cleaning.demo` fills the email and password inputs.
   - Submitting calls `fetch('/api/auth/login', …)`, with fetch mocked.
-- [ ] **Step 3:** Run `cd frontend && npm test`. Expected: FAIL.
-- [ ] **Step 4:** Implement. Use date-fns, with dates parsed via `parseISO` and formatted via `format` using `'d MMM'`, `'d.M'` and `'EEE'` with the en-GB locale.
-- [ ] **Step 5:** Run `npm test` and `npm run build`. Expected: PASS, with the build succeeding.
-- [ ] **Step 6:** Run `docker compose up --build -d web` and open `http://localhost:8080`. Expected: the login page; logging in as anna lands on an empty calendar page shell.
-- [ ] **Step 7:** Commit with `feat(frontend): api client, calendar utils, url state, login`.
+- [x] **Step 3:** Run `cd frontend && npm test`. Expected: FAIL.
+- [x] **Step 4:** Implement. Use date-fns, with dates parsed via `parseISO` and formatted via `format` using `'d MMM'`, `'d.M'` and `'EEE'` with the en-GB locale.
+- [x] **Step 5:** Run `npm test` and `npm run build`. Expected: PASS, with the build succeeding.
+- [x] **Step 6:** Run `docker compose up --build -d web` and open `http://localhost:8080`. Expected: the login page; logging in as anna lands on an empty calendar page shell.
+- [x] **Step 7:** Commit with `feat(frontend): api client, calendar utils, url state, login`.
 
 ### Task 11: Toolbar and week grid (Location and Employee views)
 
