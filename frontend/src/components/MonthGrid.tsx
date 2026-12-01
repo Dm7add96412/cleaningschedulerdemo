@@ -115,6 +115,14 @@ export function MonthGrid(props: Props) {
     );
   }
 
+  /** The whole box turns light red on days of the month with unfilled shifts (location summaries). */
+  const dayClass = (day: string, shifts: ShiftDto[]) => {
+    if (!day.startsWith(month)) return `${styles.day} ${styles.outside}`;
+    const needsPeople =
+      view === 'location' && focus === 'all' && shifts.some((s) => shiftStatus(s) !== 'filled');
+    return needsPeople ? `${styles.day} ${styles.open}` : styles.day;
+  };
+
   return (
     <div className={styles.scroll}>
       {nobodyAbsent && <p>No one is absent this month.</p>}
@@ -130,7 +138,7 @@ export function MonthGrid(props: Props) {
             <div
               key={day}
               data-testid={`day-${day}`}
-              className={day.startsWith(month) ? styles.day : `${styles.day} ${styles.outside}`}
+              className={dayClass(day, shifts)}
             >
               <button
                 type="button"

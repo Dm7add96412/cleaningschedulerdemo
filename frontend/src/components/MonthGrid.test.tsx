@@ -61,6 +61,8 @@ describe('MonthGrid', () => {
     expect(within(cell('2026-12-01')).getByLabelText('Has unfilled shifts')).toBeInTheDocument();
     expect(cell('2026-12-02')).toHaveTextContent('1 shift · 0 unfilled');
     expect(within(cell('2026-12-02')).queryByLabelText('Has unfilled shifts')).not.toBeInTheDocument();
+    expect(cell('2026-12-01')).toHaveClass('open');
+    expect(cell('2026-12-02')).not.toHaveClass('open');
     expect(cell('2026-12-08')).not.toHaveTextContent('shift');
     expect(cardIds()).toEqual([]);
   });

@@ -10,7 +10,7 @@ interface Props {
   locationName?: string;
   /**
    * The employee whose row or calendar the card is in. Their name is left out, anyone else is
-   * introduced with "With", and the card gets the fixed height it shares with absence boxes.
+   * introduced with "With".
    */
   rowEmployeeId?: number;
   onClick(shiftId: number): void;
@@ -36,7 +36,7 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
           {locationName}
         </span>
       )}
-      <span className={inRow ? styles.people : `${styles.people} ${styles.stacked}`}>
+      <span className={`${styles.people} ${styles.stacked}`}>
         {inRow && named.length > 0 && <span className={styles.with}>With</span>}
         {named.map((assignment) => {
           const employee = employees.find((e) => e.id === assignment.employeeId);
