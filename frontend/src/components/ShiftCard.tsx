@@ -36,7 +36,7 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
           {locationName}
         </span>
       )}
-      <span className={styles.people}>
+      <span className={inRow ? styles.people : `${styles.people} ${styles.stacked}`}>
         {inRow && named.length > 0 && <span className={styles.with}>With</span>}
         {named.map((assignment) => {
           const employee = employees.find((e) => e.id === assignment.employeeId);

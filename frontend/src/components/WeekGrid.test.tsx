@@ -202,6 +202,13 @@ describe('WeekGrid, names on employee view cards', () => {
     expect(cardIn('Anna', 17)).toHaveTextContent(/^06:00–08:30Valkea1\/2$/);
   });
 
+  it('stacks the names one under another in the location view only', () => {
+    renderGrid({ schedule: shared });
+    expect(card(12).querySelector('.people')).toHaveClass('stacked');
+    renderGrid({ view: 'employee', schedule: shared });
+    expect(screen.getAllByText('With')[0].parentElement).not.toHaveClass('stacked');
+  });
+
   it('keeps every name, without "With", in the location view', () => {
     renderGrid({ schedule: shared });
     expect(card(12)).toHaveTextContent('Mikko Virtanen');
