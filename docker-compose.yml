@@ -1,10 +1,11 @@
-# Every port is published on 127.0.0.1 only: the demo passwords below are public.
+# Secrets come from the .env file, which is required: copy .env.example to .env and fill it in.
+# Every port is published on 127.0.0.1 only, because the demo account passwords are public.
 services:
   db:
     image: postgres:16
     environment:
       POSTGRES_USER: scheduler
-      POSTGRES_PASSWORD: REMOVED
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in the .env file, see .env.example}
       POSTGRES_DB: scheduler
     ports:
       - "127.0.0.1:5432:5432"
@@ -22,13 +23,14 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     init: true
+    # Compose refuses to start if this file is missing.
+    env_file: .env
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://scheduler:REMOVED@db:5432/scheduler
-      # For the local demo only. Set a long random value anywhere else.
-      JWT_SECRET: REMOVED
+      DATABASE_HOST: db
+      JWT_SECRET: ${JWT_SECRET:?Set it in the .env file, see .env.example}
       NODE_ENV: demo
     ports:
       # For the frontend dev server. The app itself reaches the API through "web".

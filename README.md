@@ -14,6 +14,23 @@ nothing is assigned automatically. Employees see the whole schedule, read-only.
 
 You need Docker with Compose.
 
+**1. Create the `.env` file.** It holds the database password and the key that signs logins, and the
+app does not start without it. Copy the example and fill in both values:
+
+```sh
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Use two different long random values. This prints one; run it once for each:
+
+```sh
+docker run --rm node:22-alpine node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Git ignores `.env`. Never commit it.
+
+**2. Start the app.**
+
 ```sh
 docker compose up --build
 ```
@@ -23,9 +40,12 @@ dated around today.
 
 To start again with fresh data, run `docker compose down -v` first. **This deletes the database.**
 
-The ports are open on your own computer only (`127.0.0.1`), because the passwords below are public.
-The setup is meant for local use: before running it anywhere else, change the database password and
-`JWT_SECRET` in `docker-compose.yml`, and serve it over HTTPS with `NODE_ENV=production`.
+The database keeps the password it was first created with. If you change `POSTGRES_PASSWORD` later,
+change it in the database too, or delete the database with `docker compose down -v`.
+
+The ports are open on your own computer only (`127.0.0.1`), because the demo account passwords below
+are public. The setup is meant for local use: before running it anywhere else, remove those accounts
+and serve the app over HTTPS with `NODE_ENV=production`.
 
 ## Demo accounts
 
@@ -96,7 +116,7 @@ are Finnish wall-clock values without timezones.
 
 ## Development
 
-You need Node.js 22.12 or newer.
+You need Node.js 22.12 or newer, and the `.env` file from above. The backend and its tests read it.
 
 ```sh
 docker compose up -d --build db api   # database and API, with demo data

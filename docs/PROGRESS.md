@@ -36,4 +36,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Task 11: the Employee view has an extra **Open shifts** row. Without it, employees couldn't see unfilled shifts in their default view.
 - Task 15: fixed the toolbar so it fits narrow screens.
 - Final review: in Month view with All selected, the unfilled button now filters the days. Before, it did nothing. The frontend now has 73 tests.
+- After the plan: the database password and the login signing key are read from a required `.env` file, with no built-in fallback. Starting the app now takes one extra step, so it differs from the spec's one-command setup. Both old values were also removed from the Git history.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.
