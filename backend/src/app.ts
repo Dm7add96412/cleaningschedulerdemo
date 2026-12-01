@@ -2,8 +2,10 @@ import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
 import { authRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
+import { assignmentsRouter } from './routes/assignments';
 import { catalogRouter } from './routes/catalog';
 import { scheduleRouter } from './routes/schedule';
+import { shiftsRouter } from './routes/shifts';
 
 export function createApp(): Express {
   const app = express();
@@ -16,6 +18,8 @@ export function createApp(): Express {
   });
   api.use('/auth', authRouter);
   api.use('/schedule', scheduleRouter);
+  api.use('/shifts', shiftsRouter);
+  api.use('/assignments', assignmentsRouter);
   api.use(catalogRouter);
   app.use('/api', api);
 

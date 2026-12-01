@@ -277,7 +277,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
     - `POST /api/shifts/:id/assignments` with body `{employeeId}`, returning 201 and an `AssignmentDto`
     - `DELETE /api/assignments/:id`, returning 204
 
-- [ ] **Step 1: Write the failing tests** in `assignments.test.ts`:
+- [x] **Step 1: Write the failing tests** in `assignments.test.ts`:
   - The manager assigns an available employee and gets 201. An employee calling the same endpoint gets 403.
   - Overlap: an employee on Valkea 06:00–09:00 cannot take City Hall 06:00–08:30 that day. The response is 409 and the message contains `Busy: Kauppakeskus Valkea 06:00–09:00`.
   - **Review Focus 1:** an employee on City Hall 06:00–08:30 *can* take a shift starting at 08:30.
@@ -286,16 +286,16 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
   - Overfill: a third assign on a staff-2 shift gives 409 `SHIFT_FULL`.
   - **Review Focus 3:** two different employees assigned in parallel (`Promise.all`) to a staff-1 shift. Exactly one gets 201 and the other gets 409, and the DB has 1 assignment.
   - Delete removes the assignment and returns 204.
-- [ ] **Step 2: Write the failing tests** in `suggestions.test.ts`:
+- [x] **Step 2: Write the failing tests** in `suggestions.test.ts`:
   - The response includes every employee.
   - Available employees come first, in `compareCandidates` order.
   - An absent employee has `available: false` and the reason `Holiday 7.12–13.12`.
   - An employee who previously worked the location has `workedHereBefore: true`.
   - `weekHours` sums only the shift's ISO week.
-- [ ] **Step 3:** Run `npm test -- assignments suggestions`. Expected: FAIL.
-- [ ] **Step 4:** Implement the services and routes. The "would exceed" figure is the current weekly hours plus this shift's hours, formatted with `formatHours`.
-- [ ] **Step 5:** Run `npm test`. Expected: everything PASS.
-- [ ] **Step 6:** Commit with `feat: availability rules, suggestions and assignments`.
+- [x] **Step 3:** Run `npm test -- assignments suggestions`. Expected: FAIL.
+- [x] **Step 4:** Implement the services and routes. The "would exceed" figure is the current weekly hours plus this shift's hours, formatted with `formatHours`.
+- [x] **Step 5:** Run `npm test`. Expected: everything PASS.
+- [x] **Step 6:** Commit with `feat: availability rules, suggestions and assignments`.
 
 ### Task 7: Absences (sick leave and holiday)
 

@@ -11,7 +11,7 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 | 3 | Date helpers and suggestion ranking | ✅ | 26/26 tests pass, type check clean, `npm audit` 0 findings. |
 | 4 | Login | ✅ | 44/44 tests pass, type check clean, `npm audit` 0 findings. |
 | 5 | Shift generation and schedule API | ✅ | 63/63 tests pass, type check clean. |
-| 6 | Scheduling rules, suggestions, assignments | ⬜ | |
+| 6 | Scheduling rules, suggestions, assignments | ✅ | 97/97 tests pass, type check clean. |
 | 7 | Sick leave and holiday | ⬜ | |
 | 8 | Demo seed data | ⬜ | |
 | 9 | Docker setup on one address | ⬜ | |
@@ -28,4 +28,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - Task 1: the database port is open on `127.0.0.1` only, so other devices on the network can't reach it. The default database URLs use `127.0.0.1` to match.
 - Task 2: `package.json` overrides an old `esbuild` inside `drizzle-kit` that had security advisories.
 - Task 2: added schema tests beyond the two in the plan, and `resetDb()` refuses to erase a database whose name doesn't end in `_test`.
+- Task 6: assigning also locks the employee, not just the shift. Without this, simultaneous requests could give one person overlapping shifts.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.
