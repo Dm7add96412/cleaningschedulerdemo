@@ -126,7 +126,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
 - [x] **Step 3:** Run `cd backend && npm test`. Expected: FAIL (`createApp` not found).
 - [x] **Step 4:** Implement `createApp`. It applies `express.json()` and `cookie-parser`, mounts an `/api` router with `/health`, adds a 404 handler that raises `AppError(404,'NOT_FOUND','Not found')`, and finishes with `errorHandler`.
 - [x] **Step 5:** Run `npm test`. Expected: PASS.
-- [ ] **Step 6:** Run `docker compose up -d db`, then `docker compose exec db psql -U scheduler -lqt`. Expected: both `scheduler` and `scheduler_test` are listed.
+- [x] **Step 6:** Run `docker compose up -d db`, then `docker compose exec db psql -U scheduler -lqt`. Expected: both `scheduler` and `scheduler_test` are listed.
 - [x] **Step 7:** Commit with `chore: scaffold repo, db container and backend health endpoint`.
 
 ### Task 2: Database schema, migrations, test DB helpers

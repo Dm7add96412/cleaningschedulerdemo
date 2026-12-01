@@ -6,8 +6,8 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 
 | # | Task | Status | Notes |
 |---|---|---|---|
-| 1 | Repo, database container, backend health check | 🟡 | Steps 1–5 and 7 done, 3/3 tests pass. Step 6 (start the database) needs Docker. |
-| 2 | Database schema and migrations | ⬜ | Needs Docker |
+| 1 | Repo, database container, backend health check | ✅ | All steps done, 3/3 tests pass. The database runs in Docker with `scheduler` and `scheduler_test`. |
+| 2 | Database schema and migrations | ⬜ | |
 | 3 | Date helpers and suggestion ranking | ⬜ | |
 | 4 | Login | ⬜ | |
 | 5 | Shift generation and schedule API | ⬜ | |
