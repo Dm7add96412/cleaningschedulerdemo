@@ -13,7 +13,7 @@ import {
   startOfMonth,
 } from 'date-fns';
 import { enGB } from 'date-fns/locale';
-import type { ShiftDto } from '@shared/dto';
+import type { AbsenceDto, ShiftDto } from '@shared/dto';
 
 export type Range = 'week' | 'month';
 export type View = 'location' | 'employee';
@@ -92,6 +92,17 @@ export function hasOpenShifts(shifts: ShiftDto[], range: Range, date: string): b
   return shifts.some(
     (s) => shiftStatus(s) !== 'filled' && (range === 'week' || s.date.startsWith(date.slice(0, 7))),
   );
+}
+
+/**
+ * Who is absent at some point in the viewed week or calendar month. As with open shifts, the
+ * days of neighbouring months in a month's grid do not count.
+ */
+export function absentEmployeeIds(absences: AbsenceDto[], range: Range, date: string): Set<number> {
+  const month = date.slice(0, 7);
+  // YYYY-MM-DD strings sort in calendar order, so "-31" bounds even the shorter months.
+  const { from, to } = range === 'week' ? rangeFor('week', date) : { from: `${month}-01`, to: `${month}-31` };
+  return new Set(absences.filter((a) => a.startDate <= to && a.endDate >= from).map((a) => a.employeeId));
 }
 
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));

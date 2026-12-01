@@ -98,6 +98,38 @@ describe('CalendarPage', () => {
     expect(sign).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('lets the manager show only absent people in the Employee view', async () => {
+    open('/?date=2026-12-01&view=employee');
+    const chip = await screen.findByRole('button', { name: '1 absent' });
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(chip);
+
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Mikko Virtanen' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Anna Korhonen' })).not.toBeInTheDocument();
+
+    await userEvent.click(chip);
+    expect(screen.getByRole('button', { name: 'Anna Korhonen' })).toBeInTheDocument();
+  });
+
+  it('keeps each filter to its own view', async () => {
+    open('/?date=2026-12-01&view=employee');
+    await userEvent.click(await screen.findByRole('button', { name: '1 absent' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Location' }));
+
+    expect(screen.queryByRole('button', { name: /absent$/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2 unfilled' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getAllByText('City Hall')).toHaveLength(1);
+  });
+
+  it('does not offer the absent filter to an employee', async () => {
+    open('/?date=2026-12-01&view=employee', sanna);
+    await screen.findByRole('table');
+    expect(screen.queryByRole('button', { name: /absent$/ })).not.toBeInTheDocument();
+  });
+
   it('gives an employee a read-only calendar starting from the employee view', async () => {
     open('/?date=2026-12-01', sanna);
     await screen.findByRole('table');

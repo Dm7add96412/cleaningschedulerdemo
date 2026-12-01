@@ -43,4 +43,5 @@ Status: ✅ done · 🟡 partly done · ⬜ not started
 - After the plan: there is no list of open shifts of its own (the extra row from Task 11, later a separate view, was removed on request). Everyone, employees included, sees open shifts in the Location view.
 - After the plan: the **Location** sidebar button shows a red warning sign when the week or month being viewed has empty or half-filled shifts.
 - After the plan: clicking an employee's name opens **Mark absent** directly, without the spec's menu in between. The unfilled button is in the Location view only.
+- After the plan: in the Employee view the manager has an **N absent** button, in the same place as the unfilled button. It counts people with sick leave or a holiday in the week or month shown, and filters to them: their rows by week, or who is absent each day by month.
 - Commit messages credit Claude Sonnet 5.5, the model doing the build.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShiftDto } from '@shared/dto';
 import {
+  absentEmployeeIds,
   dayHeader,
   formatHours,
   mapsUrl,
@@ -96,5 +97,37 @@ describe('shifts', () => {
     expect(mapsUrl('Kaarlenväylä 3, 90100 Oulu')).toBe(
       'https://www.google.com/maps/search/?api=1&query=Kaarlenv%C3%A4yl%C3%A4%203%2C%2090100%20Oulu',
     );
+  });
+});
+
+describe('who is absent', () => {
+  const absence = (employeeId: number, startDate: string, endDate: string) => ({
+    id: employeeId,
+    employeeId,
+    type: 'sick' as const,
+    startDate,
+    endDate,
+    note: null,
+  });
+
+  it('counts each person once for the week, including absences that only touch it', () => {
+    const list = [
+      absence(2, '2026-12-01', '2026-12-01'),
+      absence(2, '2026-12-03', '2026-12-04'),
+      absence(3, '2026-11-20', '2026-11-30'),
+      absence(4, '2026-12-06', '2026-12-20'),
+      absence(5, '2026-12-07', '2026-12-08'),
+    ];
+    expect([...absentEmployeeIds(list, 'week', '2026-12-02')].sort()).toEqual([2, 3, 4]);
+  });
+
+  it('counts the calendar month only, not the greyed days around it', () => {
+    const list = [
+      absence(2, '2026-11-30', '2026-11-30'),
+      absence(3, '2026-11-30', '2026-12-01'),
+      absence(4, '2026-12-31', '2027-01-02'),
+      absence(5, '2027-01-01', '2027-01-03'),
+    ];
+    expect([...absentEmployeeIds(list, 'month', '2026-12-15')].sort()).toEqual([3, 4]);
   });
 });

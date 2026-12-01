@@ -15,6 +15,7 @@ function renderGrid(overrides: Partial<ComponentProps<typeof WeekGrid>> = {}) {
     employees,
     me: manager,
     onlyUnfilled: false,
+    onlyAbsent: false,
     onShiftClick: vi.fn(),
     onAbsenceClick: vi.fn(),
     ...overrides,
@@ -148,5 +149,24 @@ describe('WeekGrid, employee view', () => {
   it('does not make names clickable otherwise', () => {
     renderGrid({ view: 'employee' });
     expect(screen.queryByRole('button', { name: 'Anna Korhonen' })).not.toBeInTheDocument();
+  });
+});
+
+describe('WeekGrid, only absent people', () => {
+  it('keeps just the rows of people absent this week, with all their days', () => {
+    renderGrid({ view: 'employee', onlyAbsent: true });
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent('Mikko Virtanen');
+    expect(within(rows()[0]!).getAllByRole('button', { name: 'Holiday' })).toHaveLength(2);
+    // Mikko's shift on a day outside the absence still shows, as do the weekly hours.
+    expect(card(12)).toBeInTheDocument();
+    expect(rows()[0]).toHaveTextContent('3 / 37.5 h');
+  });
+
+  it('ignores an absence outside the days shown', () => {
+    const later = { ...schedule.absences[0]!, startDate: '2026-12-07', endDate: '2026-12-08' };
+    renderGrid({ view: 'employee', onlyAbsent: true, schedule: { ...schedule, absences: [later] } });
+    expect(screen.getByText('No one is absent this week.')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

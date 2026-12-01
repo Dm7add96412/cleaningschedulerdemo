@@ -10,8 +10,16 @@ interface Props {
   label: string;
   locations: LocationDto[];
   employees: EmployeeDto[];
-  /** The "N unfilled" filter, for the manager only. */
-  unfilled?: { count: number; active: boolean; toggle(): void };
+  /** The "N unfilled" filter, for the manager in the Location view. */
+  unfilled?: Filter;
+  /** The "N absent" filter, for the manager in the Employee view. */
+  absent?: Filter;
+}
+
+interface Filter {
+  count: number;
+  active: boolean;
+  toggle(): void;
 }
 
 const RANGES: [Range, string][] = [
@@ -41,7 +49,7 @@ function Segmented<T extends string>(props: {
   );
 }
 
-export function Toolbar({ params, label, locations, employees, unfilled }: Props) {
+export function Toolbar({ params, label, locations, employees, unfilled, absent }: Props) {
   const choices = params.view === 'location' ? locations : employees;
   const unit = params.range === 'week' ? 'week' : 'month';
 
@@ -68,6 +76,12 @@ export function Toolbar({ params, label, locations, employees, unfilled }: Props
         <button type="button" className={styles.chip} aria-pressed={unfilled.active} onClick={unfilled.toggle}>
           <WarningSign />
           {unfilled.count} unfilled
+        </button>
+      )}
+
+      {absent && (
+        <button type="button" className={styles.absentChip} aria-pressed={absent.active} onClick={absent.toggle}>
+          {absent.count} absent
         </button>
       )}
 

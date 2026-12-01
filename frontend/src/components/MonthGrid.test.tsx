@@ -29,6 +29,7 @@ function renderGrid(overrides: Partial<ComponentProps<typeof MonthGrid>> = {}) {
     employees,
     me: manager,
     onlyUnfilled: false,
+    onlyAbsent: false,
     onShiftClick: vi.fn(),
     onDayClick: vi.fn(),
     onAbsenceClick: vi.fn(),
@@ -119,6 +120,35 @@ describe('MonthGrid', () => {
     expect(props.onShiftClick).toHaveBeenCalledWith(15);
     await userEvent.click(screen.getByRole('button', { name: 'Show week of 9.12' }));
     expect(props.onDayClick).toHaveBeenCalledWith('2026-12-09');
+  });
+
+  describe('only absent people', () => {
+    it('names who is absent on each day, in place of the summaries', () => {
+      renderGrid({ view: 'employee', onlyAbsent: true });
+      expect(within(cell('2026-12-02')).getByRole('button', { name: 'Holiday · Mikko Virtanen' })).toBeInTheDocument();
+      expect(cell('2026-12-03')).toHaveTextContent('Holiday · Mikko Virtanen');
+      expect(cell('2026-12-01')).not.toHaveTextContent(/working|Mikko/);
+      expect(screen.queryByText(/working/)).not.toBeInTheDocument();
+      expect(screen.queryByText('No one is absent this month.')).not.toBeInTheDocument();
+    });
+
+    it('opens an absence from its name', async () => {
+      const props = renderGrid({ view: 'employee', onlyAbsent: true });
+      await userEvent.click(within(cell('2026-12-02')).getByRole('button', { name: /Holiday/ }));
+      expect(props.onAbsenceClick).toHaveBeenCalledWith(month.absences[0]);
+    });
+
+    it("shows only the chosen employee's absence, without shift cards", () => {
+      renderGrid({ view: 'employee', onlyAbsent: true, focus: 3 });
+      expect(screen.getAllByRole('button', { name: 'Holiday' })).toHaveLength(2);
+      expect(cardIds()).toEqual([]);
+    });
+
+    it('says so when nobody is absent that month, ignoring the neighbouring days', () => {
+      const november = { ...month.absences[0]!, startDate: '2026-11-30', endDate: '2026-11-30' };
+      renderGrid({ view: 'employee', onlyAbsent: true, schedule: { ...month, absences: [november] } });
+      expect(screen.getByText('No one is absent this month.')).toBeInTheDocument();
+    });
   });
 
   it('treats a focus that matches nothing as showing everything', () => {

@@ -1,5 +1,5 @@
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
-import { dayHeader, monthGrid, shiftStatus, shortDate, type View } from '../lib/calendar';
+import { absentEmployeeIds, dayHeader, monthGrid, shiftStatus, shortDate, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './MonthGrid.module.css';
@@ -14,6 +14,8 @@ interface Props {
   employees: EmployeeDto[];
   me: UserDto;
   onlyUnfilled: boolean;
+  /** Employee view: absences only, in place of summaries and shift cards. */
+  onlyAbsent: boolean;
   onShiftClick(shiftId: number): void;
   onDayClick(date: string): void;
   onAbsenceClick(absence: AbsenceDto): void;
@@ -30,6 +32,24 @@ export function MonthGrid(props: Props) {
   const focus = choices.some((c) => c.id === props.focus) ? (props.focus as number) : 'all';
 
   const absencesOn = (day: string) => schedule.absences.filter((a) => a.startDate <= day && day <= a.endDate);
+  const absenceOnly = view === 'employee' && props.onlyAbsent;
+  const absentThisMonth = absentEmployeeIds(schedule.absences, 'month', date);
+  const nobodyAbsent = absenceOnly && (focus === 'all' ? absentThisMonth.size === 0 : !absentThisMonth.has(focus));
+
+  const band = (absence: AbsenceDto, name?: string) => (
+    <AbsenceBand
+      key={absence.id}
+      absence={absence}
+      name={name}
+      onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
+    />
+  );
+
+  function cell(day: string, shifts: ShiftDto[]) {
+    if (focus !== 'all') return details(day, shifts, focus);
+    if (!absenceOnly) return summary(day, shifts);
+    return absencesOn(day).map((a) => band(a, employees.find((e) => e.id === a.employeeId)?.name));
+  }
 
   const unfilledDot = <span className={styles.dot} role="img" aria-label="Has unfilled shifts" />;
 
@@ -67,6 +87,7 @@ export function MonthGrid(props: Props) {
   function details(day: string, shifts: ShiftDto[], id: number) {
     const chosen = shifts.filter(
       (s) =>
+        !absenceOnly &&
         (view === 'location' ? s.locationId === id : s.assignments.some((a) => a.employeeId === id)) &&
         (!props.onlyUnfilled || shiftStatus(s) !== 'filled'),
     );
@@ -75,13 +96,7 @@ export function MonthGrid(props: Props) {
         {view === 'employee' &&
           absencesOn(day)
             .filter((a) => a.employeeId === id)
-            .map((absence) => (
-              <AbsenceBand
-                key={absence.id}
-                absence={absence}
-                onClick={me.role === 'manager' ? props.onAbsenceClick : undefined}
-              />
-            ))}
+            .map((a) => band(a))}
         {chosen.map((shift) => (
           <ShiftCard
             key={shift.id}
@@ -100,6 +115,7 @@ export function MonthGrid(props: Props) {
 
   return (
     <div className={styles.scroll}>
+      {nobodyAbsent && <p>No one is absent this month.</p>}
       <div className={styles.grid}>
         {weeks[0]!.map((day) => (
           <div key={day} className={styles.weekday}>
@@ -122,7 +138,7 @@ export function MonthGrid(props: Props) {
               >
                 {Number(day.slice(8))}
               </button>
-              {focus === 'all' ? summary(day, shifts) : details(day, shifts, focus)}
+              {cell(day, shifts)}
             </div>
           );
         })}

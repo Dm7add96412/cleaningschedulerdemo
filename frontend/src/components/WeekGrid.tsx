@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
-import { dayHeader, formatHours, shiftHours, shiftStatus, type View } from '../lib/calendar';
+import { absentEmployeeIds, dayHeader, formatHours, shiftHours, shiftStatus, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './WeekGrid.module.css';
@@ -13,6 +13,8 @@ interface Props {
   employees: EmployeeDto[];
   me: UserDto;
   onlyUnfilled: boolean;
+  /** Employee view: only the people absent during these days. */
+  onlyAbsent: boolean;
   onShiftClick(shiftId: number): void;
   onAbsenceClick(absence: AbsenceDto): void;
   /** Given only for the manager, who can click a name to mark that employee absent. */
@@ -107,10 +109,15 @@ export function WeekGrid(props: Props) {
   const employeeRows = (): Row[] => {
     // A logged-in employee's own row comes first.
     const ordered = [...employees].sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id));
-    return ordered.map(employeeRow);
+    const absent = absentEmployeeIds(schedule.absences, 'week', days[0]!);
+    return ordered.filter((e) => !props.onlyAbsent || absent.has(e.id)).map(employeeRow);
   };
 
   const rows = view === 'location' ? locationRows() : employeeRows();
+
+  if (view === 'employee' && props.onlyAbsent && rows.length === 0) {
+    return <p className={styles.empty}>No one is absent this week.</p>;
+  }
 
   return (
     <div className={styles.scroll}>

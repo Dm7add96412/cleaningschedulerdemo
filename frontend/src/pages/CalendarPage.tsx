@@ -8,7 +8,7 @@ import { MonthGrid } from '../components/MonthGrid';
 import { ShiftPanel } from '../components/ShiftPanel';
 import { Toolbar } from '../components/Toolbar';
 import { WeekGrid } from '../components/WeekGrid';
-import { monthLabel, rangeFor, shiftStatus, weekDays, weekLabel } from '../lib/calendar';
+import { absentEmployeeIds, monthLabel, rangeFor, shiftStatus, weekDays, weekLabel } from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
 
 export function CalendarPage({ me }: { me: UserDto }) {
@@ -18,6 +18,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const locations = useLocations();
   const employees = useEmployees();
   const [onlyUnfilled, setOnlyUnfilled] = useState(false);
+  const [onlyAbsent, setOnlyAbsent] = useState(false);
   const isManager = me.role === 'manager';
   const [selectedShiftId, setSelectedShiftId] = useState<number | null>(null);
   // Looked up in the latest schedule, so the open panel follows every change.
@@ -47,8 +48,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
   // Offered in the Location view only: it is the one view where filtering keeps every counted shift.
   const canFilter = isManager && params.view === 'location';
 
+  const canFilterAbsent = isManager && params.view === 'employee';
+
   const error = schedule.error ?? locations.error ?? employees.error;
   const unfilledCount = schedule.data?.shifts.filter((s) => shiftStatus(s) !== 'filled').length ?? 0;
+  const absentCount = absentEmployeeIds(schedule.data?.absences ?? [], params.range, params.date).size;
 
   return (
     <>
@@ -60,6 +64,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
         unfilled={
           canFilter
             ? { count: unfilledCount, active: onlyUnfilled, toggle: () => setOnlyUnfilled(!onlyUnfilled) }
+            : undefined
+        }
+        absent={
+          canFilterAbsent
+            ? { count: absentCount, active: onlyAbsent, toggle: () => setOnlyAbsent(!onlyAbsent) }
             : undefined
         }
       />
@@ -79,6 +88,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={canFilter && onlyUnfilled}
+          onlyAbsent={canFilterAbsent && onlyAbsent}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onMarkAbsent={isManager ? markAbsent : undefined}
@@ -93,6 +103,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={canFilter && onlyUnfilled}
+          onlyAbsent={canFilterAbsent && onlyAbsent}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onDayClick={(date) => params.set({ range: 'week', date })}
