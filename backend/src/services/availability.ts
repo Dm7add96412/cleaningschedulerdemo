@@ -5,6 +5,9 @@ import { absences, assignments, locations, shifts, users } from '../db/schema';
 import { formatDayMonth, formatHours, isoWeekBounds, timesOverlap, toMinutes } from '../lib/dates';
 import { AppError } from '../lib/errors';
 import { compareCandidates } from '../lib/ranking';
+import { findTightTrips, type TripShift } from '../lib/travel';
+import { config } from '../config';
+import { tripShiftsOf } from './travel';
 
 type Shift = typeof shifts.$inferSelect;
 
@@ -88,11 +91,38 @@ export async function unavailabilityReasons(tx: Executor, shiftId: number, emplo
   return reasons;
 }
 
-/** Every employee for one shift: available ones ranked, then unavailable ones with their reasons. */
-export async function getSuggestions(shiftId: number): Promise<SuggestionDto[]> {
-  const shift = await findShift(db, shiftId);
-  const employees = await db.select().from(users).where(eq(users.role, 'employee'));
-  const earlierHere = await db
+/**
+ * The tight bike trips the employee would have if they took the shift, as one line, or null.
+ * Only trips to or from this shift count.
+ */
+async function travelWarningFor(executor: Executor, shift: Shift, employeeId: number): Promise<string | null> {
+  const [location] = await executor.select().from(locations).where(eq(locations.id, shift.locationId));
+  const here: TripShift = {
+    shiftId: shift.id,
+    date: shift.date,
+    startTime: shift.startTime,
+    endTime: shift.endTime,
+    locationName: location!.name,
+    coords:
+      location!.latitude === null || location!.longitude === null
+        ? null
+        : { latitude: location!.latitude, longitude: location!.longitude },
+  };
+  const others = (await tripShiftsOf(executor, employeeId, shift.date)).filter((s) => s.shiftId !== shift.id);
+  const trips = findTightTrips([...others, here], config.travel).filter(
+    (t) => t.fromShiftId === shift.id || t.toShiftId === shift.id,
+  );
+  return trips.length > 0 ? trips.map((t) => t.message).join('; ') : null;
+}
+
+/**
+ * Every employee for one shift: available ones ranked, then unavailable ones with their reasons.
+ * Takes an executor so that autofill can ask inside its transaction.
+ */
+export async function getSuggestions(shiftId: number, executor: Executor = db): Promise<SuggestionDto[]> {
+  const shift = await findShift(executor, shiftId);
+  const employees = await executor.select().from(users).where(eq(users.role, 'employee'));
+  const earlierHere = await executor
     .selectDistinct({ employeeId: assignments.employeeId })
     .from(assignments)
     .innerJoin(shifts, eq(assignments.shiftId, shifts.id))
@@ -102,14 +132,16 @@ export async function getSuggestions(shiftId: number): Promise<SuggestionDto[]> 
   // A few queries per employee is fine for a team of this size, and it keeps one copy of the rules.
   const suggestions = await Promise.all(
     employees.map(async ({ id, name, color }): Promise<SuggestionDto> => {
-      const reasons = await unavailabilityReasons(db, shiftId, id);
+      const reasons = await unavailabilityReasons(executor, shiftId, id);
+      const available = reasons.length === 0;
       return {
         employeeId: id,
         name,
         color,
-        available: reasons.length === 0,
-        weekHours: totalMinutes(await weekShifts(db, id, shift.date)) / 60,
+        available,
+        weekHours: totalMinutes(await weekShifts(executor, id, shift.date)) / 60,
         workedHereBefore: familiar.has(id),
+        travelWarning: available ? await travelWarningFor(executor, shift, id) : null,
         reasons,
       };
     }),

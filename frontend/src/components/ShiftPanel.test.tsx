@@ -16,6 +16,7 @@ const suggestion = (employeeId: number, name: string, extra: Partial<SuggestionD
   available: true,
   weekHours: 18,
   workedHereBefore: false,
+  travelWarning: null,
   reasons: [],
   ...extra,
 });

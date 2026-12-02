@@ -106,6 +106,7 @@ describe('GET /api/shifts/:id/suggestions', () => {
       available: true,
       weekHours: 3,
       workedHereBefore: true,
+      travelWarning: null,
       reasons: [],
     });
     expect(byName.Elina).toMatchObject({ weekHours: 3, workedHereBefore: false });
@@ -139,6 +140,29 @@ describe('GET /api/shifts/:id/suggestions', () => {
       weekHours: 37.5,
       reasons: ['Already on this shift'],
     });
+  });
+
+  it('notes a tight bike trip, and lists that person after people without one', async () => {
+    // B is about 11 km north of A: a 63-minute ride.
+    const a = await makeLocation('A', { latitude: 65, longitude: 25.5 });
+    const b = await makeLocation('B', { latitude: 65.1, longitude: 25.5 });
+    const target = await makeShift(a.id, '2026-12-09', '17:00', '19:00');
+    const ann = await makeEmployee('Ann');
+    const ben = await makeEmployee('Ben');
+    const cid = await makeEmployee('Cid');
+    // Ann: 2 h, ending at B just as the target starts. Ben: 3 h, on another day.
+    await assign((await makeShift(b.id, '2026-12-09', '15:00', '17:00')).id, ann.id);
+    await assign((await makeShift(b.id, '2026-12-08', '09:00', '12:00')).id, ben.id);
+    // Cid: busy at the same time, so unavailable.
+    await assign((await makeShift(b.id, '2026-12-09', '17:00', '18:00')).id, cid.id);
+
+    const list = await suggestionsFor(target.id);
+
+    expect(list.map((s) => [s.name, s.travelWarning])).toEqual([
+      ['Ben', null],
+      ['Ann', 'Tight trip: B → A, ~63 min by bike, 0 min between'],
+      ['Cid', null],
+    ]);
   });
 
   it('returns 404 for an unknown shift', async () => {

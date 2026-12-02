@@ -11,6 +11,6 @@ export interface AbsenceDto { id: number; employeeId: number; type: AbsenceType;
 /** Two of a person's shifts that follow each other too closely to cycle between. Manager only. */
 export interface TravelWarningDto { employeeId: number; fromShiftId: number; toShiftId: number; neededMinutes: number; gapMinutes: number; message: string }
 export interface ScheduleDto { from: string; to: string; shifts: ShiftDto[]; absences: AbsenceDto[]; travelWarnings: TravelWarningDto[] }
-export interface SuggestionDto { employeeId: number; name: string; color: string; available: boolean; weekHours: number; workedHereBefore: boolean; reasons: string[] }
+export interface SuggestionDto { employeeId: number; name: string; color: string; available: boolean; weekHours: number; workedHereBefore: boolean; travelWarning: string | null; reasons: string[] }
 export interface CreateAbsenceResult { absence: AbsenceDto; freedShifts: ShiftDto[] }
 export interface ApiErrorBody { error: { code: string; message: string } }

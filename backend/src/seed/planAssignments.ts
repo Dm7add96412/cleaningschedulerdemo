@@ -87,6 +87,8 @@ export function planAssignments(
           name: employee.name,
           weekHours,
           workedHereBefore: own.some((s) => s.locationId === shift.locationId),
+          // The demo schedule is planned without coordinates; tight trips show up as warnings.
+          travelWarning: null,
           isHome: employee.homeLocationIds.includes(shift.locationId),
         });
       }
