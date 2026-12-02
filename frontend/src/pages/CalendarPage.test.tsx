@@ -231,4 +231,63 @@ describe('CalendarPage, autofill', () => {
     );
     expect(await screen.findByRole('status', { name: 'Loading the calendar' })).toBeInTheDocument();
   });
+
+  describe('filtering by employee', () => {
+    const cards = () => [...document.querySelectorAll('[data-shift-id]')].map((c) => Number(c.getAttribute('data-shift-id')));
+    const people = () => screen.getAllByRole('rowheader').map((h) => h.textContent);
+
+    it("shows only the chosen people's shifts in the Location view", async () => {
+      open('/?date=2026-12-01');
+      await screen.findByRole('table');
+      await userEvent.click(screen.getByRole('button', { name: /^Employees/ }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Anna Korhonen' }));
+
+      expect(cards()).toEqual([11, 14]);
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Sanna Heikkinen' }));
+      expect(cards()).toEqual([11, 14, 15]);
+    });
+
+    it('reads the choice from the address, and shows only those people in the Employee view', async () => {
+      open('/?date=2026-12-01&view=employee&people=3,4');
+      await screen.findByRole('table');
+      expect(screen.getByRole('button', { name: /^Employees/ })).toHaveTextContent('2 employees');
+      expect(people().filter((p) => !p?.startsWith(' '))[0]).toMatch(/Mikko Virtanen/);
+      expect(people().join()).not.toMatch(/Anna Korhonen/);
+    });
+
+    it('keeps the choice when switching views', async () => {
+      open('/?date=2026-12-01&people=2');
+      await screen.findByRole('table');
+      await userEvent.click(within(screen.getByRole('complementary', { name: 'Sidebar' })).getByRole('button', { name: 'Employee' }));
+      expect(screen.getByRole('button', { name: /^Employees/ })).toHaveTextContent('Anna Korhonen');
+    });
+  });
+
+  describe('sorting the Employee view by hours', () => {
+    // Week 49: Anna 5 h, Mikko 3 h, Sanna 2.5 h.
+    const order = () =>
+      screen
+        .getAllByRole('rowheader')
+        .map((h) => within(h).queryByRole('button')?.textContent)
+        .filter(Boolean);
+
+    it('sorts by name, most hours or fewest hours', async () => {
+      open('/?date=2026-12-01&view=employee');
+      await screen.findByRole('table');
+      expect(order()).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
+
+      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort' }), 'Fewest hours');
+      expect(order()).toEqual(['Sanna Heikkinen', 'Mikko Virtanen', 'Anna Korhonen']);
+
+      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort' }), 'Most hours');
+      expect(order()).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
+    });
+
+    it("is only offered in the Employee view's week", async () => {
+      open('/?date=2026-12-01');
+      await screen.findByRole('table');
+      expect(screen.queryByRole('combobox', { name: 'Sort' })).not.toBeInTheDocument();
+    });
+  });
 });

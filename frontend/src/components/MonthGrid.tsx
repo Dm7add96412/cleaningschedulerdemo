@@ -19,6 +19,8 @@ interface Props {
   onShiftClick(shiftId: number): void;
   onDayClick(date: string): void;
   onAbsenceClick(absence: AbsenceDto): void;
+  /** The employee filter: "working" counts only these people; none or missing is everyone. */
+  people?: number[];
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -75,7 +77,10 @@ export function MonthGrid(props: Props) {
         </p>
       );
     }
-    const working = new Set(shifts.flatMap((s) => s.assignments.map((a) => a.employeeId))).size;
+    const counted = props.people && props.people.length > 0 ? new Set(props.people) : null;
+    const working = new Set(
+      shifts.flatMap((s) => s.assignments.map((a) => a.employeeId)).filter((id) => !counted || counted.has(id)),
+    ).size;
     const absent = new Set(absencesOn(day).map((a) => a.employeeId)).size;
     if (working === 0 && absent === 0) return null;
     return (

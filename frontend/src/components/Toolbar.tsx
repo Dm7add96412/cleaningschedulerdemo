@@ -3,7 +3,8 @@ import { useCallback, useRef, useState } from 'react';
 import type { EmployeeDto, LocationDto } from '@shared/dto';
 import { monthLabel, step, toDateString, weekDatesLabel, weekNumberLabel, type Range } from '../lib/calendar';
 import { DatePicker } from './DatePicker';
-import type { CalendarParams } from '../state/useCalendarParams';
+import { EmployeeFilter } from './EmployeeFilter';
+import type { CalendarParams, Sort } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
 import { WarningSign } from './WarningSign';
 
@@ -77,6 +78,16 @@ export function Toolbar({ params, locations, employees, unfilled, absent, autofi
               {choice.name}
             </option>
           ))}
+        </select>
+      )}
+
+      <EmployeeFilter employees={employees} chosen={params.people} onChange={(people) => params.set({ people })} />
+
+      {params.view === 'employee' && params.range === 'week' && (
+        <select aria-label="Sort" className={styles.sort} value={params.sort} onChange={(e) => params.set({ sort: e.target.value as Sort })}>
+          <option value="name">Name</option>
+          <option value="most">Most hours</option>
+          <option value="fewest">Fewest hours</option>
         </select>
       )}
 

@@ -21,6 +21,10 @@ interface Props {
   onMarkAbsent?(employeeId: number): void;
   /** A plan not yet saved: its shifts are drawn dashed. */
   draft?: boolean;
+  /** Employee view: only these people's rows; none or missing is everyone. */
+  people?: number[];
+  /** Employee view: rows by name (as given), or by hours in these days. */
+  sort?: 'name' | 'most' | 'fewest';
 }
 
 interface Row {
@@ -128,8 +132,19 @@ export function WeekGrid(props: Props) {
   };
 
   const employeeRows = (): Row[] => {
-    // A logged-in employee's own row comes first.
-    const ordered = [...employees].sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id));
+    const hoursOf = (id: number) =>
+      schedule.shifts
+        .filter((s) => days.includes(s.date) && s.assignments.some((a) => a.employeeId === id))
+        .reduce((sum, s) => sum + shiftHours(s), 0);
+    const byHours = props.sort === 'most' ? -1 : props.sort === 'fewest' ? 1 : 0;
+    const chosen = props.people && props.people.length > 0 ? new Set(props.people) : null;
+    // A logged-in employee's own row comes first; then by hours if asked, else as given (by name).
+    const ordered = employees
+      .filter((e) => !chosen || chosen.has(e.id))
+      .sort(
+        (a, b) =>
+          Number(b.id === me.id) - Number(a.id === me.id) || byHours * (hoursOf(a.id) - hoursOf(b.id)),
+      );
     const absent = absentEmployeeIds(schedule.absences, 'week', days[0]!);
     return ordered.filter((e) => !props.onlyAbsent || absent.has(e.id)).flatMap(personRows);
   };

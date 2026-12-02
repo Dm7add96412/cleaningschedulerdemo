@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { AbsenceDto, ShiftDto, UserDto } from '@shared/dto';
+import type { ScheduleDto, AbsenceDto, ShiftDto, UserDto } from '@shared/dto';
 import { useEmployees, useLocations, useSchedule } from '../api/hooks';
 import { AbsenceDialog } from '../components/AbsenceDialog';
 import { AbsencePopover } from '../components/AbsencePopover';
@@ -84,6 +84,17 @@ export function CalendarPage({ me }: { me: UserDto }) {
   // As with unfilled: with nobody away the button is gone, and so is its filter.
   const showOnlyAbsent = canFilterAbsent && onlyAbsent && absentCount > 0;
 
+  // The employee filter: only shifts that a chosen person works, and only their absences.
+  const chosen = new Set(params.people);
+  const shown: ScheduleDto | undefined =
+    schedule.data && chosen.size > 0
+      ? {
+          ...schedule.data,
+          shifts: schedule.data.shifts.filter((s) => s.assignments.some((a) => chosen.has(a.employeeId))),
+          absences: schedule.data.absences.filter((a) => chosen.has(a.employeeId)),
+        }
+      : schedule.data;
+
   return (
     <>
       <Toolbar
@@ -111,7 +122,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           {error.message}
         </p>
       )}
-      {!(schedule.data && locations.data && employees.data) ? (
+      {!(shown && locations.data && employees.data) ? (
         !error && (
           <div className="page-spinner">
             <Spinner label="Loading the calendar" />
@@ -121,7 +132,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
         <WeekGrid
           view={params.view}
           days={weekDays(params.date)}
-          schedule={schedule.data}
+          schedule={shown}
           locations={locations.data}
           employees={employees.data}
           me={me}
@@ -130,13 +141,16 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onMarkAbsent={isManager ? markAbsent : undefined}
+          people={params.people}
+          sort={params.sort}
         />
       ) : (
         <MonthGrid
           view={params.view}
           date={params.date}
           focus={params.focus}
-          schedule={schedule.data}
+          schedule={shown}
+          people={params.people}
           locations={locations.data}
           employees={employees.data}
           me={me}
