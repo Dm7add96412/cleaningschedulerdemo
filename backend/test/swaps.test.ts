@@ -54,7 +54,12 @@ const suggestions = async (employeeId: number, shiftId: number): Promise<SwapDto
 };
 
 /** Each swap as "who gives which shift id for which". */
-const brief = (swaps: SwapDto[]) => swaps.map((s) => `${s.employeeName} gives ${s.give.shiftId}, takes ${s.take.shiftId}`);
+const brief = (swaps: SwapDto[]) =>
+  swaps.map((s) =>
+    s.take
+      ? `${s.employeeName} gives ${s.give.shiftId}, takes ${s.take.shiftId}`
+      : `${s.employeeName} gives ${s.give.shiftId} to ${s.otherEmployeeName}`,
+  );
 
 const assignedPairs = async () =>
   (await db.select().from(assignments)).map((a) => `${a.shiftId}:${a.employeeId}`).sort();
@@ -81,10 +86,31 @@ describe('GET /api/swaps', () => {
     expect(brief(await suggestions(ann.id, annFar.id))).toEqual(brief(swaps));
   });
 
-  it('suggests nothing when someone free could take one of the shifts', async () => {
-    const { ann, annNear } = await seed();
-    await makeEmployee('Cid');
-    expect(await suggestions(ann.id, annNear.id)).toEqual([]);
+  it('first suggests handing a shift to someone free, then swaps, three at most', async () => {
+    const { ann, annFar, annNear, benNear } = await seed();
+    const cid = await makeEmployee('Cid');
+
+    const fixes = await suggestions(ann.id, annNear.id);
+
+    expect(brief(fixes)).toEqual([
+      `Ann gives ${annFar.id} to Cid`,
+      `Ann gives ${annNear.id} to Cid`,
+      `Ann gives ${annFar.id}, takes ${benNear.id}`,
+    ]);
+    expect(fixes[0]).toMatchObject({ otherEmployeeId: cid.id, otherEmployeeName: 'Cid', take: null });
+  });
+
+  it('hands over to whoever has the fewest hours first', async () => {
+    const { near, ann, annFar, annNear } = await seed();
+    const cid = await makeEmployee('Cid');
+    await makeEmployee('Dee');
+    await assign((await makeShift(near.id, '2026-12-10', '06:00', '09:00')).id, cid.id); // Cid: 3 h
+
+    expect(brief(await suggestions(ann.id, annNear.id))).toEqual([
+      `Ann gives ${annFar.id} to Dee`,
+      `Ann gives ${annNear.id} to Dee`,
+      `Ann gives ${annFar.id} to Cid`,
+    ]);
   });
 
   it('leaves out a swap that would give the colleague a tight trip', async () => {
@@ -125,6 +151,19 @@ describe('GET /api/swaps', () => {
 
 describe('POST /api/swaps', () => {
   const swap = (body: object) => manager.post('/api/swaps').send(body);
+
+  it('hands a shift over to someone free', async () => {
+    const { ann, ben, annFar, annNear, benNear, benFar } = await seed();
+    const cid = await makeEmployee('Cid');
+
+    const res = await swap({ employeeId: ann.id, giveShiftId: annFar.id, otherEmployeeId: cid.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual([{ id: expect.any(Number), shiftId: annFar.id, employeeId: cid.id }]);
+    expect(await assignedPairs()).toEqual(
+      [`${annFar.id}:${cid.id}`, `${annNear.id}:${ann.id}`, `${benNear.id}:${ben.id}`, `${benFar.id}:${ben.id}`].sort(),
+    );
+  });
 
   it('makes both changes', async () => {
     const { ann, ben, annFar, annNear, benNear, benFar } = await seed();

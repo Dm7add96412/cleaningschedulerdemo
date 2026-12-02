@@ -20,8 +20,11 @@ export interface AutofillPreviewDto { places: AutofillPlaceDto[] }
 export interface AutofillConflictDto { shiftId: number; employeeId: number; reasons: string[] }
 /** One of a person's shifts, as a swap describes it. */
 export interface SwapShiftDto { shiftId: number; date: string; startTime: string; endTime: string; locationName: string }
-/** A swap that removes a tight trip: the employee gives `give` to the other and takes their `take`. */
-export interface SwapDto { employeeId: number; employeeName: string; otherEmployeeId: number; otherEmployeeName: string; give: SwapShiftDto; take: SwapShiftDto }
+/**
+ * A way to remove a tight trip: the employee gives `give` to the other and takes their `take`, or,
+ * with `take` null, hands `give` over to someone free.
+ */
+export interface SwapDto { employeeId: number; employeeName: string; otherEmployeeId: number; otherEmployeeName: string; give: SwapShiftDto; take: SwapShiftDto | null }
 /** Why a swap could not be made. */
 export interface SwapConflictDto { reasons: string[] }
 /** Structured detail of a refused request that the client can show, such as which rows failed. */

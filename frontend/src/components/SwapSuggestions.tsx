@@ -14,8 +14,8 @@ interface Props {
 const describe = (s: SwapShiftDto) => `${s.locationName} ${dayHeader(s.date)} ${s.startTime}–${s.endTime}`;
 
 /**
- * Under a tight-trip note: two-person swaps that would remove the trip, when nobody free could
- * simply take one of its shifts. The best one shows; the others wait behind a button.
+ * Under a tight-trip note: one-click ways to remove the trip, handing a shift to someone free or
+ * swapping with a colleague. The best one shows; the others wait behind a button.
  */
 export function SwapSuggestions({ employeeId, shiftId }: Props) {
   const swaps = useSwaps(employeeId, shiftId);
@@ -34,32 +34,34 @@ export function SwapSuggestions({ employeeId, shiftId }: Props) {
       employeeId: s.employeeId,
       giveShiftId: s.give.shiftId,
       otherEmployeeId: s.otherEmployeeId,
-      takeShiftId: s.take.shiftId,
+      ...(s.take && { takeShiftId: s.take.shiftId }),
     });
 
   return (
     <div className={styles.box}>
-      {all.length > 0 && <p className={styles.intro}>Nobody free can take either shift. Suggested swap:</p>}
+      {all.length > 0 && <p className={styles.intro}>Suggested fix:</p>}
       <ul className={styles.list}>
         {shown.map((s) => (
-          <li key={`${s.give.shiftId}-${s.otherEmployeeId}-${s.take.shiftId}`} className={styles.swap}>
+          <li key={`${s.give.shiftId}-${s.otherEmployeeId}-${s.take?.shiftId ?? "none"}`} className={styles.swap}>
             <div>
-              <span>
-                {s.employeeName} takes {describe(s.take)} from {s.otherEmployeeName}
-              </span>
+              {s.take && (
+                <span>
+                  {s.employeeName} takes {describe(s.take)} from {s.otherEmployeeName}
+                </span>
+              )}
               <span>
                 {s.otherEmployeeName} takes {describe(s.give)} from {s.employeeName}
               </span>
             </div>
             <button type="button" className="primary" disabled={swap.isPending} onClick={() => make(s)}>
-              Swap
+              {s.take ? 'Swap' : 'Hand over'}
             </button>
           </li>
         ))}
       </ul>
       {!showAll && all.length > 1 && (
         <button type="button" className="link" onClick={() => setShowAll(true)}>
-          Show {all.length - 1} more swap{all.length === 2 ? '' : 's'}
+          Show {all.length - 1} more fix{all.length === 2 ? '' : 'es'}
         </button>
       )}
       {swap.error && (

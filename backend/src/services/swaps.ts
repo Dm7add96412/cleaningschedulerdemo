@@ -9,12 +9,15 @@ import { findTightTrips } from '../lib/travel';
 import { getSuggestions, unavailabilityReasons } from './availability';
 import { tripShiftsOf } from './travel';
 
-/** The employee gives `giveShiftId` to the other employee and takes their `takeShiftId`. */
+/**
+ * The employee gives `giveShiftId` to the other employee and takes their `takeShiftId`; without
+ * `takeShiftId` it is a hand-over, and the employee takes nothing back.
+ */
 export interface SwapInput {
   employeeId: number;
   giveShiftId: number;
   otherEmployeeId: number;
-  takeShiftId: number;
+  takeShiftId?: number;
 }
 
 const MAX_SUGGESTIONS = 3;
@@ -50,14 +53,17 @@ async function swapInto(executor: Executor, input: SwapInput, names: Map<number,
   const leave = (who: number, shiftId: number) =>
     executor.delete(assignments).where(and(eq(assignments.employeeId, who), eq(assignments.shiftId, shiftId)));
   await leave(employeeId, giveShiftId);
-  await leave(otherEmployeeId, takeShiftId);
+  if (takeShiftId !== undefined) await leave(otherEmployeeId, takeShiftId);
 
   const reasonsFor = async (who: number, shiftId: number) =>
     (await unavailabilityReasons(executor, shiftId, who)).map((r) => `${names.get(who)}: ${r}`);
-  const reasons = [...(await reasonsFor(employeeId, takeShiftId)), ...(await reasonsFor(otherEmployeeId, giveShiftId))];
+  const reasons = [
+    ...(takeShiftId === undefined ? [] : await reasonsFor(employeeId, takeShiftId)),
+    ...(await reasonsFor(otherEmployeeId, giveShiftId)),
+  ];
   if (reasons.length === 0) {
     await executor.insert(assignments).values([
-      { shiftId: takeShiftId, employeeId },
+      ...(takeShiftId === undefined ? [] : [{ shiftId: takeShiftId, employeeId }]),
       { shiftId: giveShiftId, employeeId: otherEmployeeId },
     ]);
   }
@@ -93,12 +99,13 @@ function swapWorks(tx: Executor, input: SwapInput, dates: string[], names: Map<n
 }
 
 /**
- * Two-person swaps that remove the employee's tight trip involving the shift, best first. Empty
- * when there is no such trip, its day has passed, or someone free could simply take one of its
- * two shifts. Changes nothing.
+ * Ways to remove the employee's tight trip involving the shift, at most 3, best first: hand-overs
+ * of one of its two shifts to someone free (fewest hours first), then two-person swaps. Empty
+ * when there is no such trip or its day has passed. Changes nothing.
  */
 export async function suggestSwaps(employeeId: number, shiftId: number, today: string): Promise<SwapDto[]> {
   const found: SwapDto[] = [];
+  const handOvers: { hours: number; fix: SwapDto }[] = [];
   try {
     await db.transaction(async (tx) => {
       const shift = await describeShift(tx, shiftId);
@@ -111,10 +118,34 @@ export async function suggestSwaps(employeeId: number, shiftId: number, today: s
       if (!shift || !trip) return tx.rollback();
 
       const ends = [trip.fromShiftId, trip.toShiftId];
+      // Hand-overs: someone free takes one end, without a tight trip of their own there, and the
+      // employee is left with none that day.
+      const day = await tripShiftsOf(tx, employeeId, shift.date);
+      const ownName = (await namesOf(tx, [employeeId])).get(employeeId)!;
       for (const end of ends) {
-        const direct = (await getSuggestions(end, tx)).some((s) => s.available && s.travelWarning === null);
-        if (direct) return tx.rollback();
+        const leftOver = findTightTrips(
+          day.filter((d) => d.shiftId !== end),
+          config.travel,
+        );
+        if (leftOver.length > 0) continue;
+        const give = (await describeShift(tx, end))!;
+        for (const free of await getSuggestions(end, tx)) {
+          if (!free.available || free.travelWarning !== null) continue;
+          handOvers.push({
+            hours: free.weekHours,
+            fix: {
+              employeeId,
+              employeeName: ownName,
+              otherEmployeeId: free.employeeId,
+              otherEmployeeName: free.name,
+              give,
+              take: null,
+            },
+          });
+        }
       }
+      // Enough simple fixes: no need for the long search for swaps.
+      if (handOvers.length >= MAX_SUGGESTIONS) return tx.rollback();
 
       // Every shift a colleague works in the same week, from today on, with where and when it is.
       const week = isoWeekBounds(shift.date);
@@ -180,36 +211,38 @@ export async function suggestSwaps(employeeId: number, shiftId: number, today: s
     if (!(err instanceof TransactionRollbackError)) throw err;
   }
 
-  const rank = (s: SwapDto) => [
-    s.give.date === s.take.date ? 0 : 1,
-    Math.abs(length(s.give) - length(s.take)),
-  ];
-  return found
-    .sort((a, b) => {
-      const [ra, rb] = [rank(a), rank(b)];
-      return (
-        ra[0]! - rb[0]! ||
-        ra[1]! - rb[1]! ||
-        a.take.date.localeCompare(b.take.date) ||
-        a.take.startTime.localeCompare(b.take.startTime)
-      );
-    })
-    .slice(0, MAX_SUGGESTIONS);
+  // Swaps are only ever found with a `take`.
+  const take = (s: SwapDto) => s.take!;
+  const swapRank = (s: SwapDto) => [s.give.date === take(s).date ? 0 : 1, Math.abs(length(s.give) - length(take(s)))];
+  const swaps = found.sort((a, b) => {
+    const [ra, rb] = [swapRank(a), swapRank(b)];
+    return (
+      ra[0]! - rb[0]! ||
+      ra[1]! - rb[1]! ||
+      take(a).date.localeCompare(take(b).date) ||
+      take(a).startTime.localeCompare(take(b).startTime)
+    );
+  });
+  const simple = handOvers
+    .sort((a, b) => a.hours - b.hours || a.fix.give.startTime.localeCompare(b.fix.give.startTime))
+    .map((h) => h.fix);
+  return [...simple, ...swaps].slice(0, MAX_SUGGESTIONS);
 }
 
 /**
- * Makes a swap: both changes or neither. Every rule is checked again, since the schedule may have
- * changed since it was suggested. A tight bike trip is never a reason to refuse.
+ * Makes a swap or a hand-over: every change or none. Every rule is checked again, since the
+ * schedule may have changed since it was suggested. A tight bike trip is never a reason to refuse.
  */
 export function applySwap(input: SwapInput, today: string): Promise<AssignmentDto[]> {
   const { employeeId, giveShiftId, otherEmployeeId, takeShiftId } = input;
+  const shiftIds = takeShiftId === undefined ? [giveShiftId] : [giveShiftId, takeShiftId];
   return db.transaction(async (tx) => {
     // Locked as in assignEmployee, shifts before employees, each in id order so that two swaps
     // made at once take turns instead of waiting on each other.
     const locked = await tx
       .select()
       .from(shifts)
-      .where(inArray(shifts.id, [giveShiftId, takeShiftId]))
+      .where(inArray(shifts.id, shiftIds))
       .orderBy(asc(shifts.id))
       .for('update');
     const people = await tx
@@ -223,7 +256,7 @@ export function applySwap(input: SwapInput, today: string): Promise<AssignmentDt
     const fail = (reasons: string[]): never => {
       throw new AppError(409, 'SWAP_CONFLICT', 'The swap could not be made', [{ reasons }]);
     };
-    if (locked.length < 2 || people.length < 2 || employeeId === otherEmployeeId) fail(['Shift or employee not found']);
+    if (locked.length < shiftIds.length || people.length < 2 || employeeId === otherEmployeeId) fail(['Shift or employee not found']);
     if (locked.some((s) => s.date < today)) fail(['This day has already passed']);
 
     const holds = async (who: number, shiftId: number) =>
@@ -235,7 +268,7 @@ export function applySwap(input: SwapInput, today: string): Promise<AssignmentDt
       ).length > 0;
     const gone = [];
     if (!(await holds(employeeId, giveShiftId))) gone.push(`${names.get(employeeId)} is no longer on that shift`);
-    if (!(await holds(otherEmployeeId, takeShiftId))) gone.push(`${names.get(otherEmployeeId)} is no longer on that shift`);
+    if (takeShiftId !== undefined && !(await holds(otherEmployeeId, takeShiftId))) gone.push(`${names.get(otherEmployeeId)} is no longer on that shift`);
     if (gone.length > 0) fail(gone);
 
     const reasons = await swapInto(tx, input, names);
@@ -246,7 +279,7 @@ export function applySwap(input: SwapInput, today: string): Promise<AssignmentDt
       .from(assignments)
       .where(
         and(
-          inArray(assignments.shiftId, [giveShiftId, takeShiftId]),
+          inArray(assignments.shiftId, shiftIds),
           inArray(assignments.employeeId, [employeeId, otherEmployeeId]),
         ),
       )

@@ -40,24 +40,36 @@ describe('SwapSuggestions', () => {
   it('describes the best swap in words, with the others behind a button', async () => {
     const fake = render();
 
-    expect(await screen.findByText('Nobody free can take either shift. Suggested swap:')).toBeInTheDocument();
+    expect(await screen.findByText('Suggested fix:')).toBeInTheDocument();
     expect(fake.mock.calls.map(([u]) => String(u))).toContain(url);
     expect(screen.getByText('Ville Järvinen takes Oulu City Library Thu 3.12 10:00–13:00 from Laura Mäkinen')).toBeInTheDocument();
     expect(screen.getByText('Laura Mäkinen takes Oulu City Theatre Thu 3.12 10:00–13:00 from Ville Järvinen')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Swap' })).toHaveLength(1);
     expect(screen.queryByText(/from Anna Korhonen/)).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show 2 more swaps' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show 2 more fixes' }));
 
     expect(screen.getByText('Ville Järvinen takes Oulu City Hall Thu 3.12 10:00–12:30 from Anna Korhonen')).toBeInTheDocument();
     expect(screen.getByText('Ville Järvinen takes Tietomaa Fri 4.12 10:00–13:00 from Antti Koskinen')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Swap' })).toHaveLength(3);
   });
 
+  it('offers handing a shift over to someone free, in one line', async () => {
+    const fake = render({ 'GET /api/swaps': { body: [swap(7, 'Laura Mäkinen', null)] }, 'POST /api/swaps': { status: 201, body: [] } });
+
+    expect(await screen.findByText('Laura Mäkinen takes Oulu City Theatre Thu 3.12 10:00–13:00 from Ville Järvinen')).toBeInTheDocument();
+    expect(screen.queryByText(/^Ville Järvinen takes/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hand over' }));
+
+    await waitFor(() =>
+      expect(sentBodies(fake, 'POST', '/api/swaps')).toEqual([{ employeeId: 6, giveShiftId: 40, otherEmployeeId: 7 }]),
+    );
+  });
+
   it('shows nothing when there is no swap to suggest', async () => {
     const fake = render({ 'GET /api/swaps': { body: [] } });
     await waitFor(() => expect(fake.mock.calls.map(([u]) => String(u))).toContain(url));
-    expect(screen.queryByText(/Suggested swap/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Suggested fix/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

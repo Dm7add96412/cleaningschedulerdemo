@@ -78,8 +78,8 @@ all its data.
    **Cancel** to save nothing.
 4. An amber ⚠ on a shift means a **tight trip**: someone has two shifts in a row at places too far
    apart to cycle between in the gap. Hover it, or open the shift, to see the estimate. It never
-   blocks anything; it is for you to decide. When nobody free could take either shift, the shift
-   panel suggests a swap between two people that removes the tight trip, made with one click. The estimate is the straight-line distance × 1.3 at
+   blocks anything; it is for you to decide. The shift panel suggests one-click
+   fixes under the warning: hand one of the shifts to someone free, or swap shifts with a colleague. The estimate is the straight-line distance × 1.3 at
    15 km/h, plus 5 minutes; set `BIKE_SPEED_KMH`, `DETOUR_FACTOR` and `BUFFER_MINUTES` in `.env` to
    change it.
 5. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are

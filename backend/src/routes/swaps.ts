@@ -6,7 +6,8 @@ import { id } from '../lib/validation';
 import { applySwap, suggestSwaps } from '../services/swaps';
 
 const suggestQuery = z.object({ employeeId: z.coerce.number().pipe(id), shiftId: z.coerce.number().pipe(id) });
-const swapBody = z.object({ employeeId: id, giveShiftId: id, otherEmployeeId: id, takeShiftId: id });
+/** Without `takeShiftId`, a hand-over. */
+const swapBody = z.object({ employeeId: id, giveShiftId: id, otherEmployeeId: id, takeShiftId: id.optional() });
 
 /** `today` is given so that tests can fix the date. */
 export function createSwapsRouter(today: () => string): Router {

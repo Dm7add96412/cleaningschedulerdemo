@@ -3,6 +3,12 @@
 Date: 2026-12-02
 Status: Approved
 
+**Changed after review (user's choice):** fixes are always suggested, not only when nobody is
+free. Hand-overs of one of the two shifts to someone free (fewest hours first) come before
+swaps; a hand-over is a swap without `take` (`take: null`, no `takeShiftId`). The heading
+reads "Suggested fix:", with Hand over or Swap on each. The rule below about "no direct fix"
+no longer applies.
+
 ## Intent
 
 A tight bike trip (two back-to-back shifts too far apart to cycle between) is shown to the manager,

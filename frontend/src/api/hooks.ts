@@ -150,7 +150,7 @@ export const useAutofillApply = () =>
   );
 
 /**
- * Two-person swaps that would remove this person's tight trip at the shift. Manager only. Finding
+ * Ways to remove this person's tight trip at the shift: hand-overs, then swaps. Manager only. Finding
  * them is a long search, so it runs again only after a change, which refreshes it.
  */
 export const useSwaps = (employeeId: number, shiftId: number) =>
@@ -163,6 +163,6 @@ export const useSwaps = (employeeId: number, shiftId: number) =>
   });
 
 export const useSwap = () =>
-  useChange((swap: { employeeId: number; giveShiftId: number; otherEmployeeId: number; takeShiftId: number }) =>
+  useChange((swap: { employeeId: number; giveShiftId: number; otherEmployeeId: number; takeShiftId?: number }) =>
     postJson<AssignmentDto[]>('/api/swaps', swap),
   );
