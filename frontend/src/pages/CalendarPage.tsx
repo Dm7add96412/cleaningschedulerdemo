@@ -184,6 +184,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
           absence={openAbsence}
           employeeName={employees.data?.find((e) => e.id === openAbsence.employeeId)?.name ?? ''}
           onClose={closeAbsence}
+          onSaved={(result) => {
+            setOpenAbsence(null);
+            // Days the absence gained may have freed shifts: list them for covering, as after marking it.
+            if (result.freedShifts.length > 0) setFreedShifts(result.freedShifts);
+          }}
         />
       )}
     </>

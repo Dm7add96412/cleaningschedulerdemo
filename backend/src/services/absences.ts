@@ -55,21 +55,51 @@ export function createAbsence(input: AbsenceInput): Promise<CreateAbsenceResult>
       .values({ employeeId, type, startDate, endDate, note: input.note || null })
       .returning();
 
-    const freed = await assignedShifts(tx, employeeId, startDate, endDate);
-    await tx.delete(assignments).where(
-      and(
-        eq(assignments.employeeId, employeeId),
-        inArray(
-          assignments.shiftId,
-          freed.map((shift) => shift.id),
-        ),
-      ),
-    );
-
     return {
       absence: { id: absence!.id, employeeId, type, startDate, endDate, note: absence!.note },
-      // Read after the delete, so the absent employee is no longer listed on them.
-      freedShifts: await toShiftDtos(freed, tx),
+      freedShifts: await freeShifts(tx, employeeId, startDate, endDate),
+    };
+  });
+}
+
+/** Takes the employee off every shift between two dates, and returns those shifts as they are now. */
+async function freeShifts(tx: Executor, employeeId: number, startDate: string, endDate: string): Promise<ShiftDto[]> {
+  const freed = await assignedShifts(tx, employeeId, startDate, endDate);
+  await tx.delete(assignments).where(
+    and(
+      eq(assignments.employeeId, employeeId),
+      inArray(
+        assignments.shiftId,
+        freed.map((shift) => shift.id),
+      ),
+    ),
+  );
+  // Read after the delete, so the absent employee is no longer listed on them.
+  return toShiftDtos(freed, tx);
+}
+
+/**
+ * Moves an absence's dates. Days it gains are treated as in rule 5, so the employee comes off the
+ * shifts there; days it loses are treated as in rule 6, so the freed shifts stay open.
+ */
+export function updateAbsence(id: number, startDate: string, endDate: string): Promise<CreateAbsenceResult> {
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select().from(absences).where(eq(absences.id, id));
+    if (!current) throw new AppError(404, 'NOT_FOUND', 'Absence not found');
+    // The same lock as recording an absence, for the same reason.
+    await employeeById(tx, current.employeeId).for('update');
+
+    const [absence] = await tx.update(absences).set({ startDate, endDate }).where(eq(absences.id, id)).returning();
+    return {
+      absence: {
+        id,
+        employeeId: absence!.employeeId,
+        type: absence!.type,
+        startDate,
+        endDate,
+        note: absence!.note,
+      },
+      freedShifts: await freeShifts(tx, current.employeeId, startDate, endDate),
     };
   });
 }

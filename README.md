@@ -83,7 +83,8 @@ all its data.
    change it.
 5. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are
    away) and click a name to mark that person absent. After
-   you confirm, the freed shifts are listed so you can cover them one by one. A warning sign on
+   you confirm, the freed shifts are listed so you can cover them one by one. Click a sick leave or holiday to
+   move its dates or remove it; days it gains free that person's shifts in the same way. A warning sign on
    **Location** shows that the week or month you are viewing has shifts that still need people.
 6. Click your name at the bottom left and choose **Log out**, then log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".

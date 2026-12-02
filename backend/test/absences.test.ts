@@ -227,11 +227,56 @@ describe('DELETE /api/absences/:id', () => {
   });
 });
 
+describe('PATCH /api/absences/:id', () => {
+  const change = (id: number, body: object) => manager.patch(`/api/absences/${id}`).send(body);
+
+  it('extends an absence and frees the shifts in the added days', async () => {
+    const { anna, mikko, first, later } = await seed();
+    const created = await record({ employeeId: anna.id, type: 'sick', startDate: '2026-12-01', endDate: '2026-12-02' });
+
+    const res = await change(created.body.absence.id, { startDate: '2026-12-01', endDate: '2026-12-05' });
+
+    expect(res.status).toBe(200);
+    const result = res.body as CreateAbsenceResult;
+    expect(result.absence).toMatchObject({ id: created.body.absence.id, type: 'sick', startDate: '2026-12-01', endDate: '2026-12-05' });
+    expect(result.freedShifts.map((s: ShiftDto) => s.id)).toEqual([later.id]);
+    expect(await assignedPairs()).toEqual([`${first.id}:${mikko.id}`]);
+  });
+
+  it('shortens an absence without giving back the freed shifts', async () => {
+    const { anna } = await seed();
+    const created = await record({ employeeId: anna.id, type: 'holiday', startDate: '2026-12-01', endDate: '2026-12-05' });
+    const afterRecording = await assignedPairs();
+
+    const res = await change(created.body.absence.id, { startDate: '2026-12-01', endDate: '2026-12-01' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.freedShifts).toEqual([]);
+    expect(res.body.absence).toMatchObject({ type: 'holiday', startDate: '2026-12-01', endDate: '2026-12-01' });
+    const [row] = await db.select().from(absences);
+    expect(row).toMatchObject({ startDate: '2026-12-01', endDate: '2026-12-01' });
+    expect(await assignedPairs()).toEqual(afterRecording);
+  });
+
+  it('refuses an end before the start', async () => {
+    const { anna } = await seed();
+    const created = await record({ employeeId: anna.id, type: 'sick', startDate: '2026-12-01', endDate: '2026-12-02' });
+    const res = await change(created.body.absence.id, { startDate: '2026-12-03', endDate: '2026-12-02' });
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 for an unknown absence', async () => {
+    const res = await change(9999, { startDate: '2026-12-01', endDate: '2026-12-02' });
+    expect(res.status).toBe(404);
+  });
+});
+
 describe('access', () => {
   const endpoints = [
     ['post', '/api/absences'],
     ['get', '/api/absences/preview?employeeId=1&startDate=2026-12-01&endDate=2026-12-02'],
     ['delete', '/api/absences/1'],
+    ['patch', '/api/absences/1'],
   ] as const;
 
   it.each(endpoints)('forbids an employee to %s %s', async (method, url) => {

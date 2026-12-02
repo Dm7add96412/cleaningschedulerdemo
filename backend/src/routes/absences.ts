@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../auth/middleware';
 import { asyncHandler } from '../lib/asyncHandler';
 import { calendarDate, id, idParams } from '../lib/validation';
-import { createAbsence, deleteAbsence, previewAbsence } from '../services/absences';
+import { createAbsence, deleteAbsence, previewAbsence, updateAbsence } from '../services/absences';
 
 const dateRange = { startDate: calendarDate, endDate: calendarDate };
 
@@ -23,6 +23,8 @@ const absenceBody = z
   })
   .refine(endNotBeforeStart, endError);
 
+const datesBody = z.object(dateRange).refine(endNotBeforeStart, endError);
+
 export const absencesRouter = Router();
 const managerOnly = [requireAuth, requireRole('manager')];
 
@@ -40,6 +42,15 @@ absencesRouter.post(
   managerOnly,
   asyncHandler(async (req, res) => {
     res.status(201).json(await createAbsence(absenceBody.parse(req.body)));
+  }),
+);
+
+absencesRouter.patch(
+  '/:id',
+  managerOnly,
+  asyncHandler(async (req, res) => {
+    const { startDate, endDate } = datesBody.parse(req.body);
+    res.json(await updateAbsence(idParams.parse(req.params).id, startDate, endDate));
   }),
 );
 

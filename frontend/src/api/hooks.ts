@@ -116,6 +116,15 @@ export const useUnassign = () =>
 export const useCreateAbsence = () =>
   useChange((absence: NewAbsence) => postJson<CreateAbsenceResult>('/api/absences', absence));
 
+/** New dates for an absence. Days it gains free that person's shifts, as when it was first made. */
+export const useUpdateAbsence = () =>
+  useChange(({ id, startDate, endDate }: { id: number; startDate: string; endDate: string }) =>
+    apiFetch<CreateAbsenceResult>(`/api/absences/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ startDate, endDate }),
+    }),
+  );
+
 export const useDeleteAbsence = () =>
   useChange((absenceId: number) => apiFetch<void>(`/api/absences/${absenceId}`, { method: 'DELETE' }));
 
