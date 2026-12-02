@@ -65,6 +65,8 @@ export function WeekGrid(props: Props) {
       .filter((s) => days.includes(s.date) && isAssigned(s))
       .reduce((sum, s) => sum + shiftHours(s), 0);
     const { onMarkAbsent } = props;
+    // The same colour as this person's badges on the shift cards.
+    const colour = { color: employee.color };
     const build = (part: 'Morning' | 'Evening'): Row => ({
       key: `employee-${employee.id}-${part}`,
       own: employee.id === me.id,
@@ -76,6 +78,7 @@ export function WeekGrid(props: Props) {
               <button
                 type="button"
                 className={styles.name}
+                style={colour}
                 title="Mark absent…"
                 aria-haspopup="dialog"
                 onClick={() => onMarkAbsent(employee.id)}
@@ -83,7 +86,7 @@ export function WeekGrid(props: Props) {
                 {employee.name}
               </button>
             ) : (
-              <span>{employee.name}</span>
+              <span style={colour}>{employee.name}</span>
             )}
             <small>
               {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h

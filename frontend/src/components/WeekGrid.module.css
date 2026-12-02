@@ -72,18 +72,19 @@
   background: #eff6ff;
 }
 
+/* The name is written in the person's badge colour, so hovering only firms up the line. */
 .name {
   align-self: flex-start;
   padding: 0;
   border: 0;
   background: none;
+  font: inherit;
   font-weight: 600;
   text-align: left;
   text-decoration: underline dotted;
 }
 
 .name:hover {
-  color: var(--accent);
   text-decoration-style: solid;
 }
 

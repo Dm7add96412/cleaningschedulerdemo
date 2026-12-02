@@ -3,20 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useLogin } from '../api/hooks';
 import styles from './LoginPage.module.css';
 
-const DEMO_PASSWORD = 'Employee123!';
-
-// Employees only: the manager's password is private and is not part of the app's code.
-const DEMO_ACCOUNTS = [
-  'Anna Korhonen',
-  'Mikko Virtanen',
-  'Laura Mäkinen',
-  'Juho Nieminen',
-  'Sanna Heikkinen',
-  'Antti Koskinen',
-  'Elina Laine',
-  'Ville Järvinen',
-].map((name) => ({ name, email: `${name.split(' ')[0]!.toLowerCase()}@cleaning.demo` }));
-
 export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,28 +37,7 @@ export function LoginPage() {
         </button>
       </form>
 
-      <section className={styles.demo}>
-        <h2 id="demo-accounts">Demo accounts</h2>
-        <p>Click an employee to fill in the login.</p>
-        <ul aria-labelledby="demo-accounts">
-          {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.email}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail(account.email);
-                  setPassword(DEMO_PASSWORD);
-                }}
-              >
-                <span>{account.name}</span>
-                <small>{account.email}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <footer>Demo – fictional data</footer>
+      <footer className={styles.footer}>Demo – fictional data</footer>
     </main>
   );
 }

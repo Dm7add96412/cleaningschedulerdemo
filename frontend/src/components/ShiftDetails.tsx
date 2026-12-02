@@ -21,6 +21,12 @@ export function ShiftDetails({ shift, location, employees, me }: Props) {
   const error = assign.error ?? unassign.error ?? suggestions.error;
 
   const employee = (id: number) => employees.find((e) => e.id === id);
+  /** Hours against the person's own limit, or alone when the employee list does not have them. */
+  const weekHours = (person: SuggestionDto) => {
+    const limit = employee(person.employeeId)?.maxWeeklyHours;
+    const hours = formatHours(person.weekHours);
+    return limit === undefined ? hours : `${hours} / ${formatHours(limit)}`;
+  };
 
   const suggestionList = (title: string, list: SuggestionDto[]) => {
     if (list.length === 0) return null;
@@ -36,8 +42,7 @@ export function ShiftDetails({ shift, location, employees, me }: Props) {
                 <strong>{person.name}</strong>
                 {person.available ? (
                   <small>
-                    {formatHours(person.weekHours)} /{' '}
-                    {formatHours(employee(person.employeeId)?.maxWeeklyHours ?? 37.5)} h this week
+                    {weekHours(person)} h this week
                     {person.workedHereBefore && ' · worked here before'}
                   </small>
                 ) : (

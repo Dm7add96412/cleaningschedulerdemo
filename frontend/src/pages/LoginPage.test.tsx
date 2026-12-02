@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -14,20 +14,14 @@ const renderLogin = () =>
     { url: '/login' },
   );
 
-const demoList = () => screen.getByRole('list', { name: 'Demo accounts' });
-
 describe('LoginPage', () => {
-  it('lists the 8 employee demo accounts and never the manager', () => {
+  // Accounts live in the database, so the page names none of them.
+  it('lists no accounts and fills in nothing', () => {
     renderLogin();
-    expect(within(demoList()).getAllByRole('listitem')).toHaveLength(8);
-    expect(document.body.textContent).not.toContain('manager@');
-  });
-
-  it('fills both fields when a demo account is clicked', async () => {
-    renderLogin();
-    await userEvent.click(within(demoList()).getByRole('button', { name: /^Anna Korhonen/ }));
-    expect(screen.getByLabelText('Email')).toHaveValue('anna@cleaning.demo');
-    expect(screen.getByLabelText('Password')).toHaveValue('Employee123!');
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/@cleaning\.demo|Employee123/);
+    expect(screen.getByLabelText('Email')).toHaveValue('');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
   });
 
   it('logs in and moves to the calendar', async () => {

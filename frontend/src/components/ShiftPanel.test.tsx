@@ -59,8 +59,25 @@ describe('ShiftPanel', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Mikko Virtanen');
     expect(items[0]).toHaveTextContent('18 / 37.5 h this week · worked here before');
-    expect(items[1]).toHaveTextContent('22.5 / 37.5 h this week');
+    // Juho is not in the employee list, so there is no limit to show.
+    expect(items[1]).toHaveTextContent('22.5 h this week');
     expect(items[1]).not.toHaveTextContent('worked here before');
+  });
+
+  it("takes each person's weekly limit from the employee data, and assumes none it does not know", async () => {
+    mockFetch({
+      'GET /api/shifts/7/suggestions': {
+        body: [suggestion(3, 'Mikko Virtanen'), suggestion(99, 'New Person', { weekHours: 4 })],
+      },
+    });
+    const limited = employees.map((e) => (e.id === 3 ? { ...e, maxWeeklyHours: 30 } : e));
+    renderWithProviders(
+      <ShiftPanel shift={shift} location={locations[0]!} employees={limited} me={manager} onClose={vi.fn()} />,
+    );
+    const items = within(await section('Available')).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('18 / 30 h this week');
+    expect(items[1]).toHaveTextContent('4 h this week');
+    expect(items[1]).not.toHaveTextContent('/');
   });
 
   it('shows every reason someone is unavailable, with Assign disabled', async () => {

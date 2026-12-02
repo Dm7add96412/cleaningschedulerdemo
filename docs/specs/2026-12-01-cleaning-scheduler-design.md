@@ -158,7 +158,7 @@ Everything uses one simple layout:
 
 The selected view, range and date are kept in the URL query string, so a reload or a shared link keeps the same view.
 
-**Login page.** An email and password form. Below it is a "Demo accounts" list of the **8 employee accounts only**: clicking one fills in its credentials. The manager login is not listed. Its password is set in `.env`; for a hosted demo it is given in the job application.
+**Login page.** An email and password form, with no list of accounts: the accounts live in the database, so the page's code names none of them. The employee logins are in the README. The manager's password is set in `.env`; for a hosted demo it is given in the job application.
 
 **Manager, Location view, Week** (default):
 
@@ -276,7 +276,7 @@ The times follow how each kind of site is really cleaned. Offices, shops, librar
 - The UI is in **English**; location names keep their Finnish forms.
 - The app suggests and the manager decides. Nothing is assigned automatically.
 - Suggestions list all employees, with unavailable ones greyed out and their reasons shown.
-- The login page lists only the employee demo accounts.
+- The login page lists no accounts.
 - Employees see everyone's shifts, including unfilled ones, read-only. Colleagues' absences show only as "Absent".
 - Every view has both a Week range and a Month range.
 - The manager records both sick leave and holiday.

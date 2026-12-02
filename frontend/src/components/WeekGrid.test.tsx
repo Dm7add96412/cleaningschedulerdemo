@@ -158,6 +158,19 @@ describe('WeekGrid, employee view', () => {
     expect(screen.queryByRole('button', { name: 'Holiday' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['the manager', { onMarkAbsent: vi.fn() }],
+    ['an employee', { me: sanna }],
+  ])('writes each name for %s in the colour of that person\'s badges', (_who, overrides) => {
+    renderGrid({ view: 'employee', ...overrides });
+    for (const employee of employees) {
+      const header = within(rowFor(employee.name)).getByRole('rowheader');
+      const name = within(header).getByText(employee.name);
+      expect(name).toHaveStyle({ color: employee.color });
+      expect(name.style.background).toBe('');
+    }
+  });
+
   it('asks to mark an employee absent with one click on the name', async () => {
     const onMarkAbsent = vi.fn();
     renderGrid({ view: 'employee', onMarkAbsent });
