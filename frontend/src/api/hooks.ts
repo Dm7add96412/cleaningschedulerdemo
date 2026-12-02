@@ -119,14 +119,19 @@ export const useCreateAbsence = () =>
 export const useDeleteAbsence = () =>
   useChange((absenceId: number) => apiFetch<void>(`/api/absences/${absenceId}`, { method: 'DELETE' }));
 
-/** Saves nothing; asked afresh each time the panel opens, as the schedule may have changed. */
+/**
+ * Saves nothing. Asked afresh each time the panel opens, as the schedule may have changed, but
+ * never while it is open: the manager's edits belong to the proposals they are looking at.
+ */
 export const useAutofillPreview = (scope: AutofillScope | null) =>
   useQuery({
     queryKey: ['autofill', scope],
     queryFn: () => postJson<AutofillPreviewDto>('/api/autofill/preview', scope),
     enabled: scope !== null,
     gcTime: 0,
-    staleTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
 export const useAutofillApply = () =>

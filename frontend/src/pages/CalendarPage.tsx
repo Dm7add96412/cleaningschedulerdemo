@@ -12,6 +12,7 @@ import { WeekGrid } from '../components/WeekGrid';
 import {
   absentEmployeeIds,
   autofillScope,
+  type AutofillScope,
   monthLabel,
   openPlacesIn,
   rangeFor,
@@ -45,25 +46,26 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const [openAbsence, setOpenAbsence] = useState<AbsenceDto | null>(null);
   const closeAbsence = useCallback(() => setOpenAbsence(null), []);
 
-  const [autofillOpen, setAutofillOpen] = useState(false);
-  const closeAutofill = useCallback(() => setAutofillOpen(false), []);
+  // Fixed when the panel opens, so the proposals stay the ones the manager is editing.
+  const [autofillAt, setAutofillAt] = useState<AutofillScope | null>(null);
+  const closeAutofill = useCallback(() => setAutofillAt(null), []);
 
   // The side panels take turns.
   const openShift = (shiftId: number) => {
     setFreedShifts(null);
-    setAutofillOpen(false);
+    setAutofillAt(null);
     setSelectedShiftId(shiftId);
   };
   const markAbsent = (employeeId: number) => {
     setSelectedShiftId(null);
     setFreedShifts(null);
-    setAutofillOpen(false);
+    setAutofillAt(null);
     setAbsentEmployeeId(employeeId);
   };
   const openAutofill = () => {
     setSelectedShiftId(null);
     setFreedShifts(null);
-    setAutofillOpen(true);
+    setAutofillAt(scope);
   };
 
   // Offered in the Location view only: it is the one view where filtering keeps every counted shift.
@@ -137,9 +139,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onDayClick={(date) => params.set({ range: 'week', date })}
         />
       )}
-      {autofillOpen && canFilter && locations.data && (
+      {autofillAt && canFilter && locations.data && (
         <AutofillPanel
-          scope={scope}
+          scope={autofillAt}
           title={label}
           shifts={schedule.data?.shifts ?? []}
           locations={locations.data}

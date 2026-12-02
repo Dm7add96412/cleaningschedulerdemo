@@ -78,7 +78,7 @@ export function AutofillPanel({ scope, title, shifts, locations, onClose }: Prop
                       >
                         {people(place).map((p) => (
                           <option key={p.employeeId} value={p.employeeId}>
-                            {p.name} · {formatHours(p.weekHours)} h
+                            {p.name} · {formatHours(p.weekHours)} h{p.travelWarning && ' · ⚠ tight trip'}
                           </option>
                         ))}
                         <option value="">Leave open</option>

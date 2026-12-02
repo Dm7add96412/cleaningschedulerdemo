@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { AutofillPreviewDto, SuggestionDto } from '@shared/dto';
@@ -57,7 +58,7 @@ describe('AutofillPanel', () => {
     const choice = within(valkea!).getByRole('combobox');
     expect(choice).toHaveValue('4');
     expect(within(choice).getAllByRole('option').map((o) => o.textContent)).toEqual([
-      'Sanna Heikkinen · 5 h',
+      'Sanna Heikkinen · 5 h · ⚠ tight trip',
       'Anna Korhonen · 5 h',
       'Leave open',
     ]);
@@ -110,6 +111,22 @@ describe('AutofillPanel', () => {
     expect(await within(hall!).findByText('Busy: Valkea 06:00–09:00')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Some assignments could not be made');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps the proposals it showed while the manager edits, even when the window regains focus', async () => {
+    const { fake } = renderPanel();
+    const [valkea] = await rows();
+    await userEvent.selectOptions(within(valkea!).getByRole('combobox'), '2');
+
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(sentBodies(fake, 'POST', '/api/autofill/preview')).toHaveLength(1);
+    expect(within((await rows())[0]!).getByRole('combobox')).toHaveValue('2');
+    focusManager.setFocused(undefined);
   });
 
   it('saves nothing on Cancel', async () => {

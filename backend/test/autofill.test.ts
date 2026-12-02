@@ -198,6 +198,14 @@ describe('POST /api/autofill/apply', () => {
     expect(res.body.error.details[0].reasons).toEqual(['This day has already passed']);
   });
 
+  it('takes a whole month of rows', async () => {
+    // A month of contracts is about 260 places; these rows only need to get past validation.
+    const rows = Array.from({ length: 300 }, (_, i) => ({ shiftId: 100_000 + i, employeeId: 1 }));
+    const res = await apply(rows);
+    expect(res.status).toBe(409);
+    expect(res.body.error.details).toHaveLength(300);
+  });
+
   it('allows a tight trip', async () => {
     const near = await makeLocation('Near', NEAR);
     const far = await makeLocation('Far', FAR);

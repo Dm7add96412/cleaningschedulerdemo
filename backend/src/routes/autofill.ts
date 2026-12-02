@@ -17,8 +17,11 @@ const previewBody = z
     path: ['to'],
   });
 
+/** A month of contracts is about 260 places; this leaves room for more. */
+const MAX_ROWS = 500;
+
 const applyBody = z.object({
-  assignments: z.array(z.object({ shiftId: id, employeeId: id })).min(1).max(200),
+  assignments: z.array(z.object({ shiftId: id, employeeId: id })).min(1).max(MAX_ROWS),
 });
 
 /** `today` is given so that tests can fix the date. */
