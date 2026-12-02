@@ -3,6 +3,7 @@ import type { SwapConflictDto, SwapDto, SwapShiftDto } from '@shared/dto';
 import { ApiError } from '../api/client';
 import { useSwap, useSwaps } from '../api/hooks';
 import { dayHeader } from '../lib/calendar';
+import { Spinner } from './Spinner';
 import styles from './SwapSuggestions.module.css';
 
 interface Props {
@@ -22,6 +23,14 @@ export function SwapSuggestions({ employeeId, shiftId }: Props) {
   const swap = useSwap();
   const [showAll, setShowAll] = useState(false);
 
+  // Finding fixes is a long search.
+  if (swaps.isPending) {
+    return (
+      <div className={styles.box}>
+        <Spinner label="Finding fixes" size="small" />
+      </div>
+    );
+  }
   const all = swaps.data ?? [];
   // A refused swap refreshes the list, which often comes back empty: the reason must stay.
   if (all.length === 0 && !swap.error) return null;

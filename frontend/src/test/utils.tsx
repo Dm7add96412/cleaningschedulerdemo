@@ -42,6 +42,14 @@ export function mockFetch(routes: Record<string, Reply | ((url: string) => Reply
   return fake;
 }
 
+/** Makes requests to one path never answer, to see what shows while waiting. */
+export function stall(fake: ReturnType<typeof mockFetch>, path: string) {
+  const answer = fake.getMockImplementation()!;
+  fake.mockImplementation((input, init) =>
+    String(input).split('?')[0] === path ? new Promise<Response>(() => {}) : answer(input, init),
+  );
+}
+
 /** The JSON bodies sent to one method and path. */
 export function sentBodies(fake: ReturnType<typeof mockFetch>, method: string, path: string): unknown[] {
   return fake.mock.calls

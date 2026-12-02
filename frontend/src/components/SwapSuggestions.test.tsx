@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { SwapDto } from '@shared/dto';
-import { mockFetch, renderWithProviders, sentBodies } from '../test/utils';
+import { mockFetch, renderWithProviders, stall, sentBodies } from '../test/utils';
 import { SwapSuggestions } from './SwapSuggestions';
 
 const at = (shiftId: number, locationName: string, startTime = '10:00', endTime = '13:00', date = '2026-12-03') => ({
@@ -133,5 +133,12 @@ describe('SwapSuggestions', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(fake.mock.calls.filter(([u]) => String(u) === url)).toHaveLength(1);
     focusManager.setFocused(undefined);
+  });
+
+  it('shows a spinner while it looks for fixes', async () => {
+    const fake = mockFetch({});
+    stall(fake, '/api/swaps');
+    renderWithProviders(<SwapSuggestions employeeId={6} shiftId={40} />);
+    expect(await screen.findByRole('status', { name: 'Finding fixes' })).toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { AutofillPreviewDto, SuggestionDto } from '@shared/dto';
 import { locations, makeShift, schedule } from '../test/fixtures';
-import { mockFetch, renderWithProviders, sentBodies } from '../test/utils';
+import { mockFetch, renderWithProviders, stall, sentBodies } from '../test/utils';
 import { AutofillPanel } from './AutofillPanel';
 
 const person = (employeeId: number, name: string, extra: Partial<SuggestionDto> = {}): SuggestionDto => ({
@@ -136,5 +136,11 @@ describe('AutofillPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onClose).toHaveBeenCalled();
     expect(sentBodies(fake, 'POST', '/api/autofill/apply')).toEqual([]);
+  });
+
+  it('shows a spinner while it looks for people', async () => {
+    const { fake } = renderPanel();
+    stall(fake, '/api/autofill/preview');
+    expect(await screen.findByRole('status', { name: 'Finding people' })).toBeInTheDocument();
   });
 });

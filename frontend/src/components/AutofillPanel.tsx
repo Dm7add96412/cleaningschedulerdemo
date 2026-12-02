@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { dayHeader, formatHours, type AutofillScope } from '../lib/calendar';
 import styles from './AutofillPanel.module.css';
 import { Modal } from './Modal';
+import { Spinner } from './Spinner';
 
 interface Props {
   scope: AutofillScope;
@@ -46,7 +47,7 @@ export function AutofillPanel({ scope, title, shifts, locations, onClose }: Prop
 
   return (
     <Modal title={`Autofill · ${title}`} wide onClose={onClose}>
-      {preview.isPending && <p>Finding people…</p>}
+      {preview.isPending && <Spinner label="Finding people" />}
       {preview.error && (
         <p role="alert" className="error">
           {preview.error.message}

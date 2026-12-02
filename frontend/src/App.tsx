@@ -4,6 +4,7 @@ import type { UserDto } from '@shared/dto';
 import { ApiError } from './api/client';
 import { useMe } from './api/hooks';
 import { AppShell } from './components/AppShell';
+import { Spinner } from './components/Spinner';
 import { CalendarPage } from './pages/CalendarPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlannerPage } from './pages/PlannerPage';
@@ -27,7 +28,11 @@ function Signed({ page }: { page(me: UserDto): ReactNode }) {
       </p>
     );
   }
-  return <p>Loading…</p>;
+  return (
+    <div className="page-spinner">
+      <Spinner label="Loading" />
+    </div>
+  );
 }
 
 export function App() {

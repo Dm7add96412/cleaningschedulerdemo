@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { ShiftDto, SuggestionDto, UserDto } from '@shared/dto';
 import { employees, locations, makeShift, manager, sanna } from '../test/fixtures';
-import { mockFetch, renderWithProviders, sentBodies } from '../test/utils';
+import { mockFetch, renderWithProviders, stall, sentBodies } from '../test/utils';
 import { ShiftPanel } from './ShiftPanel';
 
 /** Needs two people and has one: Anna. */
@@ -171,5 +171,12 @@ describe('ShiftPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a spinner while it ranks who could take the shift', async () => {
+    const fake = mockFetch({});
+    stall(fake, '/api/shifts/7/suggestions');
+    renderPanel();
+    expect(await screen.findByRole('status', { name: 'Finding people' })).toBeInTheDocument();
   });
 });

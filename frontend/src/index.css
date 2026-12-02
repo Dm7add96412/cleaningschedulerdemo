@@ -80,3 +80,10 @@ footer {
 .error {
   color: var(--danger);
 }
+
+/* A spinner in place of a whole page or view while it loads. */
+.page-spinner {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem;
+}

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../components/AppShell';
 import { employees, locations, manager, sanna, schedule } from '../test/fixtures';
-import { mockFetch, renderWithProviders } from '../test/utils';
+import { mockFetch, renderWithProviders, stall } from '../test/utils';
 import { CalendarPage } from './CalendarPage';
 
 const routes = {
@@ -218,5 +218,17 @@ describe('CalendarPage, autofill', () => {
     open('/?date=2026-12-01&view=employee');
     await screen.findByRole('table');
     expect(screen.queryByRole('button', { name: 'Autofill' })).not.toBeInTheDocument();
+  });
+
+  it('shows a spinner while the calendar loads', async () => {
+    const fake = mockFetch(routes);
+    stall(fake, '/api/schedule');
+    renderWithProviders(
+      <AppShell me={manager}>
+        <CalendarPage me={manager} />
+      </AppShell>,
+      { url: '/?date=2026-12-01' },
+    );
+    expect(await screen.findByRole('status', { name: 'Loading the calendar' })).toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { PlannerPeriodsDto, PlannerPreviewDto, SuggestionDto } from '@shared/dto';
 import { employees, locations, makeShift, manager } from '../test/fixtures';
-import { mockFetch, renderWithProviders, sentBodies } from '../test/utils';
+import { mockFetch, renderWithProviders, sentBodies, stall } from '../test/utils';
 import { PlannerPage } from './PlannerPage';
 
 const WEEK_51 = { from: '2026-12-14', to: '2026-12-20' };
@@ -256,5 +256,12 @@ describe('PlannerPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeInTheDocument();
+  });
+
+  it('shows a spinner while the empty periods load', async () => {
+    const fake = mockFetch({});
+    stall(fake, '/api/planner/periods');
+    renderWithProviders(<PlannerPage me={manager} />);
+    expect(await screen.findByRole('status', { name: 'Finding empty periods' })).toBeInTheDocument();
   });
 });

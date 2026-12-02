@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { employees, locations, manager, sanna } from './test/fixtures';
-import { mockFetch, renderWithProviders } from './test/utils';
+import { mockFetch, renderWithProviders, stall } from './test/utils';
 
 const server = (me: typeof manager) => ({
   'GET /api/auth/me': { body: me },
@@ -24,5 +24,14 @@ describe('the /planner address', () => {
     renderWithProviders(<App />, { url: '/planner' });
     expect(await screen.findByRole('complementary', { name: 'Sidebar' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Shift planner' })).not.toBeInTheDocument();
+  });
+});
+
+describe('starting up', () => {
+  it('shows a spinner until it knows who is logged in', async () => {
+    const fake = mockFetch({});
+    stall(fake, '/api/auth/me');
+    renderWithProviders(<App />);
+    expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 });

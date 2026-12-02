@@ -30,6 +30,7 @@ import {
   weekNumberLabel,
 } from "../lib/calendar";
 import styles from "./PlannerPage.module.css";
+import { Spinner } from '../components/Spinner';
 
 type Kind = "week" | "month";
 
@@ -206,7 +207,7 @@ export function PlannerPage({ me }: { me: UserDto }) {
               </label>
             ))}
           </div>
-          {periods.isPending && <p>Loading…</p>}
+          {periods.isPending && <Spinner label="Finding empty periods" />}
           {periods.data && offered.length === 0 && (
             <p>
               No empty {kind === "week" ? "weeks" : "months"} ahead: everything
@@ -277,11 +278,7 @@ export function PlannerPage({ me }: { me: UserDto }) {
                   {(preview.error ?? schedule.error)!.message}
                 </p>
               ) : (
-                <span
-                  role="status"
-                  aria-label="Planning"
-                  className={styles.spinner}
-                />
+                <Spinner label="Planning" />
               )}
               <button type="button" onClick={discard}>
                 Back

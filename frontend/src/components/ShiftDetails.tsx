@@ -3,6 +3,7 @@ import { useAssign, useSuggestions, useUnassign } from '../api/hooks';
 import { dayHeader, formatHours, mapsUrl } from '../lib/calendar';
 import { SwapSuggestions } from './SwapSuggestions';
 import styles from './ShiftPanel.module.css';
+import { Spinner } from './Spinner';
 
 interface Props {
   shift: ShiftDto;
@@ -137,7 +138,7 @@ export function ShiftDetails({ shift, location, employees, me, travelWarnings = 
       {isManager && (
         <>
           {isFull && <p className={styles.meta}>This shift is fully staffed. Remove someone to swap.</p>}
-          {suggestions.isPending && <p>Loading suggestions…</p>}
+          {suggestions.isPending && <Spinner label="Finding people" size="small" />}
           {suggestionList('Available', suggestions.data?.filter((s) => s.available) ?? [])}
           {suggestionList('Unavailable', suggestions.data?.filter((s) => !s.available) ?? [])}
         </>

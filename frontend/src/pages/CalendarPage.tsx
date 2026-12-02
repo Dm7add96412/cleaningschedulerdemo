@@ -22,6 +22,7 @@ import {
   weekLabel,
 } from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
+import { Spinner } from '../components/Spinner';
 
 export function CalendarPage({ me }: { me: UserDto }) {
   const params = useCalendarParams(me.role);
@@ -111,7 +112,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
         </p>
       )}
       {!(schedule.data && locations.data && employees.data) ? (
-        !error && <p>Loading…</p>
+        !error && (
+          <div className="page-spinner">
+            <Spinner label="Loading the calendar" />
+          </div>
+        )
       ) : params.range === 'week' ? (
         <WeekGrid
           view={params.view}
