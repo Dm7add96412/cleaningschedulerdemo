@@ -193,9 +193,13 @@ describe('PlannerPage', () => {
     await waitFor(() =>
       expect(fake.mock.calls.filter(([u]) => String(u) === '/api/planner/periods').length).toBeGreaterThan(1),
     );
-    // Back is on the left, before the period's name.
+    // Back is under the message, not in the bar on top.
     const bar = screen.getByRole('heading', { level: 2, name: /Week 51/ }).parentElement!;
-    expect(bar.firstElementChild).toBe(screen.getByRole('button', { name: 'Back' }));
+    expect(within(bar).queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('alert').compareDocumentPosition(screen.getByRole('button', { name: 'Back' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeDisabled();
@@ -227,5 +231,25 @@ describe('PlannerPage', () => {
     setup();
     await plan();
     expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
+  });
+
+  it('shows a spinner while planning, with Back under it', async () => {
+    const fake = setup();
+    const answer = fake.getMockImplementation()!;
+    // The plan never arrives.
+    fake.mockImplementation((input, init) =>
+      String(input) === '/api/planner/preview' ? new Promise<Response>(() => {}) : answer(input, init),
+    );
+    await userEvent.click(await screen.findByRole('radio', { name: /Week 51/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Plan automatically' }));
+
+    const spinner = await screen.findByRole('status', { name: 'Planning' });
+    expect(screen.queryByText('Planning…')).not.toBeInTheDocument();
+    expect(
+      spinner.compareDocumentPosition(screen.getByRole('button', { name: 'Back' })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeInTheDocument();
   });
 });

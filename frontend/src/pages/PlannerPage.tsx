@@ -249,11 +249,6 @@ export function PlannerPage({ me }: { me: UserDto }) {
       {planning && (
         <section aria-label="Draft plan">
           <div className={styles.bar}>
-            {!ready && (
-              <button type="button" onClick={discard}>
-                Back
-              </button>
-            )}
             <h2>{labelOf(planning.kind, planning.period)}</h2>
             {ready && (
               <div className={styles.barActions}>
@@ -275,11 +270,23 @@ export function PlannerPage({ me }: { me: UserDto }) {
               </div>
             )}
           </div>
-          {(preview.isPending || schedule.isPending) && <p>Planning…</p>}
-          {(preview.error ?? schedule.error) && (
-            <p role="alert" className="error">
-              {(preview.error ?? schedule.error)!.message}
-            </p>
+          {!ready && (
+            <div className={styles.waiting}>
+              {(preview.error ?? schedule.error) ? (
+                <p role="alert" className="error">
+                  {(preview.error ?? schedule.error)!.message}
+                </p>
+              ) : (
+                <span
+                  role="status"
+                  aria-label="Planning"
+                  className={styles.spinner}
+                />
+              )}
+              <button type="button" onClick={discard}>
+                Back
+              </button>
+            </div>
           )}
           {apply.error && (
             <p role="alert" className="error">
