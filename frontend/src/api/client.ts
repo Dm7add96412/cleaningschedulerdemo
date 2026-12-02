@@ -1,4 +1,4 @@
-import type { ApiErrorBody, AutofillConflictDto } from '@shared/dto';
+import type { ApiErrorBody, ConflictDetails } from '@shared/dto';
 
 /** A response the server refused, with a message that is safe to show. */
 export class ApiError extends Error {
@@ -6,8 +6,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
-    /** Autofill: the rows that could not be made, and why. */
-    readonly details?: AutofillConflictDto[],
+    /** What could not be done, and why: Autofill's rows, or a swap's reasons. */
+    readonly details?: ConflictDetails,
   ) {
     super(message);
   }

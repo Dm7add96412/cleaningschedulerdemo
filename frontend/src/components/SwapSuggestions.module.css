@@ -1,0 +1,45 @@
+/* Under the amber tight-trip note it answers. */
+.box {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-left: 3px solid #b45309;
+  background: #fffbeb;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.intro {
+  margin: 0;
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.swap > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.swap button {
+  flex: none;
+}
+
+.reason {
+  display: block;
+  font-weight: 400;
+}

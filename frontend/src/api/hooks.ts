@@ -8,6 +8,7 @@ import type {
   ScheduleDto,
   ShiftDto,
   SuggestionDto,
+  SwapDto,
   UserDto,
 } from '@shared/dto';
 import { dateWindows, type AutofillScope } from '../lib/calendar';
@@ -91,10 +92,10 @@ export const useAbsencePreview = (range: AbsenceRange | null) =>
     enabled: range !== null,
   });
 
-/** Any change can alter the calendar, who is available, and what an absence would free. */
+/** Any change can alter the calendar, who is available, what an absence would free, and which swaps work. */
 const refresh = (client: QueryClient) =>
   Promise.all(
-    ['schedule', 'suggestions', 'absence-preview'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+    ['schedule', 'suggestions', 'absence-preview', 'swaps'].map((key) => client.invalidateQueries({ queryKey: [key] })),
   );
 
 /** Refreshes even after a failure: a refused change usually means the screen is out of date. */
@@ -146,4 +147,16 @@ export const useAutofillPreview = (scope: AutofillScope | null) =>
 export const useAutofillApply = () =>
   useChange((rows: { shiftId: number; employeeId: number }[]) =>
     postJson<AssignmentDto[]>('/api/autofill/apply', { assignments: rows }),
+  );
+
+/** Two-person swaps that would remove this person's tight trip at the shift. Manager only. */
+export const useSwaps = (employeeId: number, shiftId: number) =>
+  useQuery({
+    queryKey: ['swaps', employeeId, shiftId],
+    queryFn: () => apiFetch<SwapDto[]>(`/api/swaps?employeeId=${employeeId}&shiftId=${shiftId}`),
+  });
+
+export const useSwap = () =>
+  useChange((swap: { employeeId: number; giveShiftId: number; otherEmployeeId: number; takeShiftId: number }) =>
+    postJson<AssignmentDto[]>('/api/swaps', swap),
   );

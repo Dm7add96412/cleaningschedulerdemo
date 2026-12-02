@@ -1,6 +1,7 @@
 import type { EmployeeDto, LocationDto, ShiftDto, SuggestionDto, TravelWarningDto, UserDto } from '@shared/dto';
 import { useAssign, useSuggestions, useUnassign } from '../api/hooks';
 import { dayHeader, formatHours, mapsUrl } from '../lib/calendar';
+import { SwapSuggestions } from './SwapSuggestions';
 import styles from './ShiftPanel.module.css';
 
 interface Props {
@@ -97,22 +98,22 @@ export function ShiftDetails({ shift, location, employees, me, travelWarnings = 
       <ul aria-labelledby={`shift-${shift.id}-assigned`} className={styles.list}>
         {shift.assignments.map((assignment) => {
           const name = employee(assignment.employeeId)?.name;
+          const trips = travelWarnings.filter(
+            (w) => w.employeeId === assignment.employeeId && (w.fromShiftId === shift.id || w.toShiftId === shift.id),
+          );
           return (
             <li key={assignment.id} className={styles.item}>
               <div>
                 <span className={styles.swatch} style={{ background: employee(assignment.employeeId)?.color }} />
                 <strong>{name}</strong>
-                {travelWarnings
-                  .filter(
-                    (w) =>
-                      w.employeeId === assignment.employeeId &&
-                      (w.fromShiftId === shift.id || w.toShiftId === shift.id),
-                  )
-                  .map((w) => (
-                    <small key={`${w.fromShiftId}-${w.toShiftId}`} className={styles.travel}>
-                      {w.message}
-                    </small>
-                  ))}
+                {trips.map((w) => (
+                  <small key={`${w.fromShiftId}-${w.toShiftId}`} className={styles.travel}>
+                    {w.message}
+                  </small>
+                ))}
+                {isManager && trips.length > 0 && (
+                  <SwapSuggestions employeeId={assignment.employeeId} shiftId={shift.id} />
+                )}
               </div>
               {isManager && (
                 <button

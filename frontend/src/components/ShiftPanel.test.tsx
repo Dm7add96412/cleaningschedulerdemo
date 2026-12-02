@@ -83,7 +83,8 @@ describe('ShiftPanel', () => {
 
   it('notes tight bike trips of assigned and available people', async () => {
     const message = 'Tight trip: Valkea → City Hall, ~9 min by bike, 0 min between';
-    mockFetch({
+    const fake = mockFetch({
+      'GET /api/swaps': { body: [] },
       'GET /api/shifts/7/suggestions': {
         body: [suggestion(3, 'Mikko Virtanen', { travelWarning: 'Tight trip: Valkea → City Hall, ~9 min by bike, 5 min between' })],
       },
@@ -101,6 +102,9 @@ describe('ShiftPanel', () => {
     expect(within(screen.getByRole('list', { name: 'Assigned' })).getByText(message)).toBeInTheDocument();
     const [mikko] = within(await section('Available')).getAllByRole('listitem');
     expect(mikko).toHaveTextContent('Tight trip: Valkea → City Hall, ~9 min by bike, 5 min between');
+    // Swaps are looked for only for the assigned person with the tight trip.
+    const asked = fake.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/swaps'));
+    expect(asked).toEqual(['/api/swaps?employeeId=2&shiftId=7']);
   });
 
   it('shows every reason someone is unavailable, with Assign disabled', async () => {

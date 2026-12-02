@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AutofillPlaceDto, LocationDto, ShiftDto, SuggestionDto } from '@shared/dto';
+import type { AutofillConflictDto, AutofillPlaceDto, LocationDto, ShiftDto, SuggestionDto } from '@shared/dto';
 import { useAutofillApply, useAutofillPreview } from '../api/hooks';
 import { ApiError } from '../api/client';
 import { dayHeader, formatHours, type AutofillScope } from '../lib/calendar';
@@ -36,7 +36,8 @@ export function AutofillPanel({ scope, title, shifts, locations, onClose }: Prop
   const chosen = places
     .map((place, i) => ({ shiftId: place.shiftId, employeeId: choiceAt(i) }))
     .filter((row): row is { shiftId: number; employeeId: number } => row.employeeId !== '');
-  const conflicts = apply.error instanceof ApiError ? (apply.error.details ?? []) : [];
+  // Autofill's refusals are always rows.
+  const conflicts = apply.error instanceof ApiError ? ((apply.error.details ?? []) as AutofillConflictDto[]) : [];
 
   const choose = (i: number, choice: Choice) => {
     apply.reset();
