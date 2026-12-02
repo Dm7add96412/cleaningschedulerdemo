@@ -51,11 +51,6 @@
   color: #fff;
 }
 
-/* Red barely shows on the blue of the selected view, so it gets a white backing there. */
-.views button[aria-pressed='true'] .warning {
-  background: #fff;
-}
-
 .account {
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
