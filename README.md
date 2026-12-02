@@ -94,6 +94,8 @@ all its data.
 
 ![Autofill proposals, before anything is saved](docs/screenshots/autofill.png)
 
+![A tight bike trip with a one-click fix](docs/screenshots/tight-trip.png)
+
 ![What an employee sees](docs/screenshots/employee-week.png)
 
 ## Login limit
