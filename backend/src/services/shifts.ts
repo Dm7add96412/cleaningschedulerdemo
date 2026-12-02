@@ -3,6 +3,7 @@ import type { AbsenceDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { db, type Executor } from '../db/client';
 import { absences, assignments, contractSlots, shifts } from '../db/schema';
 import { eachDate, isoWeekday } from '../lib/dates';
+import { travelWarnings } from './travel';
 
 /** Creates any missing shifts that the contracts require between two dates, including both. */
 export async function ensureShifts(from: string, to: string, executor: Executor = db): Promise<void> {
@@ -79,5 +80,6 @@ export async function getSchedule(from: string, to: string, viewer: UserDto): Pr
     to,
     shifts: await toShiftDtos(shiftRows),
     absences: absenceRows.map((row) => toAbsenceDto(row, viewer)),
+    travelWarnings: viewer.role === 'manager' ? await travelWarnings(db, from, to) : [],
   };
 }

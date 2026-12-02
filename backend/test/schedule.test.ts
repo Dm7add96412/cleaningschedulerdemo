@@ -6,7 +6,7 @@ import { createApp } from '../src/app';
 import { db, pool } from '../src/db/client';
 import { absences, assignments, shifts } from '../src/db/schema';
 import { ensureShifts } from '../src/services/shifts';
-import { loginAs, makeEmployee, makeLocation, makeSlot, resetDb } from './helpers';
+import { assign, loginAs, makeEmployee, makeLocation, makeShift, makeSlot, resetDb } from './helpers';
 
 const PASSWORD = 'Test123!';
 const passwordHash = bcrypt.hashSync(PASSWORD, 4);
@@ -90,6 +90,7 @@ describe('GET /api/schedule', () => {
         assignments: [],
       })),
       absences: [],
+      travelWarnings: [],
     });
     expect(second.body).toEqual(first.body);
   });
@@ -204,6 +205,47 @@ describe('GET /api/schedule', () => {
           note: 'Lapland',
         },
       ]);
+    });
+  });
+
+  describe('travel warnings', () => {
+    /** Anna works 15–17 at A and 17–19 at B, about 11 km north: a 63-minute ride with no gap. */
+    async function seedTightTrip() {
+      const a = await makeLocation('A', { latitude: 65, longitude: 25.5 });
+      const b = await makeLocation('B', { latitude: 65.1, longitude: 25.5 });
+      const anna = await makeEmployee('Anna', { email: 'anna@test.demo', passwordHash });
+      const first = await makeShift(a.id, '2026-12-09', '15:00', '17:00');
+      const second = await makeShift(b.id, '2026-12-09', '17:00', '19:00');
+      await assign(first.id, anna.id);
+      await assign(second.id, anna.id);
+      return { anna, first, second };
+    }
+
+    it("tells the manager about tight bike trips between someone's shifts", async () => {
+      const manager = await asManager();
+      const { anna, first, second } = await seedTightTrip();
+
+      const res = await manager.get('/api/schedule?from=2026-12-07&to=2026-12-13');
+
+      expect((res.body as ScheduleDto).travelWarnings).toEqual([
+        {
+          employeeId: anna.id,
+          fromShiftId: first.id,
+          toShiftId: second.id,
+          neededMinutes: 63,
+          gapMinutes: 0,
+          message: 'Tight trip: A → B, ~63 min by bike, 0 min between',
+        },
+      ]);
+    });
+
+    it('tells employees nothing about travel', async () => {
+      await seedTightTrip();
+      const agent = await loginAs(app, 'anna@test.demo', PASSWORD);
+
+      const res = await agent.get('/api/schedule?from=2026-12-07&to=2026-12-13');
+
+      expect((res.body as ScheduleDto).travelWarnings).toEqual([]);
     });
   });
 

@@ -52,6 +52,7 @@ export function makeShift(
 export const schedule: ScheduleDto = {
   from: '2026-11-30',
   to: '2026-12-06',
+  travelWarnings: [],
   shifts: [
     makeShift(11, 1, '2026-12-01', [2]),
     makeShift(12, 2, '2026-12-01', [3], { startTime: '06:00', endTime: '09:00', requiredStaff: 2 }),
