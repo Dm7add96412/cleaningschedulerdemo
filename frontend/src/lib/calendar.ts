@@ -51,12 +51,19 @@ export function step(range: Range, date: string, direction: -1 | 1): string {
   return toDateString(add(parseISO(date), direction));
 }
 
-export function weekLabel(date: string): string {
+/** `Week 49` */
+export const weekNumberLabel = (date: string) => `Week ${getISOWeek(parseISO(date))}`;
+
+/** `30 Nov – 6 Dec 2026`, with the first year too when the week spans two. */
+export function weekDatesLabel(date: string): string {
   const { from, to } = rangeFor('week', date);
   const spansYears = from.slice(0, 4) !== to.slice(0, 4);
   const start = formatDate(from, spansYears ? 'd MMM yyyy' : 'd MMM');
-  return `Week ${getISOWeek(parseISO(from))} · ${start} – ${formatDate(to, 'd MMM yyyy')}`;
+  return `${start} – ${formatDate(to, 'd MMM yyyy')}`;
 }
+
+/** `Week 49 · 30 Nov – 6 Dec 2026` */
+export const weekLabel = (date: string) => `${weekNumberLabel(date)} · ${weekDatesLabel(date)}`;
 
 export const monthLabel = (date: string) => formatDate(date, 'MMMM yyyy');
 export const shortDate = (date: string) => formatDate(date, 'd.M');

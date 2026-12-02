@@ -87,7 +87,6 @@ export function CalendarPage({ me }: { me: UserDto }) {
     <>
       <Toolbar
         params={params}
-        label={label}
         locations={locations.data ?? []}
         employees={employees.data ?? []}
         unfilled={

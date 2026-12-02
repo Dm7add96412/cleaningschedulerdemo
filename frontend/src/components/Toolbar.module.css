@@ -64,9 +64,35 @@
 }
 
 .navigation h1 {
+  position: relative;
   margin: 0;
   width: 17rem;
   max-width: 100%;
   text-align: center;
   font-size: 1.05rem;
+}
+
+/* The date range opens a calendar: it looks like the heading it is, until hovered. */
+.rangeButton {
+  display: inline-grid;
+  justify-items: center;
+  min-width: 12rem;
+  padding: 0.15rem 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.rangeButton:hover,
+.rangeButton[aria-expanded='true'] {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.dates {
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: var(--muted);
 }

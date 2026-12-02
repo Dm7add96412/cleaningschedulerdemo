@@ -42,6 +42,29 @@ describe('CalendarPage', () => {
     expect(fake.mock.calls.map(([url]) => String(url))).toContain('/api/schedule?from=2026-12-07&to=2026-12-13');
   });
 
+  it('jumps to a week chosen from the calendar under the date range', async () => {
+    open('/?date=2026-12-01');
+    await screen.findByRole('table');
+    const heading = screen.getByRole('heading', { name: 'Week 49 · 30 Nov – 6 Dec 2026' });
+    // The week number on the first line, the dates on the second.
+    expect(within(heading).getByText('Week 49')).toBeInTheDocument();
+    expect(within(heading).getByText('30 Nov – 6 Dec 2026')).toBeInTheDocument();
+
+    await userEvent.click(within(heading).getByRole('button'));
+    const picker = screen.getByRole('dialog', { name: 'Choose a date' });
+    await userEvent.click(within(picker).getByRole('button', { name: /^Week 51/ }));
+
+    expect(screen.queryByRole('dialog', { name: 'Choose a date' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Week 51 · 14 Dec – 20 Dec 2026' })).toBeInTheDocument();
+  });
+
+  it('jumps to a month chosen from the calendar', async () => {
+    open('/?date=2026-12-01&range=month');
+    await userEvent.click(within(await screen.findByRole('heading', { name: 'December 2026' })).getByRole('button'));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Choose a date' })).getByRole('button', { name: 'February 2026' }));
+    expect(screen.getByRole('heading', { name: 'February 2026' })).toBeInTheDocument();
+  });
+
   it('switches to the month and back to a week by its day number', async () => {
     open('/?date=2026-12-15');
     await screen.findByRole('table');

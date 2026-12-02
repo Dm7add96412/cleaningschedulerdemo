@@ -1,0 +1,102 @@
+.picker {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  gap: 0.5rem;
+  width: 17.5rem;
+  padding: 0.75rem;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.15);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.header button {
+  padding: 0.1rem 0.55rem;
+}
+
+.weeks {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: 2rem repeat(7, 1fr);
+  align-items: center;
+  text-align: center;
+}
+
+.weekdays {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.week {
+  padding: 0.25rem 0;
+  border-color: transparent;
+}
+
+.week:hover {
+  background: var(--background);
+  border-color: var(--line);
+}
+
+.week[aria-current='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.number {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.week[aria-current='true'] .number,
+.week[aria-current='true'] .outside {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.outside {
+  color: var(--muted);
+}
+
+.today {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.month {
+  padding: 0.45rem 0;
+}
+
+.month:hover {
+  background: var(--background);
+}
+
+.month[aria-current='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

@@ -1,13 +1,14 @@
 import { format } from 'date-fns';
+import { useCallback, useRef, useState } from 'react';
 import type { EmployeeDto, LocationDto } from '@shared/dto';
-import { step, toDateString, type Range } from '../lib/calendar';
+import { monthLabel, step, toDateString, weekDatesLabel, weekNumberLabel, type Range } from '../lib/calendar';
+import { DatePicker } from './DatePicker';
 import type { CalendarParams } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
 import { WarningSign } from './WarningSign';
 
 interface Props {
   params: CalendarParams;
-  label: string;
   locations: LocationDto[];
   employees: EmployeeDto[];
   /** The "N unfilled" filter, for the manager in the Location view. */
@@ -51,9 +52,14 @@ function Segmented<T extends string>(props: {
   );
 }
 
-export function Toolbar({ params, label, locations, employees, unfilled, absent, autofill }: Props) {
+export function Toolbar({ params, locations, employees, unfilled, absent, autofill }: Props) {
   const choices = params.view === 'location' ? locations : employees;
   const unit = params.range === 'week' ? 'week' : 'month';
+  const [picking, setPicking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closePicker = useCallback(() => setPicking(false), []);
+  const isWeek = params.range === 'week';
+  const label = isWeek ? `${weekNumberLabel(params.date)} · ${weekDatesLabel(params.date)}` : monthLabel(params.date);
 
   return (
     <div className={styles.toolbar}>
@@ -106,7 +112,39 @@ export function Toolbar({ params, label, locations, employees, unfilled, absent,
         >
           ◀
         </button>
-        <h1 aria-live="polite">{label}</h1>
+        <h1 aria-live="polite" aria-label={label} className={styles.range}>
+          <button
+            ref={opener}
+            type="button"
+            aria-label={label}
+            aria-haspopup="dialog"
+            aria-expanded={picking}
+            title="Choose a date"
+            className={styles.rangeButton}
+            onClick={() => setPicking(!picking)}
+          >
+            {isWeek ? (
+              <>
+                <span>{weekNumberLabel(params.date)}</span>
+                <span className={styles.dates}>{weekDatesLabel(params.date)}</span>
+              </>
+            ) : (
+              <span>{label}</span>
+            )}
+          </button>
+          {picking && (
+            <DatePicker
+              range={params.range}
+              date={params.date}
+              ignore={opener}
+              onClose={closePicker}
+              onPick={(date) => {
+                setPicking(false);
+                params.set({ date });
+              }}
+            />
+          )}
+        </h1>
         <button
           type="button"
           aria-label={`Next ${unit}`}
