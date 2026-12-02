@@ -71,7 +71,7 @@ all its data.
 ## Try this
 
 1. Log in as the manager. Unfilled shifts have red stripes and half-filled ones are amber. The
-   **unfilled** button shows only those.
+   **unfilled** button shows only those; it disappears when every shift is filled.
 2. Click one. The side panel ranks who can take it and says why the others cannot.
 3. Click **Autofill**, next to the unfilled button. It proposes a person for every open place from
    today on, fewest hours first. Change or drop any proposal, then **Assign** them all at once, or
@@ -85,7 +85,7 @@ all its data.
    away) and click a name to mark that person absent. After
    you confirm, the freed shifts are listed so you can cover them one by one. A warning sign on
    **Location** shows that the week or month you are viewing has shifts that still need people.
-6. Log out and log in as an employee. Their own row comes first, and colleagues' absences show only
+6. Click your name at the bottom left and choose **Log out**, then log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".
 
 ![Suggestions for an unfilled shift](docs/screenshots/suggestions.png)

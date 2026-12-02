@@ -1,9 +1,9 @@
-import { useNavigate } from 'react-router-dom';
 import type { UserDto } from '@shared/dto';
-import { useLogout, useSchedule } from '../api/hooks';
+import { useSchedule } from '../api/hooks';
 import { hasOpenShifts, rangeFor, type View } from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
 import styles from './Sidebar.module.css';
+import { UserMenu } from './UserMenu';
 import { WarningSign } from './WarningSign';
 
 const VIEWS: [View, string][] = [
@@ -11,7 +11,7 @@ const VIEWS: [View, string][] = [
   ['employee', 'Employee'],
 ];
 
-/** The calendar's views at the top; who is logged in, and the way out, at the bottom. */
+/** The calendar's views at the top; who is logged in, with the way out in their menu, at the bottom. */
 export function Sidebar({ me }: { me: UserDto }) {
   // The address bar holds the view, so this and the calendar cannot disagree.
   const params = useCalendarParams(me.role);
@@ -19,8 +19,6 @@ export function Sidebar({ me }: { me: UserDto }) {
   const { from, to } = rangeFor(params.range, params.date);
   const schedule = useSchedule(from, to);
   const warn = schedule.data !== undefined && hasOpenShifts(schedule.data.shifts, params.range, params.date);
-  const logout = useLogout();
-  const navigate = useNavigate();
 
   return (
     <aside aria-label="Sidebar" className={styles.sidebar}>
@@ -46,13 +44,7 @@ export function Sidebar({ me }: { me: UserDto }) {
         )}
       </nav>
       <div className={styles.account}>
-        <span>
-          {me.name}
-          {me.role === 'manager' && ' (manager)'}
-        </span>
-        <button type="button" onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}>
-          Log out
-        </button>
+        <UserMenu me={me} />
       </div>
     </aside>
   );

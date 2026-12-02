@@ -1,0 +1,71 @@
+.box {
+  position: relative;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-color: transparent;
+  text-align: left;
+}
+
+.user:hover,
+.user[aria-expanded='true'] {
+  background: var(--background);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Opens upwards: the button sits at the bottom of the sidebar. */
+.menu {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  padding: 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.15);
+}
+
+.menu button {
+  border-color: transparent;
+  text-align: left;
+}
+
+.menu button:hover {
+  background: var(--background);
+}
+
+/* On a phone the bar sits at the top, so the menu opens downwards. */
+@media (max-width: 700px) {
+  .menu {
+    top: calc(100% + 0.35rem);
+    bottom: auto;
+    left: auto;
+    min-width: 10rem;
+  }
+}

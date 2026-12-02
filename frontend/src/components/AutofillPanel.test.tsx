@@ -53,7 +53,8 @@ describe('AutofillPanel', () => {
     const [valkea, hall, nobody] = await rows();
 
     expect(sentBodies(fake, 'POST', '/api/autofill/preview')).toEqual([scope]);
-    expect(screen.getByRole('dialog', { name: 'Autofill · Week 49' })).toBeInTheDocument();
+    // A dialog in the middle of the screen that holds the focus, not the drawer on the right.
+    expect(screen.getByRole('dialog', { name: 'Autofill · Week 49' })).toHaveAttribute('aria-modal', 'true');
     expect(valkea).toHaveTextContent('Tue 1.12 · 06:00–09:00 · Valkea');
     const choice = within(valkea!).getByRole('combobox');
     expect(choice).toHaveValue('4');

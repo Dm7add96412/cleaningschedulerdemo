@@ -4,7 +4,7 @@ import { useAutofillApply, useAutofillPreview } from '../api/hooks';
 import { ApiError } from '../api/client';
 import { dayHeader, formatHours, type AutofillScope } from '../lib/calendar';
 import styles from './AutofillPanel.module.css';
-import { SidePanel } from './SidePanel';
+import { Modal } from './Modal';
 
 interface Props {
   scope: AutofillScope;
@@ -44,7 +44,7 @@ export function AutofillPanel({ scope, title, shifts, locations, onClose }: Prop
   };
 
   return (
-    <SidePanel title={`Autofill · ${title}`} onClose={onClose}>
+    <Modal title={`Autofill · ${title}`} wide onClose={onClose}>
       {preview.isPending && <p>Finding people…</p>}
       {preview.error && (
         <p role="alert" className="error">
@@ -121,6 +121,6 @@ export function AutofillPanel({ scope, title, shifts, locations, onClose }: Prop
           Assign {chosen.length}
         </button>
       </div>
-    </SidePanel>
+    </Modal>
   );
 }

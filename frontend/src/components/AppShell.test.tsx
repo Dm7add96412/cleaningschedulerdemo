@@ -47,12 +47,30 @@ describe('AppShell sidebar', () => {
     expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual(['Location', 'Employee']);
   });
 
-  it('puts the views first and the user name and Log out last', () => {
+  it('puts the views first and the user last, as a button with their initials', () => {
     renderShell();
     const [top, bottom] = [sidebar().firstElementChild!, sidebar().lastElementChild!];
     expect(top).toHaveTextContent(/^ViewsLocationEmployee$/);
-    expect(bottom).toHaveTextContent('Tiina Lehtonen (manager)');
-    expect(within(bottom as HTMLElement).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
+    const user = within(bottom as HTMLElement).getByRole('button', { name: 'Tiina Lehtonen (manager)' });
+    expect(user).toHaveAttribute('aria-expanded', 'false');
+    expect(user).toHaveTextContent(/^TLTiina Lehtonen/);
+    // Log out waits in the menu.
+    expect(screen.queryByRole('menuitem', { name: 'Log out' })).not.toBeInTheDocument();
+  });
+
+  it('opens and closes the user menu', async () => {
+    renderShell();
+    const user = within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen (manager)' });
+    await userEvent.click(user);
+    expect(user).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await userEvent.click(user);
+    await userEvent.click(screen.getByRole('heading', { name: 'Views' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('no longer shows the user or Log out in the top bar', () => {
@@ -93,7 +111,8 @@ describe('AppShell sidebar', () => {
   it('logs out and goes to the login page', async () => {
     const fake = mockFetch({ 'POST /api/auth/logout': { status: 204 } });
     renderShell();
-    await userEvent.click(within(sidebar()).getByRole('button', { name: 'Log out' }));
+    await userEvent.click(within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen (manager)' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     expect(await screen.findByText('login page')).toBeInTheDocument();
     await waitFor(() => expect(sentBodies(fake, 'POST', '/api/auth/logout')).toHaveLength(1));

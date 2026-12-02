@@ -39,12 +39,15 @@
   font-weight: 600;
 }
 
+/* Stays at the bottom of the dialog while the rows scroll, covering its padding too. */
 .actions {
   position: sticky;
-  bottom: 0;
+  bottom: -1.25rem;
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-  padding-top: 0.75rem;
+  margin-bottom: -1.25rem;
+  padding: 0.75rem 0 1.25rem;
   background: var(--surface);
+  border-top: 1px solid var(--line);
 }

@@ -19,8 +19,8 @@ const routes = {
   },
 };
 
-const open = (url: string, me = manager) => {
-  const fake = mockFetch(routes);
+const open = (url: string, me = manager, extra: Parameters<typeof mockFetch>[0] = {}) => {
+  const fake = mockFetch({ ...routes, ...extra });
   renderWithProviders(
     <AppShell me={me}>
       <CalendarPage me={me} />
@@ -103,6 +103,13 @@ describe('CalendarPage', () => {
     expect(screen.queryByRole('button', { name: /unfilled$/ })).not.toBeInTheDocument();
     // The filter must not carry over to a view that cannot turn it off: Anna's filled shifts show.
     expect(screen.getAllByText('City Hall')).toHaveLength(2);
+  });
+
+  it('hides the unfilled button when every shift is filled', async () => {
+    const filled = schedule.shifts.filter((s) => s.assignments.length >= s.requiredStaff);
+    open('/?date=2026-12-01', manager, { 'GET /api/schedule': { body: { ...schedule, shifts: filled } } });
+    expect(await screen.findByRole('button', { name: 'Autofill' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /unfilled$/ })).not.toBeInTheDocument();
   });
 
   it('puts a warning sign in the unfilled button, without changing how it is read out', async () => {
