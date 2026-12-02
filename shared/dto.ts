@@ -3,7 +3,7 @@ export type Role = 'manager' | 'employee';
 export type AbsenceType = 'sick' | 'holiday' | 'absent';
 
 export interface UserDto { id: number; name: string; email: string; role: Role; color: string; maxWeeklyHours: number | null }
-export interface LocationDto { id: number; name: string; address: string; description: string }
+export interface LocationDto { id: number; name: string; address: string; description: string; latitude: number | null; longitude: number | null }
 export interface EmployeeDto { id: number; name: string; color: string; maxWeeklyHours: number }
 export interface AssignmentDto { id: number; shiftId: number; employeeId: number }
 export interface ShiftDto { id: number; locationId: number; date: string; startTime: string; endTime: string; requiredStaff: number; assignments: AssignmentDto[] }

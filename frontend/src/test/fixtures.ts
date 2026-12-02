@@ -1,8 +1,8 @@
 import type { EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 
 export const locations: LocationDto[] = [
-  { id: 1, name: 'City Hall', address: 'Torikatu 10, 90100 Oulu', description: 'Offices.' },
-  { id: 2, name: 'Valkea', address: 'Isokatu 25, 90100 Oulu', description: 'Shops.' },
+  { id: 1, name: 'City Hall', address: 'Torikatu 10, 90100 Oulu', description: 'Offices.', latitude: null, longitude: null },
+  { id: 2, name: 'Valkea', address: 'Isokatu 25, 90100 Oulu', description: 'Shops.', latitude: null, longitude: null },
 ];
 
 export const employees: EmployeeDto[] = [

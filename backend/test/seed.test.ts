@@ -220,6 +220,21 @@ describe('runSeed', () => {
     expect(await load()).toEqual(data);
   });
 
+  it('gives every location real coordinates in Oulu', () => {
+    for (const l of data.locations) {
+      expect(l.latitude, l.name).toBeGreaterThan(64.9);
+      expect(l.latitude, l.name).toBeLessThan(65.1);
+      expect(l.longitude, l.name).toBeGreaterThan(25.3);
+      expect(l.longitude, l.name).toBeLessThan(25.6);
+    }
+  });
+
+  it('fills in missing coordinates of seeded locations, and nothing else', async () => {
+    await db.update(locations).set({ latitude: null, longitude: null });
+    expect(await runSeed(TODAY)).toBe(false);
+    expect(await load()).toEqual(data);
+  });
+
   it('renames locations still carrying an old seed name, and nothing else', async () => {
     const [valkea, hospital] = ['Valkea Shopping Centre', 'Oulu University Hospital, outpatient wing'];
     await db.update(locations).set({ name: 'Kauppakeskus Valkea' }).where(eq(locations.name, valkea));

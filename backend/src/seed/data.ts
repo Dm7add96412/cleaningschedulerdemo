@@ -52,41 +52,54 @@ export const EMPLOYEES = [
   employee('Ville Järvinen', '#854d0e', [THEATRE, CITY_HALL]),
 ];
 
+/** Coordinates from OpenStreetMap, for estimating bike times between locations. */
 export const LOCATIONS = [
   {
     name: CITY_HALL,
     address: 'Torikatu 10, 90100 Oulu',
+    latitude: 65.01394, longitude: 25.46939,
     description: 'Offices and meeting rooms, cleaned before they open.',
   },
   {
     name: VALKEA,
     address: 'Isokatu 25, 90100 Oulu',
+    latitude: 65.01119, longitude: 25.47356,
     description: 'Shopping centre common areas, cleaned before the shops open.',
   },
   {
     name: UNIVERSITY,
     address: 'Pentti Kaiteran katu 1, 90570 Oulu',
+    latitude: 65.05903, longitude: 25.46416,
     description: 'Lecture halls and corridors, cleaned after teaching ends.',
   },
-  { name: LIBRARY, address: 'Kaarlenväylä 3, 90100 Oulu', description: 'Main library, cleaned before it opens.' },
+  {
+    name: LIBRARY,
+    address: 'Kaarlenväylä 3, 90100 Oulu',
+    latitude: 65.01538, longitude: 25.46341,
+    description: 'Main library, cleaned before it opens.',
+  },
   {
     name: THEATRE,
     address: 'Kaarlenväylä 2, 90100 Oulu',
+    latitude: 65.01458, longitude: 25.46236,
     description: 'Foyers and auditorium, cleaned between performances and rehearsals.',
   },
   {
     name: TIETOMAA,
     address: 'Nahkatehtaankatu 6, 90130 Oulu',
+    latitude: 65.01844, longitude: 25.48524,
     description: 'Exhibition floors, cleaned after closing time.',
   },
   {
     name: ART_MUSEUM,
     address: 'Kasarmintie 7, 90100 Oulu',
+    latitude: 65.01777, longitude: 25.4805,
     description: 'Galleries, cleaned before the museum opens.',
   },
   {
     name: HOSPITAL,
     address: 'Kajaanintie 50, 90220 Oulu',
+    latitude: 65.00964, longitude: 25.51899,
     description: 'Outpatient wing, cleaned after appointments end.',
   },
 ];

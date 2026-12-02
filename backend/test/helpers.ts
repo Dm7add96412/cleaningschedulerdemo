@@ -34,10 +34,10 @@ export async function makeEmployee(name: string, opts: Partial<typeof users.$inf
   return row!;
 }
 
-export async function makeLocation(name: string) {
+export async function makeLocation(name: string, coords?: { latitude: number; longitude: number }) {
   const [row] = await db
     .insert(locations)
-    .values({ name, address: `${name} street 1`, description: '' })
+    .values({ name, address: `${name} street 1`, description: '', ...coords })
     .returning();
   return row!;
 }

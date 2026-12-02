@@ -3,6 +3,7 @@ import {
   check,
   customType,
   date,
+  doublePrecision,
   integer,
   numeric,
   pgEnum,
@@ -38,6 +39,9 @@ export const locations = pgTable('locations', {
   name: text('name').notNull(),
   address: text('address').notNull(),
   description: text('description').notNull(),
+  /** For estimating bike times between locations. A location without them is never checked. */
+  latitude: doublePrecision('latitude'),
+  longitude: doublePrecision('longitude'),
 });
 
 /** The recurring cleaning times each contract requires. */
