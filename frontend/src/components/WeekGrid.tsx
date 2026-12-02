@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { absentEmployeeIds, dayHeader, formatHours, isMorningShift, shiftHours, shiftStatus, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
@@ -27,6 +27,8 @@ interface Row {
   own?: boolean;
   /** Employee view: each person has a morning row and an evening row. */
   part?: 'Morning' | 'Evening';
+  /** Employee view: the person's badge colour, which the row is lightly tinted with. */
+  tint?: string;
   cell(day: string): ReactNode;
 }
 
@@ -65,12 +67,11 @@ export function WeekGrid(props: Props) {
       .filter((s) => days.includes(s.date) && isAssigned(s))
       .reduce((sum, s) => sum + shiftHours(s), 0);
     const { onMarkAbsent } = props;
-    // The same colour as this person's badges on the shift cards.
-    const colour = { color: employee.color };
     const build = (part: 'Morning' | 'Evening'): Row => ({
       key: `employee-${employee.id}-${part}`,
       own: employee.id === me.id,
       part,
+      tint: employee.color,
       header:
         part === 'Morning' ? (
           <>
@@ -78,7 +79,6 @@ export function WeekGrid(props: Props) {
               <button
                 type="button"
                 className={styles.name}
-                style={colour}
                 title="Mark absent…"
                 aria-haspopup="dialog"
                 onClick={() => onMarkAbsent(employee.id)}
@@ -86,7 +86,7 @@ export function WeekGrid(props: Props) {
                 {employee.name}
               </button>
             ) : (
-              <span style={colour}>{employee.name}</span>
+              <span>{employee.name}</span>
             )}
             <small>
               {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h
@@ -154,9 +154,10 @@ export function WeekGrid(props: Props) {
           <div
             key={row.key}
             role="row"
-            className={[styles.row, row.own && styles.own, row.part === 'Evening' && styles.second]
+            className={[styles.row, row.own && styles.own, row.part === 'Evening' && styles.second, row.tint && styles.tinted]
               .filter(Boolean)
               .join(' ')}
+            style={row.tint ? ({ '--row-tint': row.tint } as CSSProperties) : undefined}
           >
             <div role="rowheader" className={styles.rowHeader}>
               {row.header}

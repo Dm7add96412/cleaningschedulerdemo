@@ -2,26 +2,30 @@
   display: block;
   width: 100%;
   padding: 0.2rem 0.4rem;
-  border: 0;
+  border: 2px solid;
   border-radius: 4px;
   text-align: left;
   font-size: 0.8rem;
   font-weight: 600;
 }
 
+/* Strong enough to stand out from the tinted rows of the employee view. */
 .sick {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #fca5a5;
+  border-color: #b91c1c;
+  color: #7f1d1d;
 }
 
 .holiday {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #93c5fd;
+  border-color: #1d4ed8;
+  color: #1e3a8a;
 }
 
 .absent {
-  background: #e5e7eb;
-  color: #374151;
+  background: #d1d5db;
+  border-color: #4b5563;
+  color: #1f2937;
 }
 
 .tall {

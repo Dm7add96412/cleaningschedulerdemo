@@ -72,7 +72,18 @@
   background: #eff6ff;
 }
 
-/* The name is written in the person's badge colour, so hovering only firms up the line. */
+/* Employee view: both rows of a person are lightly tinted with the colour of their badges.
+   After .own, so it replaces the own-row blue; the own shift cards keep their blue outline. */
+.tinted {
+  background: color-mix(in srgb, var(--row-tint) 16%, var(--surface));
+}
+
+/* A strong line between people, so each person reads as one block. The line between their own
+   morning and evening stays light. */
+.tinted:not(.second) {
+  border-top: 2px solid #6b7280;
+}
+
 .name {
   align-self: flex-start;
   padding: 0;
@@ -85,6 +96,7 @@
 }
 
 .name:hover {
+  color: var(--accent);
   text-decoration-style: solid;
 }
 

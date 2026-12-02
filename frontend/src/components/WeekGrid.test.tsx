@@ -161,14 +161,21 @@ describe('WeekGrid, employee view', () => {
   it.each([
     ['the manager', { onMarkAbsent: vi.fn() }],
     ['an employee', { me: sanna }],
-  ])('writes each name for %s in the colour of that person\'s badges', (_who, overrides) => {
+  ])("tints both rows of each person for %s with the colour of that person's badges", (_who, overrides) => {
     renderGrid({ view: 'employee', ...overrides });
     for (const employee of employees) {
-      const header = within(rowFor(employee.name)).getByRole('rowheader');
-      const name = within(header).getByText(employee.name);
-      expect(name).toHaveStyle({ color: employee.color });
-      expect(name.style.background).toBe('');
+      const own = rows().filter((row) => within(row).getByRole('rowheader').textContent?.includes(employee.name));
+      expect(own).toHaveLength(2);
+      for (const row of own) expect(row.style.getPropertyValue('--row-tint')).toBe(employee.color);
+      // The name itself stays in the normal text colour.
+      const header = within(own[0]!).getByRole('rowheader');
+      expect(within(header).getByText(employee.name).style.color).toBe('');
     }
+  });
+
+  it('does not tint the rows in the location view', () => {
+    renderGrid({ view: 'location' });
+    for (const row of rows()) expect(row.style.getPropertyValue('--row-tint')).toBe('');
   });
 
   it('asks to mark an employee absent with one click on the name', async () => {
