@@ -191,4 +191,32 @@ describe('PlannerPage', () => {
 
     expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeDisabled();
   });
+
+  it('heads each week of a month plan with its number', async () => {
+    setup({
+      'GET /api/schedule': {
+        body: { from: JANUARY.from, to: JANUARY.to, shifts: [makeShift(201, 1, '2027-01-01')], absences: [], travelWarnings: [] },
+      },
+      'POST /api/planner/preview': { body: { previousHours: [], places: [] } },
+    });
+    await userEvent.click(await screen.findByRole('radio', { name: 'Month' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'January 2027' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Plan automatically' }));
+    await screen.findByRole('table', { name: 'Hours' });
+
+    // 1–3 January are in week 53 of 2026; 25–31 January in week 4.
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Week 53 · 1 – 3 Jan',
+      'Week 1 · 4 – 10 Jan',
+      'Week 2 · 11 – 17 Jan',
+      'Week 3 · 18 – 24 Jan',
+      'Week 4 · 25 – 31 Jan',
+    ]);
+  });
+
+  it('has no week headings in a week plan', async () => {
+    setup();
+    await plan();
+    expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
+  });
 });
