@@ -18,4 +18,12 @@ export interface AutofillPlaceDto { shiftId: number; proposed: SuggestionDto | n
 export interface AutofillPreviewDto { places: AutofillPlaceDto[] }
 /** A row of an autofill that could not be made, and why. */
 export interface AutofillConflictDto { shiftId: number; employeeId: number; reasons: string[] }
-export interface ApiErrorBody { error: { code: string; message: string; details?: AutofillConflictDto[] } }
+/** One of a person's shifts, as a swap describes it. */
+export interface SwapShiftDto { shiftId: number; date: string; startTime: string; endTime: string; locationName: string }
+/** A swap that removes a tight trip: the employee gives `give` to the other and takes their `take`. */
+export interface SwapDto { employeeId: number; employeeName: string; otherEmployeeId: number; otherEmployeeName: string; give: SwapShiftDto; take: SwapShiftDto }
+/** Why a swap could not be made. */
+export interface SwapConflictDto { reasons: string[] }
+/** Structured detail of a refused request that the client can show, such as which rows failed. */
+export type ConflictDetails = AutofillConflictDto[] | SwapConflictDto[];
+export interface ApiErrorBody { error: { code: string; message: string; details?: ConflictDetails } }

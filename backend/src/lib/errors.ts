@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
-import type { ApiErrorBody, AutofillConflictDto } from '@shared/dto';
+import type { ApiErrorBody, ConflictDetails } from '@shared/dto';
 
 /** An expected failure that is safe to describe to the client. */
 export class AppError extends Error {
@@ -9,7 +9,7 @@ export class AppError extends Error {
     readonly code: string,
     message: string,
     /** Structured detail the client can act on, such as which rows of a request failed. */
-    readonly details?: AutofillConflictDto[],
+    readonly details?: ConflictDetails,
   ) {
     super(message);
   }
