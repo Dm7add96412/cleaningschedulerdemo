@@ -336,17 +336,24 @@ export function PlannerPage({ me }: { me: UserDto }) {
                   <thead>
                     <tr>
                       <th scope="col">Person</th>
-                      <th scope="col">{previousName} → this plan</th>
+                      <th scope="col" className={styles.number}>
+                        {previousName}
+                      </th>
+                      <th scope="col" />
+                      <th scope="col">This plan</th>
                     </tr>
                   </thead>
                   <tbody>
                     {employees.data.map((e) => (
                       <tr key={e.id}>
                         <th scope="row">{e.name}</th>
-                        <td>
-                          {formatHours(previousHours(e.id))} →{" "}
-                          {formatHours(plannedHours(e.id))} h
+                        <td className={styles.number}>
+                          {formatHours(previousHours(e.id))} h
                         </td>
+                        <td className={styles.arrow}>
+                          →
+                        </td>
+                        <td>{formatHours(plannedHours(e.id))} h</td>
                       </tr>
                     ))}
                   </tbody>

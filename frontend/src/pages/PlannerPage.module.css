@@ -80,9 +80,9 @@
 /* While the plan is being made, or when it failed: a spinner or the message, and Back under it. */
 .waiting {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 1rem;
-  padding: 3rem 0;
+  padding: 0.5rem 0;
 }
 
 .waiting p {
@@ -164,6 +164,17 @@
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
+}
+
+/* Last period right-aligned against the arrow; this plan left-aligned after it. */
+.hours .number {
+  text-align: right;
+}
+
+.hours .arrow {
+  padding-inline: 0.15rem;
+  color: var(--muted);
+  text-align: center;
 }
 
 .reason {

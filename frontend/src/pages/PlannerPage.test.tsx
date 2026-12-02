@@ -97,9 +97,14 @@ describe('PlannerPage', () => {
     expect(screen.getByText(/Draft/)).toBeInTheDocument();
     expect(within(card(101)).getByText('Anna Korhonen')).toBeInTheDocument();
     expect(within(card(102)).getByText('Mikko Virtanen')).toBeInTheDocument();
-    expect(hoursOf('Anna Korhonen')).toHaveTextContent(/10\s*→\s*2\.5/);
-    expect(hoursOf('Mikko Virtanen')).toHaveTextContent(/5\s*→\s*2\.5/);
-    expect(hoursOf('Sanna Heikkinen')).toHaveTextContent(/0\s*→\s*0/);
+    expect(hoursOf('Anna Korhonen')).toHaveTextContent(/10 h\s*→\s*2\.5 h/);
+    // Last period on the left, the arrow in the middle, this plan on the right, each in its own column.
+    expect(within(hoursOf('Anna Korhonen')).getAllByRole('cell').map((c) => c.textContent)).toEqual(['10 h', '→', '2.5 h']);
+    expect(
+      within(screen.getByRole('table', { name: 'Hours' })).getAllByRole('columnheader').map((c) => c.textContent),
+    ).toEqual(['Person', 'Last week', '', 'This plan']);
+    expect(hoursOf('Mikko Virtanen')).toHaveTextContent(/5 h\s*→\s*2\.5 h/);
+    expect(hoursOf('Sanna Heikkinen')).toHaveTextContent(/0 h\s*→\s*0 h/);
   });
 
   it('lets the manager choose someone else, or leave a place open', async () => {
@@ -112,8 +117,8 @@ describe('PlannerPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
 
     expect(within(card(102)).getByText('Sanna Heikkinen')).toBeInTheDocument();
-    expect(hoursOf('Sanna Heikkinen')).toHaveTextContent(/0\s*→\s*2\.5/);
-    expect(hoursOf('Mikko Virtanen')).toHaveTextContent(/5\s*→\s*0 h/);
+    expect(hoursOf('Sanna Heikkinen')).toHaveTextContent(/0 h\s*→\s*2\.5 h/);
+    expect(hoursOf('Mikko Virtanen')).toHaveTextContent(/5 h\s*→\s*0 h/);
 
     await userEvent.click(card(101));
     await userEvent.selectOptions(within(screen.getByRole('dialog')).getByRole('combobox'), 'Leave open');
