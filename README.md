@@ -90,6 +90,8 @@ all its data.
 
 ![Suggestions for an unfilled shift](docs/screenshots/suggestions.png)
 
+![Autofill proposals, before anything is saved](docs/screenshots/autofill.png)
+
 ![What an employee sees](docs/screenshots/employee-week.png)
 
 ## Login limit
