@@ -5,6 +5,9 @@ import type {
   CreateAbsenceResult,
   EmployeeDto,
   LocationDto,
+  PeriodDto,
+  PlannerPeriodsDto,
+  PlannerPreviewDto,
   ScheduleDto,
   ShiftDto,
   SuggestionDto,
@@ -95,7 +98,7 @@ export const useAbsencePreview = (range: AbsenceRange | null) =>
 /** Any change can alter the calendar, who is available, what an absence would free, and which swaps work. */
 const refresh = (client: QueryClient) =>
   Promise.all(
-    ['schedule', 'suggestions', 'absence-preview', 'swaps'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+    ['schedule', 'suggestions', 'absence-preview', 'swaps', 'planner-periods'].map((key) => client.invalidateQueries({ queryKey: [key] })),
   );
 
 /** Refreshes even after a failure: a refused change usually means the screen is out of date. */
@@ -166,3 +169,26 @@ export const useSwap = () =>
   useChange((swap: { employeeId: number; giveShiftId: number; otherEmployeeId: number; takeShiftId?: number }) =>
     postJson<AssignmentDto[]>('/api/swaps', swap),
   );
+
+/** Manager only: the empty weeks and months the planner offers, and whether next week is empty. */
+export const usePlannerPeriods = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['planner-periods'],
+    queryFn: () => apiFetch<PlannerPeriodsDto>('/api/planner/periods'),
+    enabled,
+  });
+
+/**
+ * A proposed plan for an empty period. Like Autofill's, it is the starting point of the manager's
+ * edits, so it is asked for once and never again while the page is open.
+ */
+export const usePlanPreview = (period: PeriodDto | null) =>
+  useQuery({
+    queryKey: ['planner-preview', period],
+    queryFn: () => postJson<PlannerPreviewDto>('/api/planner/preview', period),
+    enabled: period !== null,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });

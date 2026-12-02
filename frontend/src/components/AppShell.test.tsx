@@ -173,3 +173,68 @@ describe('the warning on the Location button', () => {
     expect(sign()).toBeInTheDocument();
   });
 });
+
+describe('the Actions section', () => {
+  const periods = (nextWeekEmpty: { from: string; to: string } | null) => ({
+    'GET /api/planner/periods': { body: { weeks: [], months: [], nextWeekEmpty } },
+  });
+  const renderAt = (me = manager, url = '/') =>
+    renderWithProviders(
+      <Routes>
+        {['/', '/planner'].map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <AppShell me={me}>
+                <p data-testid="page">{path}</p>
+              </AppShell>
+            }
+          />
+        ))}
+      </Routes>,
+      { url },
+    );
+  const plannerLink = () => within(sidebar()).getByRole('link', { name: /Shift planner/ });
+
+  it('offers the manager the shift planner under Actions, after the views', () => {
+    mockFetch({ ...scheduleOf(), ...periods(null) });
+    renderAt();
+    const actions = within(sidebar()).getByRole('navigation', { name: 'Actions' });
+    expect(within(actions).getByRole('link', { name: 'Shift planner' })).toHaveAttribute('href', '/planner');
+    expect(sidebar().children[1]).toBe(actions);
+  });
+
+  it('is not there for an employee', () => {
+    mockFetch(scheduleOf());
+    renderAt(sanna);
+    expect(within(sidebar()).queryByRole('navigation', { name: 'Actions' })).not.toBeInTheDocument();
+  });
+
+  it('warns when next week has nobody planned', async () => {
+    mockFetch({ ...scheduleOf(), ...periods({ from: '2026-12-07', to: '2026-12-13' }) });
+    renderAt();
+    await waitFor(() => expect(plannerLink().querySelector('svg')).toBeInTheDocument());
+    expect(plannerLink()).toHaveAccessibleDescription('Next week has nobody planned');
+  });
+
+  it('does not warn when next week is planned', async () => {
+    const fake = mockFetch({ ...scheduleOf(), ...periods(null) });
+    renderAt();
+    await waitFor(() => expect(fake.mock.calls.map(([u]) => String(u))).toContain('/api/planner/periods'));
+    expect(plannerLink().querySelector('svg')).not.toBeInTheDocument();
+  });
+
+  it('marks the planner as current on its page, and a view button leads back to the calendar', async () => {
+    mockFetch({ ...scheduleOf(), ...periods(null) });
+    renderAt(manager, '/planner');
+    expect(plannerLink()).toHaveAttribute('aria-current', 'page');
+    expect(viewButton('Location')).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(viewButton('Employee'));
+
+    expect(screen.getByTestId('page')).toHaveTextContent('/');
+    expect(screen.getByTestId('page')).not.toHaveTextContent('/planner');
+    expect(viewButton('Employee')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
