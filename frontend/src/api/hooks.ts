@@ -149,11 +149,17 @@ export const useAutofillApply = () =>
     postJson<AssignmentDto[]>('/api/autofill/apply', { assignments: rows }),
   );
 
-/** Two-person swaps that would remove this person's tight trip at the shift. Manager only. */
+/**
+ * Two-person swaps that would remove this person's tight trip at the shift. Manager only. Finding
+ * them is a long search, so it runs again only after a change, which refreshes it.
+ */
 export const useSwaps = (employeeId: number, shiftId: number) =>
   useQuery({
     queryKey: ['swaps', employeeId, shiftId],
     queryFn: () => apiFetch<SwapDto[]>(`/api/swaps?employeeId=${employeeId}&shiftId=${shiftId}`),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
 export const useSwap = () =>

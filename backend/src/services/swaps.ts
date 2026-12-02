@@ -1,9 +1,9 @@
-import { and, asc, between, eq, inArray, ne, TransactionRollbackError } from 'drizzle-orm';
+import { and, asc, between, eq, inArray, ne, sql, TransactionRollbackError } from 'drizzle-orm';
 import type { AssignmentDto, SwapDto, SwapShiftDto } from '@shared/dto';
 import { config } from '../config';
 import { db, type Executor } from '../db/client';
 import { assignments, locations, shifts, users } from '../db/schema';
-import { isoWeekBounds, toMinutes } from '../lib/dates';
+import { isoWeekBounds, timesOverlap, toMinutes } from '../lib/dates';
 import { AppError } from '../lib/errors';
 import { findTightTrips } from '../lib/travel';
 import { getSuggestions, unavailabilityReasons } from './availability';
@@ -64,30 +64,32 @@ async function swapInto(executor: Executor, input: SwapInput, names: Map<number,
   return reasons;
 }
 
-/** Whether a swap breaks no rule and leaves neither person a tight trip on the days it touches. */
-async function swapWorks(
-  tx: Executor & { transaction: typeof db.transaction },
-  input: SwapInput,
-  dates: string[],
-  names: Map<number, string>,
-): Promise<boolean> {
-  let works = false;
+/**
+ * Runs the work, then undoes it, and returns what it found. Its own savepoint is rolled back and
+ * released each time: a nested transaction's rollback leaves its savepoint open, and checking many
+ * swaps would then nest them ever deeper.
+ */
+export async function tryThenUndo<T>(tx: Executor, work: () => Promise<T>): Promise<T> {
+  await tx.execute(sql`savepoint swap_try`);
   try {
-    await tx.transaction(async (savepoint) => {
-      if ((await swapInto(savepoint, input, names)).length === 0) {
-        works = true;
-        for (const who of [input.employeeId, input.otherEmployeeId]) {
-          for (const date of dates) {
-            if (findTightTrips(await tripShiftsOf(savepoint, who, date), config.travel).length > 0) works = false;
-          }
-        }
-      }
-      savepoint.rollback();
-    });
-  } catch (err) {
-    if (!(err instanceof TransactionRollbackError)) throw err;
+    return await work();
+  } finally {
+    await tx.execute(sql`rollback to savepoint swap_try`);
+    await tx.execute(sql`release savepoint swap_try`);
   }
-  return works;
+}
+
+/** Whether a swap breaks no rule and leaves neither person a tight trip on the days it touches. */
+function swapWorks(tx: Executor, input: SwapInput, dates: string[], names: Map<number, string>): Promise<boolean> {
+  return tryThenUndo(tx, async () => {
+    if ((await swapInto(tx, input, names)).length > 0) return false;
+    for (const who of [input.employeeId, input.otherEmployeeId]) {
+      for (const date of dates) {
+        if (findTightTrips(await tripShiftsOf(tx, who, date), config.travel).length > 0) return false;
+      }
+    }
+    return true;
+  });
 }
 
 /**
@@ -114,12 +116,20 @@ export async function suggestSwaps(employeeId: number, shiftId: number, today: s
         if (direct) return tx.rollback();
       }
 
-      // Every shift a colleague works in the same week, from today on.
+      // Every shift a colleague works in the same week, from today on, with where and when it is.
       const week = isoWeekBounds(shift.date);
       const theirs = await tx
-        .select({ employeeId: assignments.employeeId, shiftId: assignments.shiftId })
+        .select({
+          employeeId: assignments.employeeId,
+          shiftId: shifts.id,
+          date: shifts.date,
+          startTime: shifts.startTime,
+          endTime: shifts.endTime,
+          locationName: locations.name,
+        })
         .from(assignments)
         .innerJoin(shifts, eq(assignments.shiftId, shifts.id))
+        .innerJoin(locations, eq(shifts.locationId, locations.id))
         .innerJoin(users, eq(assignments.employeeId, users.id))
         .where(
           and(
@@ -130,12 +140,28 @@ export async function suggestSwaps(employeeId: number, shiftId: number, today: s
         )
         .orderBy(asc(shifts.date), asc(shifts.startTime), asc(shifts.id));
       const names = await namesOf(tx, [employeeId, ...new Set(theirs.map((t) => t.employeeId))]);
+      // The employee's own shifts in the week, to skip at once what they could never take.
+      const own = await tx
+        .select({ shiftId: shifts.id, date: shifts.date, startTime: shifts.startTime, endTime: shifts.endTime })
+        .from(assignments)
+        .innerJoin(shifts, eq(assignments.shiftId, shifts.id))
+        .where(and(eq(assignments.employeeId, employeeId), between(shifts.date, week.start, week.end)));
 
       for (const giveShiftId of ends) {
         const give = (await describeShift(tx, giveShiftId))!;
-        for (const { employeeId: otherEmployeeId, shiftId: takeShiftId } of theirs) {
-          const take = (await describeShift(tx, takeShiftId))!;
-          const input = { employeeId, giveShiftId, otherEmployeeId, takeShiftId };
+        const kept = own.filter((o) => o.shiftId !== giveShiftId);
+        for (const { employeeId: otherEmployeeId, ...take } of theirs) {
+          // Cheap refusals the full check would also make: the employee is on that shift already
+          // or busy then, or the colleague is already on the shift they would get.
+          const clash = kept.some(
+            (o) =>
+              o.shiftId === take.shiftId ||
+              (o.date === take.date && timesOverlap(o.startTime, o.endTime, take.startTime, take.endTime)),
+          );
+          const alreadyThere = theirs.some((t) => t.employeeId === otherEmployeeId && t.shiftId === giveShiftId);
+          if (clash || alreadyThere) continue;
+
+          const input = { employeeId, giveShiftId, otherEmployeeId, takeShiftId: take.shiftId };
           if (await swapWorks(tx, input, [...new Set([give.date, take.date])], names)) {
             found.push({
               employeeId,

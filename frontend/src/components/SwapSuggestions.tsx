@@ -23,7 +23,8 @@ export function SwapSuggestions({ employeeId, shiftId }: Props) {
   const [showAll, setShowAll] = useState(false);
 
   const all = swaps.data ?? [];
-  if (all.length === 0) return null;
+  // A refused swap refreshes the list, which often comes back empty: the reason must stay.
+  if (all.length === 0 && !swap.error) return null;
   const shown = showAll ? all : all.slice(0, 1);
   const reasons =
     swap.error instanceof ApiError ? ((swap.error.details ?? []) as SwapConflictDto[]).flatMap((d) => d.reasons) : [];
@@ -38,7 +39,7 @@ export function SwapSuggestions({ employeeId, shiftId }: Props) {
 
   return (
     <div className={styles.box}>
-      <p className={styles.intro}>Nobody free can take either shift. Suggested swap:</p>
+      {all.length > 0 && <p className={styles.intro}>Nobody free can take either shift. Suggested swap:</p>}
       <ul className={styles.list}>
         {shown.map((s) => (
           <li key={`${s.give.shiftId}-${s.otherEmployeeId}-${s.take.shiftId}`} className={styles.swap}>

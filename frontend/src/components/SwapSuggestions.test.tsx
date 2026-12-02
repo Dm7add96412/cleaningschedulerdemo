@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { SwapDto } from '@shared/dto';
@@ -87,5 +88,38 @@ describe('SwapSuggestions', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('The swap could not be made');
     expect(alert).toHaveTextContent('Laura Mäkinen is no longer on that shift');
+  });
+
+  it('keeps saying why a swap was refused when the swaps are gone afterwards', async () => {
+    let asked = 0;
+    render({
+      // The refusal refreshes the list, which usually finds nothing left to suggest.
+      'GET /api/swaps': () => ({ body: asked++ === 0 ? swaps : [] }),
+      'POST /api/swaps': {
+        status: 409,
+        body: {
+          error: {
+            code: 'SWAP_CONFLICT',
+            message: 'The swap could not be made',
+            details: [{ reasons: ['Laura Mäkinen is no longer on that shift'] }],
+          },
+        },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Swap' }));
+    await waitFor(() => expect(asked).toBeGreaterThan(1));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Laura Mäkinen is no longer on that shift');
+  });
+
+  it('does not search again when the window regains focus', async () => {
+    const fake = render();
+    await screen.findByRole('button', { name: 'Swap' });
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fake.mock.calls.filter(([u]) => String(u) === url)).toHaveLength(1);
+    focusManager.setFocused(undefined);
   });
 });

@@ -1,11 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SwapDto } from '@shared/dto';
 import { createApp } from '../src/app';
 import { db, pool } from '../src/db/client';
 import { assignments } from '../src/db/schema';
+import { tryThenUndo } from '../src/services/swaps';
 import { assign, loginAs, makeEmployee, makeLocation, makeShift, resetDb } from './helpers';
 
 const PASSWORD = 'Test123!';
@@ -178,5 +179,29 @@ describe('access', () => {
 
   it.each(endpoints)('requires a login to %s %s', async (method, url) => {
     expect((await request(app)[method](url)).status).toBe(401);
+  });
+});
+
+describe('tryThenUndo', () => {
+  it('undoes the work and closes its savepoint, so tries do not pile up', async () => {
+    const hall = await makeLocation('Hall');
+    const ann = await makeEmployee('Ann');
+    const shift = await makeShift(hall.id, '2026-12-09', '06:00', '07:00');
+
+    await db.transaction(async (tx) => {
+      for (let i = 0; i < 3; i++) {
+        const seen = await tryThenUndo(tx, async () => {
+          await tx.insert(assignments).values({ shiftId: shift.id, employeeId: ann.id });
+          return (await tx.select().from(assignments)).length;
+        });
+        expect(seen).toBe(1);
+      }
+      expect(await tx.select().from(assignments)).toEqual([]);
+      // Closed: there is no savepoint left to release.
+      await expect(tx.execute(sql`release savepoint swap_try`)).rejects.toThrow();
+    }).catch((err: unknown) => {
+      // The failed release aborts the transaction; only that failure is expected here.
+      if (!String(err).includes('swap_try')) throw err;
+    });
   });
 });
