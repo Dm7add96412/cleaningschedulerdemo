@@ -1,6 +1,7 @@
 import { addMonths, addYears, format, parseISO } from 'date-fns';
 import { enGB } from 'date-fns/locale';
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useOpenDays } from '../api/hooks';
 import { monthGrid, monthLabel, toDateString, weekLabel, weekNumberLabel, type Range } from '../lib/calendar';
 import styles from './DatePicker.module.css';
 
@@ -15,6 +16,8 @@ interface Props {
   ignore?: RefObject<HTMLElement | null>;
 }
 
+const NEEDS_PEOPLE = 'Shifts need people';
+
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 /**
@@ -26,6 +29,13 @@ export function DatePicker({ range, date, onPick, onClose, ignore }: Props) {
   // The month (week range) or year (month range) the picker shows, as a date in it.
   const [shown, setShown] = useState(date);
   const today = toDateString(new Date());
+  const weeks = monthGrid(shown);
+  const year = shown.slice(0, 4);
+  const open =
+    useOpenDays(
+      range === 'week' ? weeks[0]![0]! : `${year}-01-01`,
+      range === 'week' ? weeks.at(-1)!.at(-1)! : `${year}-12-31`,
+    ).data ?? new Set<string>();
 
   useEffect(() => {
     const closeOutside = (event: MouseEvent) => {
@@ -67,14 +77,16 @@ export function DatePicker({ range, date, onPick, onClose, ignore }: Props) {
               <span key={d}>{d}</span>
             ))}
           </div>
-          {monthGrid(shown).map((days) => {
+          {weeks.map((days) => {
             const current = days.includes(date);
+            const needsPeople = days.some((d) => open.has(d));
             return (
               <button
                 key={days[0]}
                 type="button"
                 aria-label={weekLabel(days[0]!)}
                 aria-current={current || undefined}
+                title={needsPeople ? NEEDS_PEOPLE : undefined}
                 className={styles.week}
                 onClick={() => onPick(days[0]!)}
               >
@@ -82,6 +94,8 @@ export function DatePicker({ range, date, onPick, onClose, ignore }: Props) {
                 {days.map((day) => (
                   <span
                     key={day}
+                    data-date={day}
+                    data-open={open.has(day) || undefined}
                     className={[
                       styles.day,
                       day.slice(0, 7) !== shown.slice(0, 7) && styles.outside,
@@ -99,20 +113,23 @@ export function DatePicker({ range, date, onPick, onClose, ignore }: Props) {
         </div>
       ) : (
         <div className={styles.months}>
-          {Array.from({ length: 12 }, (_, i) => `${shown.slice(0, 4)}-${String(i + 1).padStart(2, '0')}-01`).map(
-            (first) => (
+          {Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}-01`).map((first) => {
+            const needsPeople = [...open].some((d) => d.startsWith(first.slice(0, 7)));
+            return (
               <button
                 key={first}
                 type="button"
                 aria-label={monthLabel(first)}
+                title={needsPeople ? NEEDS_PEOPLE : undefined}
+                data-open={needsPeople || undefined}
                 aria-current={first.slice(0, 7) === date.slice(0, 7) || undefined}
                 className={[styles.month, first.slice(0, 7) === today.slice(0, 7) && styles.today].filter(Boolean).join(' ')}
                 onClick={() => onPick(first)}
               >
                 {format(parseISO(first), 'MMM', { locale: enGB })}
               </button>
-            ),
-          )}
+            );
+          })}
         </div>
       )}
     </div>

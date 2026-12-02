@@ -1,4 +1,4 @@
-import { and, asc, between, gte, inArray, lte } from 'drizzle-orm';
+import { and, asc, between, count, eq, gte, inArray, lt, lte } from 'drizzle-orm';
 import type { AbsenceDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { db, type Executor } from '../db/client';
 import { absences, assignments, contractSlots, shifts } from '../db/schema';
@@ -82,4 +82,17 @@ export async function getSchedule(from: string, to: string, viewer: UserDto): Pr
     absences: absenceRows.map((row) => toAbsenceDto(row, viewer)),
     travelWarnings: viewer.role === 'manager' ? await travelWarnings(db, from, to) : [],
   };
+}
+
+/** The dates between two dates, including both, that have a shift still short of people. */
+export async function openDays(from: string, to: string): Promise<string[]> {
+  await ensureShifts(from, to);
+  const rows = await db
+    .select({ date: shifts.date })
+    .from(shifts)
+    .leftJoin(assignments, eq(assignments.shiftId, shifts.id))
+    .where(between(shifts.date, from, to))
+    .groupBy(shifts.id)
+    .having(lt(count(assignments.id), shifts.requiredStaff));
+  return [...new Set(rows.map((r) => r.date))].sort();
 }

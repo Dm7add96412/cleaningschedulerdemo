@@ -100,3 +100,29 @@
   border-color: var(--accent);
   color: #fff;
 }
+
+/* Shifts that still need people: red, as in the calendar. */
+.day[data-open] {
+  margin: 0 0.1rem;
+  border-radius: 4px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.week[aria-current='true'] .day[data-open] {
+  background: #fecaca;
+}
+
+.month[data-open] {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.month[data-open][aria-current='true'] {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}

@@ -5,6 +5,7 @@ import type {
   CreateAbsenceResult,
   EmployeeDto,
   LocationDto,
+  OpenDaysDto,
   PeriodDto,
   PlannerPeriodsDto,
   PlannerPreviewDto,
@@ -98,7 +99,7 @@ export const useAbsencePreview = (range: AbsenceRange | null) =>
 /** Any change can alter the calendar, who is available, what an absence would free, and which swaps work. */
 const refresh = (client: QueryClient) =>
   Promise.all(
-    ['schedule', 'suggestions', 'absence-preview', 'swaps', 'planner-periods'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+    ['schedule', 'suggestions', 'absence-preview', 'swaps', 'planner-periods', 'open-days'].map((key) => client.invalidateQueries({ queryKey: [key] })),
   );
 
 /** Refreshes even after a failure: a refused change usually means the screen is out of date. */
@@ -191,4 +192,12 @@ export const usePlanPreview = (period: PeriodDto | null) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+  });
+
+/** For the date picker: the dates between two dates that have a shift still short of people. */
+export const useOpenDays = (from: string, to: string) =>
+  useQuery({
+    queryKey: ['open-days', from, to],
+    queryFn: () => apiFetch<OpenDaysDto>(`/api/schedule/open-days?from=${from}&to=${to}`),
+    select: (data) => new Set(data.dates),
   });

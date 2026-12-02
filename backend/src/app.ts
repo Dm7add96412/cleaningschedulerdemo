@@ -7,7 +7,7 @@ import { absencesRouter } from './routes/absences';
 import { assignmentsRouter } from './routes/assignments';
 import { createAutofillRouter } from './routes/autofill';
 import { catalogRouter } from './routes/catalog';
-import { scheduleRouter } from './routes/schedule';
+import { createScheduleRouter } from './routes/schedule';
 import { shiftsRouter } from './routes/shifts';
 import { createSwapsRouter } from './routes/swaps';
 import { createPlannerRouter } from './routes/planner';
@@ -25,7 +25,7 @@ export function createApp({ today = () => todayInHelsinki() }: { today?: () => s
     res.json({ status: 'ok' });
   });
   api.use('/auth', createAuthRouter());
-  api.use('/schedule', scheduleRouter);
+  api.use('/schedule', createScheduleRouter(today));
   api.use('/shifts', shiftsRouter);
   api.use('/assignments', assignmentsRouter);
   api.use('/absences', absencesRouter);

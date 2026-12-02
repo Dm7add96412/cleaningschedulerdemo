@@ -1,13 +1,15 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { mockFetch, renderWithProviders } from '../test/utils';
 import { DatePicker } from './DatePicker';
 
-const open = (range: 'week' | 'month', date = '2026-12-02') => {
+const open = (range: 'week' | 'month', date = '2026-12-02', openDates: string[] = []) => {
+  const fake = mockFetch({ 'GET /api/schedule/open-days': { body: { dates: openDates } } });
   const onPick = vi.fn();
   const onClose = vi.fn();
-  render(<DatePicker range={range} date={date} onPick={onPick} onClose={onClose} />);
-  return { onPick, onClose, dialog: screen.getByRole('dialog', { name: 'Choose a date' }) };
+  renderWithProviders(<DatePicker range={range} date={date} onPick={onPick} onClose={onClose} />);
+  return { fake, onPick, onClose, dialog: screen.getByRole('dialog', { name: 'Choose a date' }) };
 };
 
 describe('DatePicker in the week range', () => {
@@ -70,5 +72,30 @@ describe('DatePicker closing', () => {
     const { onClose } = open('week');
     await userEvent.click(document.body);
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('DatePicker marks where shifts still need people', () => {
+  const urls = (fake: ReturnType<typeof mockFetch>) => fake.mock.calls.map(([u]) => String(u));
+  const day = (dialog: HTMLElement, date: string) => dialog.querySelector(`[data-date="${date}"]`)!;
+
+  it('in red on the days of the weeks shown', async () => {
+    const { fake, dialog } = open('week', '2026-12-02', ['2026-12-01', '2026-12-17']);
+    await waitFor(() => expect(day(dialog, '2026-12-01')).toHaveAttribute('data-open'));
+    expect(urls(fake)).toContain('/api/schedule/open-days?from=2026-11-30&to=2027-01-03');
+    expect(day(dialog, '2026-12-17')).toHaveAttribute('data-open');
+    expect(day(dialog, '2026-12-02')).not.toHaveAttribute('data-open');
+    expect(within(dialog).getByRole('button', { name: /^Week 49/ })).toHaveAccessibleDescription('Shifts need people');
+    expect(within(dialog).getByRole('button', { name: /^Week 50/ })).not.toHaveAccessibleDescription();
+  });
+
+  it('in red on the months of the year shown', async () => {
+    const { fake, dialog } = open('month', '2026-12-02', ['2026-03-04', '2026-12-31']);
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'March 2026' })).toHaveAccessibleDescription('Shifts need people'),
+    );
+    expect(urls(fake)).toContain('/api/schedule/open-days?from=2026-01-01&to=2026-12-31');
+    expect(within(dialog).getByRole('button', { name: 'December 2026' })).toHaveAttribute('data-open');
+    expect(within(dialog).getByRole('button', { name: 'April 2026' })).not.toHaveAttribute('data-open');
   });
 });

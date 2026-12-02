@@ -303,3 +303,54 @@ describe('authentication', () => {
     },
   );
 });
+
+describe('GET /api/schedule/open-days', () => {
+  it('lists the dates with a shift that still needs people, partly staffed ones included', async () => {
+    const dated = createApp({ today: () => '2026-11-01' });
+    await makeManager();
+    const agent = await loginAs(dated, 'manager@test.demo', PASSWORD);
+    const hall = await makeLocation('Hall');
+    const ann = await makeEmployee('Ann');
+    const ben = await makeEmployee('Ben');
+    await makeShift(hall.id, '2026-12-01', '06:00', '09:00'); // nobody
+    await assign((await makeShift(hall.id, '2026-12-02', '06:00', '09:00')).id, ann.id); // full
+    await assign((await makeShift(hall.id, '2026-12-03', '06:00', '09:00', 2)).id, ann.id); // half
+    const full = await makeShift(hall.id, '2026-12-04', '06:00', '09:00', 2);
+    await assign(full.id, ann.id);
+    await assign(full.id, ben.id);
+
+    const res = await agent.get('/api/schedule/open-days?from=2026-12-01&to=2026-12-31');
+
+    expect(res.status).toBe(200);
+    // The contract slots behind those shifts also make them every week of the month.
+    expect(res.body.dates.slice(0, 2)).toEqual(['2026-12-01', '2026-12-03']);
+    expect(res.body.dates).not.toContain('2026-12-02');
+    expect(res.body.dates).not.toContain('2026-12-04');
+    expect(res.body.dates).toContain('2026-12-08');
+  });
+
+  it('leaves out days before today, and makes no shifts for them', async () => {
+    const dated = createApp({ today: () => '2026-12-10' });
+    await makeManager();
+    const agent = await loginAs(dated, 'manager@test.demo', PASSWORD);
+    const hall = await makeLocation('Hall');
+    await makeShift(hall.id, '2026-12-03', '06:00', '09:00'); // a Thursday, nobody on it
+
+    const res = await agent.get('/api/schedule/open-days?from=2026-11-01&to=2026-12-31');
+
+    expect(res.body.dates[0]).toBe('2026-12-10');
+    // Only the shift made above is in the past; the contract made none of its own there.
+    const past = (await db.select().from(shifts)).filter((s) => s.date < '2026-12-10');
+    expect(past.map((s) => s.date)).toEqual(['2026-12-03']);
+  });
+
+  it('accepts a whole year, and no more', async () => {
+    const agent = await asManager();
+    expect((await agent.get('/api/schedule/open-days?from=2027-01-01&to=2027-12-31')).status).toBe(200);
+    expect((await agent.get('/api/schedule/open-days?from=2027-01-01&to=2028-01-02')).status).toBe(400);
+  });
+
+  it('requires a login', async () => {
+    expect((await request(app).get('/api/schedule/open-days?from=2027-01-01&to=2027-01-31')).status).toBe(401);
+  });
+});

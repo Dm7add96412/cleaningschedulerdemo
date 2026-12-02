@@ -36,3 +36,5 @@ export interface PeriodDto { from: string; to: string }
 export interface PlannerPeriodsDto { weeks: PeriodDto[]; months: PeriodDto[]; nextWeekEmpty: PeriodDto | null }
 /** A proposed plan. In each place, `weekHours` is the person's running total: previous period plus planned so far. */
 export interface PlannerPreviewDto { previousHours: { employeeId: number; hours: number }[]; places: AutofillPlaceDto[] }
+/** The dates that have a shift still short of people. */
+export interface OpenDaysDto { dates: string[] }
