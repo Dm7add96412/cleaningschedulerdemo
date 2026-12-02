@@ -163,11 +163,14 @@ export function PlannerPage({ me }: { me: UserDto }) {
   const offered =
     (kind === "week" ? periods.data?.weeks : periods.data?.months) ?? [];
   const openShift = draftShifts.find((s) => s.id === openShiftId);
+  const ready = Boolean(
+    preview.data && draft && locations.data && employees.data,
+  );
   const previousName = planning?.kind === "month" ? "Last month" : "Last week";
 
   return (
     <div className={styles.page}>
-      <h1>Shift planner</h1>
+      {!planning && <h1>Shift planner</h1>}
       {nextWeek && (
         <p role="alert" className={styles.warning}>
           {weekLabel(nextWeek.from)} starts in {daysUntil(nextWeek.from)} and
@@ -245,19 +248,53 @@ export function PlannerPage({ me }: { me: UserDto }) {
 
       {planning && (
         <section aria-label="Draft plan">
-          <h2>{labelOf(planning.kind, planning.period)}</h2>
+          <div className={styles.bar}>
+            {!ready && (
+              <button type="button" onClick={discard}>
+                Back
+              </button>
+            )}
+            <h2>{labelOf(planning.kind, planning.period)}</h2>
+            {ready && (
+              <div className={styles.barActions}>
+                <span className={styles.count}>
+                  Planning {rows.length}{" "}
+                  {rows.length === 1 ? "shift" : "shifts"}
+                </span>
+                <button type="button" onClick={discard}>
+                  Discard
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={rows.length === 0 || apply.isPending}
+                  onClick={approve}
+                >
+                  Approve shifts
+                </button>
+              </div>
+            )}
+          </div>
           {(preview.isPending || schedule.isPending) && <p>Planning…</p>}
           {(preview.error ?? schedule.error) && (
             <p role="alert" className="error">
               {(preview.error ?? schedule.error)!.message}
             </p>
           )}
-          {!(preview.data && schedule.data) && (
-            <div className={styles.actions}>
-              <button type="button" onClick={discard}>
-                Back
-              </button>
-            </div>
+          {apply.error && (
+            <p role="alert" className="error">
+              {apply.error.message}
+              {conflicts.flatMap((c) =>
+                c.reasons.map((r) => (
+                  <span
+                    key={`${c.shiftId}-${c.employeeId}-${r}`}
+                    className={styles.reason}
+                  >
+                    {nameOf(c.employeeId)}: {r}
+                  </span>
+                )),
+              )}
+            </p>
           )}
           {preview.data && draft && locations.data && employees.data && (
             <>
@@ -307,35 +344,6 @@ export function PlannerPage({ me }: { me: UserDto }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
-
-              {apply.error && (
-                <p role="alert" className="error">
-                  {apply.error.message}
-                  {conflicts.flatMap((c) =>
-                    c.reasons.map((r) => (
-                      <span
-                        key={`${c.shiftId}-${c.employeeId}-${r}`}
-                        className={styles.reason}
-                      >
-                        {nameOf(c.employeeId)}: {r}
-                      </span>
-                    )),
-                  )}
-                </p>
-              )}
-              <div className={styles.actions}>
-                <button type="button" onClick={discard}>
-                  Discard
-                </button>
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={rows.length === 0 || apply.isPending}
-                  onClick={approve}
-                >
-                  Approve {rows.length}
-                </button>
               </div>
             </>
           )}

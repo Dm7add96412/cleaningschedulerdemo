@@ -57,6 +57,50 @@
   align-items: center;
 }
 
+/* The period on the left; the count, Discard and Approve on the right. */
+.bar {
+  position: sticky;
+  top: -1rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: -1rem -1rem 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar h2 {
+  margin: 0;
+}
+
+/* While planning, Back sits on the left, just before the period's name. */
+.bar > button {
+  margin-right: -0.25rem;
+}
+
+.bar > button + h2 {
+  margin-right: auto;
+}
+
+.barActions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.count {
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .meta {
   margin: 0 0 0.75rem;
   color: var(--muted);
@@ -101,15 +145,6 @@
   display: block;
 }
 
-.actions {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
-  padding: 0.75rem 0;
-  background: var(--background);
-}
 
 @media (max-width: 900px) {
   .layout {

@@ -31,7 +31,7 @@ export function Sidebar({ me }: { me: UserDto }) {
   return (
     <aside aria-label="Sidebar" className={styles.sidebar}>
       <nav aria-labelledby="views-title" className={styles.views}>
-        <h2 id="views-title">Views</h2>
+        <h2 id="views-title">Shifts by</h2>
         {VIEWS.map(([view, label]) => (
           <button
             key={view}
@@ -53,7 +53,7 @@ export function Sidebar({ me }: { me: UserDto }) {
       </nav>
       {isManager && (
         <nav aria-labelledby="actions-title" className={styles.views}>
-          <h2 id="actions-title">Actions</h2>
+          <h2 id="actions-title">Plan</h2>
           <NavLink to="/planner" aria-describedby={planSoon ? 'plan-soon-warning' : undefined}>
             Shift planner
             {planSoon && <WarningSign className={styles.warning} />}

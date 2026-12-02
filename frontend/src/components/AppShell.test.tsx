@@ -40,17 +40,17 @@ describe('AppShell sidebar', () => {
     mockFetch(scheduleOf());
   });
 
-  it('has the Location and Employee views under a Views title', () => {
+  it('has the Location and Employee views under a Shifts by title', () => {
     renderShell();
-    expect(within(sidebar()).getByRole('heading', { name: 'Views' })).toBeInTheDocument();
-    const views = within(sidebar()).getByRole('navigation', { name: 'Views' });
+    expect(within(sidebar()).getByRole('heading', { name: 'Shifts by' })).toBeInTheDocument();
+    const views = within(sidebar()).getByRole('navigation', { name: 'Shifts by' });
     expect(within(views).getAllByRole('button').map((b) => b.textContent)).toEqual(['Location', 'Employee']);
   });
 
   it('puts the views first and the user last, as a button with their initials', () => {
     renderShell();
     const [top, bottom] = [sidebar().firstElementChild!, sidebar().lastElementChild!];
-    expect(top).toHaveTextContent(/^ViewsLocationEmployee$/);
+    expect(top).toHaveTextContent(/^Shifts byLocationEmployee$/);
     const user = within(bottom as HTMLElement).getByRole('button', { name: 'Tiina Lehtonen' });
     expect(user).toHaveAttribute('aria-expanded', 'false');
     expect(user).toHaveTextContent(/^TLTiina Lehtonen$/);
@@ -69,7 +69,7 @@ describe('AppShell sidebar', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
     await userEvent.click(user);
-    await userEvent.click(screen.getByRole('heading', { name: 'Views' }));
+    await userEvent.click(screen.getByRole('heading', { name: 'Shifts by' }));
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
@@ -174,7 +174,7 @@ describe('the warning on the Location button', () => {
   });
 });
 
-describe('the Actions section', () => {
+describe('the Plan section', () => {
   const periods = (nextWeekEmpty: { from: string; to: string } | null) => ({
     'GET /api/planner/periods': { body: { weeks: [], months: [], nextWeekEmpty } },
   });
@@ -197,10 +197,10 @@ describe('the Actions section', () => {
     );
   const plannerLink = () => within(sidebar()).getByRole('link', { name: /Shift planner/ });
 
-  it('offers the manager the shift planner under Actions, after the views', () => {
+  it('offers the manager the shift planner under Plan, after the views', () => {
     mockFetch({ ...scheduleOf(), ...periods(null) });
     renderAt();
-    const actions = within(sidebar()).getByRole('navigation', { name: 'Actions' });
+    const actions = within(sidebar()).getByRole('navigation', { name: 'Plan' });
     expect(within(actions).getByRole('link', { name: 'Shift planner' })).toHaveAttribute('href', '/planner');
     expect(sidebar().children[1]).toBe(actions);
   });
@@ -208,7 +208,7 @@ describe('the Actions section', () => {
   it('is not there for an employee', () => {
     mockFetch(scheduleOf());
     renderAt(sanna);
-    expect(within(sidebar()).queryByRole('navigation', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(within(sidebar()).queryByRole('navigation', { name: 'Plan' })).not.toBeInTheDocument();
   });
 
   it('warns when next week has nobody planned', async () => {

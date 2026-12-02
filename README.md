@@ -87,11 +87,11 @@ all its data.
    you confirm, the freed shifts are listed so you can cover them one by one. Click a sick leave or holiday to
    move its dates or remove it; days it gains free that person's shifts in the same way. A warning sign on
    **Location** shows that the week or month you are viewing has shifts that still need people.
-6. Under **Actions**, open the **Shift planner**. It lists the coming weeks and months that nobody is
+6. Under **Plan**, open the **Shift planner**. It lists the coming weeks and months that nobody is
    planned on yet. Pick one and press **Plan automatically**: whoever worked fewer hours in the
    previous week or month gets more this time, and tight bike trips are avoided. The proposal is a
    dashed draft beside each person's hours (last period → this plan); click a shift to change who
-   works it, then **Approve** it all at once or **Discard** it. A warning sign on **Shift planner**
+   works it, then **Approve shifts** to save it all at once or **Discard** it. A warning sign on **Shift planner**
    means next week has nobody planned yet.
 7. Click your name at the bottom left and choose **Log out**, then log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".

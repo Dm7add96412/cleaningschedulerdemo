@@ -88,6 +88,12 @@ describe('PlannerPage', () => {
     await plan();
 
     expect(sentBodies(fake, 'POST', '/api/planner/preview')).toEqual([WEEK_51]);
+    // One bar on top: the period on the left; the count, Discard and Approve on the right.
+    const bar = screen.getByRole('heading', { level: 2, name: /Week 51/ }).parentElement!;
+    expect(within(bar).getByText('Planning 2 shifts')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Discard' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Approve shifts' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByText(/Draft/)).toBeInTheDocument();
     expect(within(card(101)).getByText('Anna Korhonen')).toBeInTheDocument();
     expect(within(card(102)).getByText('Mikko Virtanen')).toBeInTheDocument();
@@ -114,7 +120,7 @@ describe('PlannerPage', () => {
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' }));
 
     expect(within(card(101)).getByText('Unfilled')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Approve 1' })).toBeInTheDocument();
+    expect(screen.getByText('Planning 1 shift')).toBeInTheDocument();
   });
 
   it('approves exactly the chosen people, then links to the calendar', async () => {
@@ -124,7 +130,7 @@ describe('PlannerPage', () => {
     await userEvent.selectOptions(within(screen.getByRole('dialog')).getByRole('combobox'), 'Sanna Heikkinen');
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Done' }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Approve 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Approve shifts' }));
 
     await waitFor(() =>
       expect(sentBodies(fake, 'POST', '/api/autofill/apply')).toEqual([
@@ -157,7 +163,7 @@ describe('PlannerPage', () => {
       },
     });
     await plan();
-    await userEvent.click(screen.getByRole('button', { name: 'Approve 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Approve shifts' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Some places could not be filled');
@@ -187,6 +193,9 @@ describe('PlannerPage', () => {
     await waitFor(() =>
       expect(fake.mock.calls.filter(([u]) => String(u) === '/api/planner/periods').length).toBeGreaterThan(1),
     );
+    // Back is on the left, before the period's name.
+    const bar = screen.getByRole('heading', { level: 2, name: /Week 51/ }).parentElement!;
+    expect(bar.firstElementChild).toBe(screen.getByRole('button', { name: 'Back' }));
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeDisabled();
