@@ -48,21 +48,6 @@
   box-shadow: 0 0 0 3px #fca5a5;
 }
 
-/* The same shape and place as the unfilled button, but calm: an absence is not an alarm. */
-.absentChip {
-  border-radius: 999px;
-  border-color: #475569;
-  color: #334155;
-  font-weight: 600;
-}
-
-.absentChip[aria-pressed='true'] {
-  background: #334155;
-  border-color: #334155;
-  color: #fff;
-  box-shadow: 0 0 0 3px #cbd5e1;
-}
-
 /* One width for both lists, so the filter button after it stays put when the view changes. */
 .toolbar select {
   width: 23rem;

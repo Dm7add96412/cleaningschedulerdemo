@@ -93,7 +93,7 @@ export function Toolbar({ params, label, locations, employees, unfilled, absent,
       )}
 
       {absent && (
-        <button type="button" className={styles.absentChip} aria-pressed={absent.active} onClick={absent.toggle}>
+        <button type="button" className={styles.chip} aria-pressed={absent.active} onClick={absent.toggle}>
           {absent.count} absent
         </button>
       )}
