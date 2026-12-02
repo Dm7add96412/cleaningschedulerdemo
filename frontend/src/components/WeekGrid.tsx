@@ -19,6 +19,8 @@ interface Props {
   onAbsenceClick(absence: AbsenceDto): void;
   /** Given only for the manager, who can click a name to mark that employee absent. */
   onMarkAbsent?(employeeId: number): void;
+  /** A plan not yet saved: its shifts are drawn dashed. */
+  draft?: boolean;
 }
 
 interface Row {
@@ -140,7 +142,10 @@ export function WeekGrid(props: Props) {
 
   return (
     <div className={styles.scroll}>
-      <div role="table" className={view === 'employee' ? `${styles.table} ${styles.people}` : styles.table}>
+      <div
+        role="table"
+        className={[styles.table, view === 'employee' && styles.people, props.draft && styles.draft].filter(Boolean).join(' ')}
+      >
         <div role="row" className={styles.row}>
           <div role="columnheader" className={styles.corner}>
             <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>

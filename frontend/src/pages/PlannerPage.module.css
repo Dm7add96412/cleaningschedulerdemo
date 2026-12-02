@@ -1,0 +1,109 @@
+.page {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: 1rem;
+  overflow: auto;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.page h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.warning,
+.done {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.warning {
+  border-left: 4px solid #b45309;
+  background: #fef3c7;
+}
+
+.done {
+  border-left: 4px solid #15803d;
+  background: #dcfce7;
+}
+
+.picker {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.kinds,
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.periods {
+  flex-direction: column;
+}
+
+.kinds label,
+.periods label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.meta {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+.weeks {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.hours {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.hours th,
+.hours td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.reason {
+  display: block;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding: 0.75rem 0;
+  background: var(--background);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

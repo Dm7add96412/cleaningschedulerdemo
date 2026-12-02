@@ -1,0 +1,19 @@
+.place {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.place label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.place small {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

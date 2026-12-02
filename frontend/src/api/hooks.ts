@@ -58,7 +58,7 @@ const scheduleQuery = (from: string, to: string) => ({
   queryFn: () => apiFetch<ScheduleDto>(`/api/schedule?from=${from}&to=${to}`),
 });
 
-export const useSchedule = (from: string, to: string) => useQuery(scheduleQuery(from, to));
+export const useSchedule = (from: string, to: string, enabled = true) => useQuery({ ...scheduleQuery(from, to), enabled });
 
 /**
  * The latest version of some shifts, wherever the calendar is. Falls back to the versions given
