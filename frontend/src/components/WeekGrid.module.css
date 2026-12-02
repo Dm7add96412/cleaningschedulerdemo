@@ -6,6 +6,8 @@
 }
 
 .table {
+  /* Between the days. See-through, so it reads the same on white and on a tinted row. */
+  --day-line: 1px solid rgb(15 23 42 / 0.22);
   /* One shared set of columns, and every row below the header as tall as the tallest. */
   display: grid;
   grid-template-columns: 180px repeat(7, minmax(120px, 1fr));
@@ -37,6 +39,7 @@
 
 .dayHeader {
   font-weight: 600;
+  border-left: var(--day-line);
 }
 
 .hidden {
@@ -65,7 +68,7 @@
   flex-direction: column;
   gap: 0.3rem;
   min-width: 0;
-  border-left: 1px solid var(--line);
+  border-left: var(--day-line);
 }
 
 .own {
