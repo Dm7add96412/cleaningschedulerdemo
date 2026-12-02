@@ -2,7 +2,17 @@
  * Pure helpers for `YYYY-MM-DD` dates and `HH:MM` times.
  * Only calendar days are computed, never instants, so the server's timezone has no effect.
  */
-import { addDays as addCalendarDays, endOfISOWeek, format, getISODay, parseISO, startOfISOWeek } from 'date-fns';
+import {
+  addDays as addCalendarDays,
+  addMonths as addCalendarMonths,
+  endOfISOWeek,
+  endOfMonth,
+  format,
+  getISODay,
+  parseISO,
+  startOfISOWeek,
+  startOfMonth,
+} from 'date-fns';
 
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -30,6 +40,17 @@ export function isoWeekday(date: string): IsoWeekday {
 export function isoWeekBounds(date: string): { start: string; end: string } {
   const day = parseISO(date);
   return { start: toDateString(startOfISOWeek(day)), end: toDateString(endOfISOWeek(day)) };
+}
+
+/** The first and last days of the calendar month that contains the date. */
+export function monthBounds(date: string): { start: string; end: string } {
+  const day = parseISO(date);
+  return { start: toDateString(startOfMonth(day)), end: toDateString(endOfMonth(day)) };
+}
+
+/** The same day of the month that many months on, or the month's last day if it is shorter. */
+export function addMonths(date: string, months: number): string {
+  return toDateString(addCalendarMonths(parseISO(date), months));
 }
 
 export function addDays(date: string, days: number): string {

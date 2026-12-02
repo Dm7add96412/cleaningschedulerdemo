@@ -10,6 +10,7 @@ import { catalogRouter } from './routes/catalog';
 import { scheduleRouter } from './routes/schedule';
 import { shiftsRouter } from './routes/shifts';
 import { createSwapsRouter } from './routes/swaps';
+import { createPlannerRouter } from './routes/planner';
 
 export function createApp({ today = () => todayInHelsinki() }: { today?: () => string } = {}): Express {
   const app = express();
@@ -30,6 +31,7 @@ export function createApp({ today = () => todayInHelsinki() }: { today?: () => s
   api.use('/absences', absencesRouter);
   api.use('/autofill', createAutofillRouter(today));
   api.use('/swaps', createSwapsRouter(today));
+  api.use('/planner', createPlannerRouter(today));
   api.use(catalogRouter);
   app.use('/api', api);
 

@@ -30,3 +30,9 @@ export interface SwapConflictDto { reasons: string[] }
 /** Structured detail of a refused request that the client can show, such as which rows failed. */
 export type ConflictDetails = AutofillConflictDto[] | SwapConflictDto[];
 export interface ApiErrorBody { error: { code: string; message: string; details?: ConflictDetails } }
+/** A week (Monday to Sunday) or a calendar month, by its first and last dates. */
+export interface PeriodDto { from: string; to: string }
+/** What the shift planner offers: empty future periods, and next week if nobody is planned yet. */
+export interface PlannerPeriodsDto { weeks: PeriodDto[]; months: PeriodDto[]; nextWeekEmpty: PeriodDto | null }
+/** A proposed plan. In each place, `weekHours` is the person's running total: previous period plus planned so far. */
+export interface PlannerPreviewDto { previousHours: { employeeId: number; hours: number }[]; places: AutofillPlaceDto[] }
