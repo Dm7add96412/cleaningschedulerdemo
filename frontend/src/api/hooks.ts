@@ -1,6 +1,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
   AssignmentDto,
+  AutofillPreviewDto,
   CreateAbsenceResult,
   EmployeeDto,
   LocationDto,
@@ -9,7 +10,7 @@ import type {
   SuggestionDto,
   UserDto,
 } from '@shared/dto';
-import { dateWindows } from '../lib/calendar';
+import { dateWindows, type AutofillScope } from '../lib/calendar';
 import { apiFetch, postJson } from './client';
 
 export interface AbsenceRange {
@@ -117,3 +118,18 @@ export const useCreateAbsence = () =>
 
 export const useDeleteAbsence = () =>
   useChange((absenceId: number) => apiFetch<void>(`/api/absences/${absenceId}`, { method: 'DELETE' }));
+
+/** Saves nothing; asked afresh each time the panel opens, as the schedule may have changed. */
+export const useAutofillPreview = (scope: AutofillScope | null) =>
+  useQuery({
+    queryKey: ['autofill', scope],
+    queryFn: () => postJson<AutofillPreviewDto>('/api/autofill/preview', scope),
+    enabled: scope !== null,
+    gcTime: 0,
+    staleTime: 0,
+  });
+
+export const useAutofillApply = () =>
+  useChange((rows: { shiftId: number; employeeId: number }[]) =>
+    postJson<AssignmentDto[]>('/api/autofill/apply', { assignments: rows }),
+  );

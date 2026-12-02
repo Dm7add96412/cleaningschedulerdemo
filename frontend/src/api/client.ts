@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from '@shared/dto';
+import type { ApiErrorBody, AutofillConflictDto } from '@shared/dto';
 
 /** A response the server refused, with a message that is safe to show. */
 export class ApiError extends Error {
@@ -6,6 +6,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Autofill: the rows that could not be made, and why. */
+    readonly details?: AutofillConflictDto[],
   ) {
     super(message);
   }
@@ -24,6 +26,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       response.status,
       body?.error?.code ?? 'UNKNOWN',
       body?.error?.message ?? 'Something went wrong. Please try again.',
+      body?.error?.details,
     );
   }
   return (response.status === 204 ? undefined : await response.json()) as T;

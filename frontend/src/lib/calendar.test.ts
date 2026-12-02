@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { ShiftDto } from '@shared/dto';
 import {
   absentEmployeeIds,
+  autofillScope,
   dayHeader,
   formatHours,
   mapsUrl,
   monthGrid,
   monthLabel,
+  openPlacesIn,
   rangeFor,
   shiftHours,
   shiftStatus,
@@ -129,5 +131,49 @@ describe('who is absent', () => {
       absence(5, '2027-01-01', '2027-01-03'),
     ];
     expect([...absentEmployeeIds(list, 'month', '2026-12-15')].sort()).toEqual([3, 4]);
+  });
+});
+
+describe('autofillScope', () => {
+  it('covers the rest of the week on screen, from today', () => {
+    expect(autofillScope('week', '2026-12-09', 'all', '2026-12-10')).toEqual({ from: '2026-12-10', to: '2026-12-13' });
+    expect(autofillScope('week', '2026-12-09', 'all', '2026-12-01')).toEqual({ from: '2026-12-07', to: '2026-12-13' });
+  });
+
+  it("covers only the month's own days, and the chosen location", () => {
+    expect(autofillScope('month', '2026-12-15', 3, '2026-11-20')).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-31',
+      locationId: 3,
+    });
+  });
+
+  it('is empty once the whole range has passed', () => {
+    const scope = autofillScope('week', '2026-12-09', 'all', '2026-12-14');
+    expect(scope.from > scope.to).toBe(true);
+  });
+});
+
+describe('openPlacesIn', () => {
+  const at = (id: number, locationId: number, date: string, assigned: number, requiredStaff: number): ShiftDto => ({
+    id,
+    locationId,
+    date,
+    startTime: '06:00',
+    endTime: '08:00',
+    requiredStaff,
+    assignments: Array.from({ length: assigned }, (_, i) => ({ id: id * 10 + i, shiftId: id, employeeId: i + 1 })),
+  });
+  const shifts = [
+    at(1, 1, '2026-12-06', 0, 1), // before the scope
+    at(2, 1, '2026-12-07', 1, 3), // 2 open
+    at(3, 2, '2026-12-08', 0, 1), // 1 open, at another location
+    at(4, 1, '2026-12-09', 1, 1), // full
+  ];
+
+  it('counts the open places in the scope', () => {
+    expect(openPlacesIn(shifts, { from: '2026-12-07', to: '2026-12-13' })).toBe(3);
+    expect(openPlacesIn(shifts, { from: '2026-12-07', to: '2026-12-13', locationId: 1 })).toBe(2);
+    expect(openPlacesIn(shifts, { from: '2026-12-14', to: '2026-12-13' })).toBe(0);
   });
 });

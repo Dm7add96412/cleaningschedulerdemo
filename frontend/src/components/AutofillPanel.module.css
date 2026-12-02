@@ -1,0 +1,50 @@
+.meta {
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.when {
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.choice select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A tight bike trip: a caution, not a refusal. */
+.travel {
+  color: #b45309;
+}
+
+.refused {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  background: var(--surface);
+}

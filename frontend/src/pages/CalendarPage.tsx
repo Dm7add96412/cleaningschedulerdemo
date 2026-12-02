@@ -3,12 +3,23 @@ import type { AbsenceDto, ShiftDto, UserDto } from '@shared/dto';
 import { useEmployees, useLocations, useSchedule } from '../api/hooks';
 import { AbsenceDialog } from '../components/AbsenceDialog';
 import { AbsencePopover } from '../components/AbsencePopover';
+import { AutofillPanel } from '../components/AutofillPanel';
 import { CoverPanel } from '../components/CoverPanel';
 import { MonthGrid } from '../components/MonthGrid';
 import { ShiftPanel } from '../components/ShiftPanel';
 import { Toolbar } from '../components/Toolbar';
 import { WeekGrid } from '../components/WeekGrid';
-import { absentEmployeeIds, monthLabel, rangeFor, shiftStatus, weekDays, weekLabel } from '../lib/calendar';
+import {
+  absentEmployeeIds,
+  autofillScope,
+  monthLabel,
+  openPlacesIn,
+  rangeFor,
+  shiftStatus,
+  toDateString,
+  weekDays,
+  weekLabel,
+} from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
 
 export function CalendarPage({ me }: { me: UserDto }) {
@@ -34,15 +45,25 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const [openAbsence, setOpenAbsence] = useState<AbsenceDto | null>(null);
   const closeAbsence = useCallback(() => setOpenAbsence(null), []);
 
-  // The two side panels take turns.
+  const [autofillOpen, setAutofillOpen] = useState(false);
+  const closeAutofill = useCallback(() => setAutofillOpen(false), []);
+
+  // The side panels take turns.
   const openShift = (shiftId: number) => {
     setFreedShifts(null);
+    setAutofillOpen(false);
     setSelectedShiftId(shiftId);
   };
   const markAbsent = (employeeId: number) => {
     setSelectedShiftId(null);
     setFreedShifts(null);
+    setAutofillOpen(false);
     setAbsentEmployeeId(employeeId);
+  };
+  const openAutofill = () => {
+    setSelectedShiftId(null);
+    setFreedShifts(null);
+    setAutofillOpen(true);
   };
 
   // Offered in the Location view only: it is the one view where filtering keeps every counted shift.
@@ -52,18 +73,25 @@ export function CalendarPage({ me }: { me: UserDto }) {
 
   const error = schedule.error ?? locations.error ?? employees.error;
   const unfilledCount = schedule.data?.shifts.filter((s) => shiftStatus(s) !== 'filled').length ?? 0;
+  const scope = autofillScope(params.range, params.date, params.focus, toDateString(new Date()));
+  const label = params.range === 'week' ? weekLabel(params.date) : monthLabel(params.date);
   const absentCount = absentEmployeeIds(schedule.data?.absences ?? [], params.range, params.date).size;
 
   return (
     <>
       <Toolbar
         params={params}
-        label={params.range === 'week' ? weekLabel(params.date) : monthLabel(params.date)}
+        label={label}
         locations={locations.data ?? []}
         employees={employees.data ?? []}
         unfilled={
           canFilter
             ? { count: unfilledCount, active: onlyUnfilled, toggle: () => setOnlyUnfilled(!onlyUnfilled) }
+            : undefined
+        }
+        autofill={
+          canFilter
+            ? { disabled: openPlacesIn(schedule.data?.shifts ?? [], scope) === 0, open: openAutofill }
             : undefined
         }
         absent={
@@ -107,6 +135,15 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onDayClick={(date) => params.set({ range: 'week', date })}
+        />
+      )}
+      {autofillOpen && canFilter && locations.data && (
+        <AutofillPanel
+          scope={scope}
+          title={label}
+          shifts={schedule.data?.shifts ?? []}
+          locations={locations.data}
+          onClose={closeAutofill}
         />
       )}
       {selectedShift && selectedLocation && employees.data && (

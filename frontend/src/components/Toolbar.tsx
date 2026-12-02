@@ -14,6 +14,8 @@ interface Props {
   unfilled?: Filter;
   /** The "N absent" filter, for the manager in the Employee view. */
   absent?: Filter;
+  /** Next to the unfilled filter: proposes people for the open places. */
+  autofill?: { disabled: boolean; open(): void };
 }
 
 interface Filter {
@@ -49,7 +51,7 @@ function Segmented<T extends string>(props: {
   );
 }
 
-export function Toolbar({ params, label, locations, employees, unfilled, absent }: Props) {
+export function Toolbar({ params, label, locations, employees, unfilled, absent, autofill }: Props) {
   const choices = params.view === 'location' ? locations : employees;
   const unit = params.range === 'week' ? 'week' : 'month';
 
@@ -76,6 +78,17 @@ export function Toolbar({ params, label, locations, employees, unfilled, absent 
         <button type="button" className={styles.chip} aria-pressed={unfilled.active} onClick={unfilled.toggle}>
           <WarningSign />
           {unfilled.count} unfilled
+        </button>
+      )}
+
+      {autofill && (
+        <button
+          type="button"
+          disabled={autofill.disabled}
+          title={autofill.disabled ? 'No open places from today on' : 'Propose people for the open places'}
+          onClick={autofill.open}
+        >
+          Autofill
         </button>
       )}
 

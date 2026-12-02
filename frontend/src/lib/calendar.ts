@@ -135,3 +135,27 @@ export function travelMessagesFor(
       rowEmployeeId === undefined ? `${employees.find((e) => e.id === w.employeeId)?.name}: ${w.message}` : w.message,
     );
 }
+
+/** The open places Autofill covers: never before today, and only a month's own days. */
+export interface AutofillScope {
+  from: string;
+  to: string;
+  locationId?: number;
+}
+
+export function autofillScope(range: Range, date: string, focus: 'all' | number, today: string): AutofillScope {
+  const days =
+    range === 'week'
+      ? weekDays(date)
+      : [toDateString(startOfMonth(parseISO(date))), toDateString(endOfMonth(parseISO(date)))];
+  const first = days[0]!;
+  const scope: AutofillScope = { from: first > today ? first : today, to: days.at(-1)! };
+  return range === 'month' && focus !== 'all' ? { ...scope, locationId: focus } : scope;
+}
+
+/** How many people the shifts in the scope still need. */
+export function openPlacesIn(shifts: ShiftDto[], { from, to, locationId }: AutofillScope): number {
+  return shifts
+    .filter((s) => s.date >= from && s.date <= to && (locationId === undefined || s.locationId === locationId))
+    .reduce((n, s) => n + Math.max(0, s.requiredStaff - s.assignments.length), 0);
+}

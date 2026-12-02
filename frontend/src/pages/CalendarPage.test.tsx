@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../components/AppShell';
 import { employees, locations, manager, sanna, schedule } from '../test/fixtures';
 import { mockFetch, renderWithProviders } from '../test/utils';
@@ -11,6 +11,7 @@ const routes = {
   'GET /api/locations': { body: locations },
   'GET /api/employees': { body: employees },
   'GET /api/shifts/13/suggestions': { body: [] },
+  'POST /api/autofill/preview': { body: { places: [] } },
   'GET /api/absences/preview': { body: [schedule.shifts[0]] },
   'POST /api/absences': {
     status: 201,
@@ -151,5 +152,35 @@ describe('CalendarPage', () => {
     expect(screen.getByRole('button', { name: 'Employee' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('button', { name: /^\d+ unfilled$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Anna Korhonen' })).not.toBeInTheDocument();
+  });
+});
+
+describe('CalendarPage, autofill', () => {
+  afterEach(() => vi.useRealTimers());
+  const setToday = (date: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${date}T12:00:00`));
+  };
+
+  it('offers Autofill to the manager in the location view, for the rest of the week', async () => {
+    setToday('2026-12-01');
+    const fake = open('/?date=2026-12-01');
+    await userEvent.click(await screen.findByRole('button', { name: 'Autofill' }));
+    expect(screen.getByRole('dialog', { name: 'Autofill · Week 49 · 30 Nov – 6 Dec 2026' })).toBeInTheDocument();
+    const previews = fake.mock.calls.filter(([url]) => String(url) === '/api/autofill/preview');
+    expect(JSON.parse(String(previews[0]![1]!.body))).toEqual({ from: '2026-12-01', to: '2026-12-06' });
+  });
+
+  it('disables Autofill when no open place is left in the week', async () => {
+    setToday('2026-12-10');
+    open('/?date=2026-12-01');
+    expect(await screen.findByRole('button', { name: 'Autofill' })).toBeDisabled();
+  });
+
+  it('does not offer Autofill in the employee view', async () => {
+    setToday('2026-12-01');
+    open('/?date=2026-12-01&view=employee');
+    await screen.findByRole('table');
+    expect(screen.queryByRole('button', { name: 'Autofill' })).not.toBeInTheDocument();
   });
 });
