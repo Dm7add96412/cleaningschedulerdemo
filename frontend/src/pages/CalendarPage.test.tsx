@@ -121,6 +121,12 @@ describe('CalendarPage', () => {
     expect(sign).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('hides the absent button when nobody is away', async () => {
+    open('/?date=2026-12-01&view=employee', manager, { 'GET /api/schedule': { body: { ...schedule, absences: [] } } });
+    expect(await screen.findAllByRole('rowheader')).not.toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /absent$/ })).not.toBeInTheDocument();
+  });
+
   it('lets the manager show only absent people in the Employee view', async () => {
     open('/?date=2026-12-01&view=employee');
     const chip = await screen.findByRole('button', { name: '1 absent' });

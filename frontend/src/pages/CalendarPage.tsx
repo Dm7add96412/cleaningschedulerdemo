@@ -80,6 +80,8 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const scope = autofillScope(params.range, params.date, params.focus, toDateString(new Date()));
   const label = params.range === 'week' ? weekLabel(params.date) : monthLabel(params.date);
   const absentCount = absentEmployeeIds(schedule.data?.absences ?? [], params.range, params.date).size;
+  // As with unfilled: with nobody away the button is gone, and so is its filter.
+  const showOnlyAbsent = canFilterAbsent && onlyAbsent && absentCount > 0;
 
   return (
     <>
@@ -99,8 +101,8 @@ export function CalendarPage({ me }: { me: UserDto }) {
             : undefined
         }
         absent={
-          canFilterAbsent
-            ? { count: absentCount, active: onlyAbsent, toggle: () => setOnlyAbsent(!onlyAbsent) }
+          canFilterAbsent && absentCount > 0
+            ? { count: absentCount, active: showOnlyAbsent, toggle: () => setOnlyAbsent(!showOnlyAbsent) }
             : undefined
         }
       />
@@ -120,7 +122,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={showOnlyUnfilled}
-          onlyAbsent={canFilterAbsent && onlyAbsent}
+          onlyAbsent={showOnlyAbsent}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onMarkAbsent={isManager ? markAbsent : undefined}
@@ -135,7 +137,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           employees={employees.data}
           me={me}
           onlyUnfilled={showOnlyUnfilled}
-          onlyAbsent={canFilterAbsent && onlyAbsent}
+          onlyAbsent={showOnlyAbsent}
           onShiftClick={openShift}
           onAbsenceClick={setOpenAbsence}
           onDayClick={(date) => params.set({ range: 'week', date })}
