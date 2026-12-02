@@ -51,7 +51,7 @@ describe('POST /api/shifts/:id/assignments', () => {
   });
 
   it('rejects an overlapping shift, naming the one that clashes', async () => {
-    const valkea = await makeLocation('Kauppakeskus Valkea');
+    const valkea = await makeLocation('Valkea Shopping Centre');
     const hall = await makeLocation('City Hall');
     const busy = await makeShift(valkea.id, TUE, '06:00', '09:00');
     const wanted = await makeShift(hall.id, TUE, '06:00', '08:30');
@@ -63,7 +63,7 @@ describe('POST /api/shifts/:id/assignments', () => {
     expect(res.status).toBe(409);
     expect(res.body.error).toEqual({
       code: 'RULE_VIOLATION',
-      message: 'Busy: Kauppakeskus Valkea 06:00–09:00',
+      message: 'Busy: Valkea Shopping Centre 06:00–09:00',
     });
     expect(await allAssignments()).toHaveLength(1);
   });

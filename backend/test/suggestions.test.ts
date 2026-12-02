@@ -35,7 +35,7 @@ async function suggestionsFor(shiftId: number): Promise<SuggestionDto[]> {
  */
 async function seedWeek() {
   const hall = await makeLocation('City Hall');
-  const valkea = await makeLocation('Kauppakeskus Valkea');
+  const valkea = await makeLocation('Valkea Shopping Centre');
   const target = await makeShift(hall.id, '2026-12-09', '06:00', '08:30');
 
   // Created out of order on purpose.
@@ -89,7 +89,7 @@ describe('GET /api/shifts/:id/suggestions', () => {
 
     const byName = Object.fromEntries(list.map((s) => [s.name, s]));
     expect(byName.Anna!.reasons).toEqual(['Holiday 7.12–13.12']);
-    expect(byName.Laura!.reasons).toEqual(['Busy: Kauppakeskus Valkea 06:00–09:00']);
+    expect(byName.Laura!.reasons).toEqual(['Busy: Valkea Shopping Centre 06:00–09:00']);
     expect(byName.Antti!.reasons).toEqual([]);
   });
 

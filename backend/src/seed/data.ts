@@ -12,13 +12,23 @@ export const MANAGER = {
 };
 
 const CITY_HALL = 'Oulu City Hall';
-const VALKEA = 'Kauppakeskus Valkea';
+const VALKEA = 'Valkea Shopping Centre';
 const UNIVERSITY = 'University of Oulu, Linnanmaa campus';
 const LIBRARY = 'Oulu City Library';
 const THEATRE = 'Oulu City Theatre';
 const TIETOMAA = 'Tietomaa Science Centre';
 const ART_MUSEUM = 'Oulu Art Museum';
 const HOSPITAL = 'Oulu University Hospital, outpatient wing';
+
+/** Names earlier versions seeded, so that a database seeded before a rename can catch up. */
+export const OLD_LOCATION_NAMES: [old: string, current: string][] = [
+  ['Oulu City Hall (Oulun kaupungintalo)', CITY_HALL],
+  ['Kauppakeskus Valkea', VALKEA],
+  ['Oulu City Library (pääkirjasto)', LIBRARY],
+  ['Oulu City Theatre (Oulun teatteri)', THEATRE],
+  ['Oulu Art Museum (OMA)', ART_MUSEUM],
+  ['Oulu University Hospital (OYS), outpatient wing', HOSPITAL],
+];
 
 const employee = (name: string, color: string, homes: string[]) => ({
   name,

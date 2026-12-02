@@ -1,16 +1,24 @@
 import bcrypt from 'bcryptjs';
-import { asc, between } from 'drizzle-orm';
+import { asc, between, eq } from 'drizzle-orm';
 import { config } from '../config';
 import { db } from '../db/client';
 import { absences, assignments, contractSlots, locations, shifts, users } from '../db/schema';
 import { addDays, isoWeekBounds } from '../lib/dates';
 import { ensureShifts } from '../services/shifts';
-import { CONTRACTS, EMPLOYEES, LOCATIONS, MANAGER } from './data';
+import { CONTRACTS, EMPLOYEES, LOCATIONS, MANAGER, OLD_LOCATION_NAMES } from './data';
 import { planAssignments } from './planAssignments';
 
-/** Fills an empty database with the demo data, dated around `today`. False if there are users. */
+/**
+ * Fills an empty database with the demo data, dated around `today`. False if there are users;
+ * then it only renames locations that still have a name an earlier seed gave them.
+ */
 export async function runSeed(today: string): Promise<boolean> {
-  if ((await db.select({ id: users.id }).from(users).limit(1)).length > 0) return false;
+  if ((await db.select({ id: users.id }).from(users).limit(1)).length > 0) {
+    for (const [old, current] of OLD_LOCATION_NAMES) {
+      await db.update(locations).set({ name: current }).where(eq(locations.name, old));
+    }
+    return false;
+  }
 
   // Hashed before the transaction, because hashing is deliberately slow.
   const accounts = await Promise.all(

@@ -279,7 +279,7 @@ Both packages resolve `@shared/*` → `../shared/*` (tsconfig `paths`, plus a Vi
 
 - [x] **Step 1: Write the failing tests** in `assignments.test.ts`:
   - The manager assigns an available employee and gets 201. An employee calling the same endpoint gets 403.
-  - Overlap: an employee on Valkea 06:00–09:00 cannot take City Hall 06:00–08:30 that day. The response is 409 and the message contains `Busy: Kauppakeskus Valkea 06:00–09:00`.
+  - Overlap: an employee on Valkea 06:00–09:00 cannot take City Hall 06:00–08:30 that day. The response is 409 and the message contains `Busy: Valkea Shopping Centre 06:00–09:00`.
   - **Review Focus 1:** an employee on City Hall 06:00–08:30 *can* take a shift starting at 08:30.
   - Absence: an employee with sick leave 2026-12-01–2026-12-03 is rejected for a 2026-12-02 shift with a message containing `Sick leave 1.12–3.12`.
   - **Review Focus 2:** an employee at 35 h that week can take a 2.5 h shift, giving 37.5. At 37.5 h, a 2 h shift is rejected with `Would exceed weekly hours (39.5 / 37.5 h)`.

@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { db, pool } from '../src/db/client';
 import { absences, assignments, contractSlots, locations, shifts, users } from '../src/db/schema';
@@ -215,6 +216,17 @@ describe('runSeed', () => {
   });
 
   it('does nothing when the database already has users', async () => {
+    expect(await runSeed(TODAY)).toBe(false);
+    expect(await load()).toEqual(data);
+  });
+
+  it('renames locations still carrying an old seed name, and nothing else', async () => {
+    const [valkea, hospital] = ['Valkea Shopping Centre', 'Oulu University Hospital, outpatient wing'];
+    await db.update(locations).set({ name: 'Kauppakeskus Valkea' }).where(eq(locations.name, valkea));
+    await db
+      .update(locations)
+      .set({ name: 'Oulu University Hospital (OYS), outpatient wing' })
+      .where(eq(locations.name, hospital));
     expect(await runSeed(TODAY)).toBe(false);
     expect(await load()).toEqual(data);
   });

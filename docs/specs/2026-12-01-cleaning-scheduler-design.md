@@ -125,7 +125,7 @@ repo/
    - **Unavailable** employees come below, greyed out, with every reason that applies:
      - "Sick leave 1.12–3.12"
      - "Holiday 7.12–13.12"
-     - "Busy: Kauppakeskus Valkea 06:00–09:00"
+     - "Busy: Valkea Shopping Centre 06:00–09:00"
      - "Would exceed weekly hours (36 / 37.5 h)"
      - "Already on this shift"
    - The Assign button is disabled for unavailable employees. The backend enforces the same rules (1–4), so the UI and the API always agree.
@@ -167,7 +167,7 @@ The selected view, range and date are kept in the URL query string, so a reload 
                  Mon 30.11         Tue 1.12          Wed 2.12     ...
 City Hall        06–08:30 Anna     06–08:30 ░EMPTY░  06–08:30 Mikko
 Valkea           06–09 Anna+Juho   06–09 ░1/2░ Sanna ...
-Hospital          17–21 Laura+Ville 17–21 ░EMPTY░     ...
+Hospital         17–21 Laura+Ville 17–21 ░EMPTY░     ...
 ```
 
 - Each cell holds shift cards. A filled card shows the employee names in their colors, an empty card is grey and hatched, and a partially filled card is amber and shows "1/2".
@@ -227,7 +227,7 @@ The times follow how each kind of site is really cleaned. Offices, shops, librar
 | # | Location | Address | Contract slots | Staff | h/week |
 |---|---|---|---|---|---|
 | 1 | Oulu City Hall | Torikatu 10, 90100 Oulu | Mon–Fri 06:00–08:30 | 1 | 12.5 |
-| 2 | Kauppakeskus Valkea | Isokatu 25, 90100 Oulu | Mon–Sat 06:00–09:00 | 2 | 36 |
+| 2 | Valkea Shopping Centre | Isokatu 25, 90100 Oulu | Mon–Sat 06:00–09:00 | 2 | 36 |
 |   |  |  | Sun 08:00–11:00 | 1 | 3 |
 | 3 | University of Oulu, Linnanmaa campus | Pentti Kaiteran katu 1, 90570 Oulu | Mon–Fri 17:00–20:00 | 2 | 30 |
 | 4 | Oulu City Library | Kaarlenväylä 3, 90100 Oulu | Mon–Fri 07:30–09:30 | 1 | 10 |
