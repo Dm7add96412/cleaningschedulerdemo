@@ -13,4 +13,9 @@ export interface TravelWarningDto { employeeId: number; fromShiftId: number; toS
 export interface ScheduleDto { from: string; to: string; shifts: ShiftDto[]; absences: AbsenceDto[]; travelWarnings: TravelWarningDto[] }
 export interface SuggestionDto { employeeId: number; name: string; color: string; available: boolean; weekHours: number; workedHereBefore: boolean; travelWarning: string | null; reasons: string[] }
 export interface CreateAbsenceResult { absence: AbsenceDto; freedShifts: ShiftDto[] }
-export interface ApiErrorBody { error: { code: string; message: string } }
+/** One open place and who autofill would put there. */
+export interface AutofillPlaceDto { shiftId: number; proposed: SuggestionDto | null; alternatives: SuggestionDto[] }
+export interface AutofillPreviewDto { places: AutofillPlaceDto[] }
+/** A row of an autofill that could not be made, and why. */
+export interface AutofillConflictDto { shiftId: number; employeeId: number; reasons: string[] }
+export interface ApiErrorBody { error: { code: string; message: string; details?: AutofillConflictDto[] } }

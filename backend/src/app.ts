@@ -2,13 +2,15 @@ import cookieParser from 'cookie-parser';
 import express, { Router, type Express } from 'express';
 import { createAuthRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
+import { todayInHelsinki } from './lib/today';
 import { absencesRouter } from './routes/absences';
 import { assignmentsRouter } from './routes/assignments';
+import { createAutofillRouter } from './routes/autofill';
 import { catalogRouter } from './routes/catalog';
 import { scheduleRouter } from './routes/schedule';
 import { shiftsRouter } from './routes/shifts';
 
-export function createApp(): Express {
+export function createApp({ today = () => todayInHelsinki() }: { today?: () => string } = {}): Express {
   const app = express();
   // Behind nginx, every request comes from the proxy; this reads the visitor's address that the
   // proxy passes on, which the login limit needs. Without a proxy, such a header could be forged.
@@ -25,6 +27,7 @@ export function createApp(): Express {
   api.use('/shifts', shiftsRouter);
   api.use('/assignments', assignmentsRouter);
   api.use('/absences', absencesRouter);
+  api.use('/autofill', createAutofillRouter(today));
   api.use(catalogRouter);
   app.use('/api', api);
 

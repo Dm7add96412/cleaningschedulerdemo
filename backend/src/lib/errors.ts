@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
-import type { ApiErrorBody } from '@shared/dto';
+import type { ApiErrorBody, AutofillConflictDto } from '@shared/dto';
 
 /** An expected failure that is safe to describe to the client. */
 export class AppError extends Error {
@@ -8,6 +8,8 @@ export class AppError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Structured detail the client can act on, such as which rows of a request failed. */
+    readonly details?: AutofillConflictDto[],
   ) {
     super(message);
   }
@@ -30,7 +32,7 @@ function toAppError(err: unknown): AppError {
 }
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  const { status, code, message } = toAppError(err);
-  const body: ApiErrorBody = { error: { code, message } };
+  const { status, code, message, details } = toAppError(err);
+  const body: ApiErrorBody = { error: details === undefined ? { code, message } : { code, message, details } };
   res.status(status).json(body);
 };
