@@ -1,6 +1,7 @@
 import type { EmployeeDto, ShiftDto, UserDto } from '@shared/dto';
 import { shiftStatus } from '../lib/calendar';
 import styles from './ShiftCard.module.css';
+import { WarningSign } from './WarningSign';
 
 interface Props {
   shift: ShiftDto;
@@ -13,10 +14,12 @@ interface Props {
    * introduced with "With".
    */
   rowEmployeeId?: number;
+  /** Manager only: why a shift on this card makes a tight bike trip, one line each. */
+  travelWarnings?: string[];
   onClick(shiftId: number): void;
 }
 
-export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, onClick }: Props) {
+export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, travelWarnings = [], onClick }: Props) {
   const status = shiftStatus(shift);
   const mine = shift.assignments.some((a) => a.employeeId === me.id);
   const inRow = rowEmployeeId !== undefined;
@@ -32,13 +35,19 @@ export function ShiftCard({ shift, employees, me, locationName, rowEmployeeId, o
   ]
     .filter(Boolean)
     .join(' · ');
+  const title = [inRow && tooltip, ...travelWarnings].filter(Boolean).join('\n');
 
   return (
     <button type="button" className={classes} data-shift-id={shift.id}
-      title={inRow ? tooltip : undefined}
+      title={title || undefined}
       onClick={() => onClick(shift.id)}>
       <span className={styles.time}>
         {shift.startTime}–{shift.endTime}
+        {travelWarnings.length > 0 && (
+          <span role="img" aria-label="Tight trip" className={styles.travel}>
+            <WarningSign />
+          </span>
+        )}
       </span>
       {locationName && (
         // The title gives the whole name if a long one is cut short.

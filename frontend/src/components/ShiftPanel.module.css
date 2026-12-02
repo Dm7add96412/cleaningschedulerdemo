@@ -39,3 +39,9 @@
 .unavailable .swatch {
   opacity: 0.4;
 }
+
+/* A tight bike trip: amber, so it reads as a caution rather than a refusal. */
+.item small.travel,
+.unavailable small.travel {
+  color: #b45309;
+}

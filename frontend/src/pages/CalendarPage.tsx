@@ -115,6 +115,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           location={selectedLocation}
           employees={employees.data}
           me={me}
+          travelWarnings={schedule.data?.travelWarnings}
           onClose={closeShift}
         />
       )}

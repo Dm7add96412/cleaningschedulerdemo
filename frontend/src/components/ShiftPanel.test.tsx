@@ -81,6 +81,28 @@ describe('ShiftPanel', () => {
     expect(items[1]).not.toHaveTextContent('/');
   });
 
+  it('notes tight bike trips of assigned and available people', async () => {
+    const message = 'Tight trip: Valkea → City Hall, ~9 min by bike, 0 min between';
+    mockFetch({
+      'GET /api/shifts/7/suggestions': {
+        body: [suggestion(3, 'Mikko Virtanen', { travelWarning: 'Tight trip: Valkea → City Hall, ~9 min by bike, 5 min between' })],
+      },
+    });
+    renderWithProviders(
+      <ShiftPanel
+        shift={shift}
+        location={locations[0]!}
+        employees={employees}
+        me={manager}
+        travelWarnings={[{ employeeId: 2, fromShiftId: 3, toShiftId: 7, neededMinutes: 9, gapMinutes: 0, message }]}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(within(screen.getByRole('list', { name: 'Assigned' })).getByText(message)).toBeInTheDocument();
+    const [mikko] = within(await section('Available')).getAllByRole('listitem');
+    expect(mikko).toHaveTextContent('Tight trip: Valkea → City Hall, ~9 min by bike, 5 min between');
+  });
+
   it('shows every reason someone is unavailable, with Assign disabled', async () => {
     mockFetch(suggestionsRoute);
     renderPanel();

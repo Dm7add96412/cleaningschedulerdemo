@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
-import { absentEmployeeIds, dayHeader, formatHours, isMorningShift, shiftHours, shiftStatus, type View } from '../lib/calendar';
+import { absentEmployeeIds, dayHeader, formatHours, isMorningShift, shiftHours, shiftStatus, travelMessagesFor, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './WeekGrid.module.css';
@@ -47,6 +47,7 @@ export function WeekGrid(props: Props) {
         me={me}
         locationName={rowEmployeeId === undefined ? undefined : locationName(shift.locationId)}
         rowEmployeeId={rowEmployeeId}
+        travelWarnings={travelMessagesFor(schedule.travelWarnings, shift.id, employees, rowEmployeeId)}
         onClick={props.onShiftClick}
       />
     ));

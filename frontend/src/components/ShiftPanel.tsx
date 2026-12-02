@@ -1,4 +1,4 @@
-import type { EmployeeDto, LocationDto, ShiftDto, UserDto } from '@shared/dto';
+import type { EmployeeDto, LocationDto, ShiftDto, TravelWarningDto, UserDto } from '@shared/dto';
 import { ShiftDetails } from './ShiftDetails';
 import { SidePanel } from './SidePanel';
 
@@ -7,6 +7,8 @@ interface Props {
   location: LocationDto;
   employees: EmployeeDto[];
   me: UserDto;
+  /** Manager only: tight bike trips; those touching this shift are shown. */
+  travelWarnings?: TravelWarningDto[];
   /** Given when the panel was opened from a list to return to. */
   onBack?(): void;
   onClose(): void;

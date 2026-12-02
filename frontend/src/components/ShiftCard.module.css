@@ -90,3 +90,15 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
+
+/* A tight bike trip: amber, beside the time. */
+.time {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.travel {
+  display: inline-flex;
+  color: #b45309;
+}

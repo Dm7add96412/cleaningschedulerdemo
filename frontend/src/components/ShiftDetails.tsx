@@ -1,4 +1,4 @@
-import type { EmployeeDto, LocationDto, ShiftDto, SuggestionDto, UserDto } from '@shared/dto';
+import type { EmployeeDto, LocationDto, ShiftDto, SuggestionDto, TravelWarningDto, UserDto } from '@shared/dto';
 import { useAssign, useSuggestions, useUnassign } from '../api/hooks';
 import { dayHeader, formatHours, mapsUrl } from '../lib/calendar';
 import styles from './ShiftPanel.module.css';
@@ -8,10 +8,12 @@ interface Props {
   location: LocationDto;
   employees: EmployeeDto[];
   me: UserDto;
+  /** Manager only: tight bike trips; those touching this shift are shown. */
+  travelWarnings?: TravelWarningDto[];
 }
 
 /** One shift: where and when, who is on it, and for the manager, who could be. */
-export function ShiftDetails({ shift, location, employees, me }: Props) {
+export function ShiftDetails({ shift, location, employees, me, travelWarnings = [] }: Props) {
   const isManager = me.role === 'manager';
   const assign = useAssign();
   const unassign = useUnassign();
@@ -48,6 +50,7 @@ export function ShiftDetails({ shift, location, employees, me }: Props) {
                 ) : (
                   person.reasons.map((reason) => <small key={reason}>{reason}</small>)
                 )}
+                {person.travelWarning && <small className={styles.travel}>{person.travelWarning}</small>}
               </div>
               <button
                 type="button"
@@ -99,6 +102,17 @@ export function ShiftDetails({ shift, location, employees, me }: Props) {
               <div>
                 <span className={styles.swatch} style={{ background: employee(assignment.employeeId)?.color }} />
                 <strong>{name}</strong>
+                {travelWarnings
+                  .filter(
+                    (w) =>
+                      w.employeeId === assignment.employeeId &&
+                      (w.fromShiftId === shift.id || w.toShiftId === shift.id),
+                  )
+                  .map((w) => (
+                    <small key={`${w.fromShiftId}-${w.toShiftId}`} className={styles.travel}>
+                      {w.message}
+                    </small>
+                  ))}
               </div>
               {isManager && (
                 <button

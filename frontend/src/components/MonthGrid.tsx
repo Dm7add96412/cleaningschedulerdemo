@@ -1,5 +1,5 @@
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
-import { absentEmployeeIds, dayHeader, monthGrid, shiftStatus, shortDate, type View } from '../lib/calendar';
+import { absentEmployeeIds, dayHeader, monthGrid, shiftStatus, shortDate, travelMessagesFor, type View } from '../lib/calendar';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './MonthGrid.module.css';
@@ -108,6 +108,12 @@ export function MonthGrid(props: Props) {
               view === 'employee' ? locations.find((l) => l.id === shift.locationId)?.name : undefined
             }
             rowEmployeeId={view === 'employee' ? id : undefined}
+            travelWarnings={travelMessagesFor(
+              schedule.travelWarnings,
+              shift.id,
+              employees,
+              view === 'employee' ? id : undefined,
+            )}
             onClick={props.onShiftClick}
           />
         ))}

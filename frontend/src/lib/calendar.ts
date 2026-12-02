@@ -13,7 +13,7 @@ import {
   startOfMonth,
 } from 'date-fns';
 import { enGB } from 'date-fns/locale';
-import type { AbsenceDto, ShiftDto } from '@shared/dto';
+import type { AbsenceDto, EmployeeDto, ShiftDto, TravelWarningDto } from '@shared/dto';
 
 export type Range = 'week' | 'month';
 export type View = 'location' | 'employee';
@@ -117,3 +117,21 @@ export const formatHours = (hours: number) => String(Math.round(hours * 100) / 1
 
 export const mapsUrl = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+/**
+ * The tight-trip messages for one shift card. In a person's row, only that person's; elsewhere
+ * everyone's, each starting with the person's name.
+ */
+export function travelMessagesFor(
+  warnings: TravelWarningDto[],
+  shiftId: number,
+  employees: EmployeeDto[],
+  rowEmployeeId?: number,
+): string[] {
+  return warnings
+    .filter((w) => w.fromShiftId === shiftId || w.toShiftId === shiftId)
+    .filter((w) => rowEmployeeId === undefined || w.employeeId === rowEmployeeId)
+    .map((w) =>
+      rowEmployeeId === undefined ? `${employees.find((e) => e.id === w.employeeId)?.name}: ${w.message}` : w.message,
+    );
+}

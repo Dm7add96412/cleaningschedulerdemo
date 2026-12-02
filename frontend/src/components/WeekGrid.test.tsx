@@ -273,3 +273,36 @@ describe('WeekGrid, names on employee view cards', () => {
     for (const box of screen.getAllByText('Holiday')) expect(box).toHaveClass('tall');
   });
 });
+
+describe('WeekGrid, tight bike trips', () => {
+  /** Anna: City Hall 06:00–08:30, then Valkea from 08:30. */
+  const message = 'Tight trip: City Hall → Valkea, ~9 min by bike, 0 min between';
+  const tight = {
+    ...schedule,
+    shifts: [
+      makeShift(11, 1, '2026-12-01', [2]),
+      makeShift(18, 2, '2026-12-01', [2], { startTime: '08:30', endTime: '10:00' }),
+      makeShift(19, 1, '2026-12-02', [3]),
+    ],
+    travelWarnings: [
+      { employeeId: 2, fromShiftId: 11, toShiftId: 18, neededMinutes: 9, gapMinutes: 0, message },
+    ],
+  };
+
+  it("marks both shifts in the person's row, with the reason in the tooltip", () => {
+    renderGrid({ view: 'employee', schedule: tight });
+    for (const id of [11, 18]) {
+      const shown = cards(rowFor('Anna')).find((c) => c.dataset.shiftId === String(id))!;
+      expect(within(shown).getByLabelText('Tight trip')).toBeInTheDocument();
+      expect(shown.title).toContain(message);
+    }
+    expect(within(card(19)).queryByLabelText('Tight trip')).not.toBeInTheDocument();
+  });
+
+  it('names the person in the location view', () => {
+    renderGrid({ schedule: tight });
+    expect(within(card(11)).getByLabelText('Tight trip')).toBeInTheDocument();
+    expect(card(11).title).toBe(`Anna Korhonen: ${message}`);
+    expect(card(19).title).toBe('');
+  });
+});
