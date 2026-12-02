@@ -1,4 +1,5 @@
 import cookieParser from 'cookie-parser';
+import { join } from 'node:path';
 import express, { Router, type Express } from 'express';
 import { createAuthRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
@@ -34,6 +35,16 @@ export function createApp({ today = () => todayInHelsinki() }: { today?: () => s
   api.use('/planner', createPlannerRouter(today));
   api.use(catalogRouter);
   app.use('/api', api);
+
+  // In production one server is the whole app: it also serves the built frontend, and the
+  // frontend's own page for any other address, which the app's router then handles.
+  const staticDir = process.env.STATIC_DIR;
+  if (staticDir) {
+    app.use(express.static(staticDir, { index: false }));
+    app.get(/^(?!\/api\/).*/, (_req, res) => {
+      res.sendFile(join(staticDir, 'index.html'));
+    });
+  }
 
   app.use(() => {
     throw new AppError(404, 'NOT_FOUND', 'Not found');

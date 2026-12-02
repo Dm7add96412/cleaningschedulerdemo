@@ -1,0 +1,28 @@
+# The whole app in one image, for Fly.io: the API also serves the built frontend.
+# Local development keeps using docker-compose.yml (separate db, api and web containers).
+
+FROM node:22-alpine AS frontend
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+COPY shared /app/shared
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app/backend
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY backend/tsconfig.json ./
+COPY backend/drizzle ./drizzle
+COPY backend/src ./src
+COPY shared /app/shared
+COPY --from=frontend /app/frontend/dist /app/public
+
+ENV NODE_ENV=production \
+    STATIC_DIR=/app/public \
+    PORT=3000
+USER node
+EXPOSE 3000
+# Migrations run, and the demo data is loaded into an empty database, before the server starts.
+CMD ["node", "--import", "tsx", "src/server.ts"]

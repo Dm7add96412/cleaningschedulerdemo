@@ -158,6 +158,31 @@ Contract times are turned into dated shifts the first time a date range is viewe
 stored as bcrypt hashes, and the session is a signed token in an `HttpOnly` cookie. Dates and times
 are Finnish wall-clock values without timezones.
 
+## Deploying to Fly.io with a Neon database
+
+The app runs on [Fly.io](https://fly.io) as one machine, and the API serves the built frontend
+too (`Dockerfile.fly`, `fly.toml`). The database is a free [Neon](https://neon.tech) Postgres. On
+its first start the app creates the tables and loads the demo data.
+
+1. **Neon:** create a project in the region **AWS Europe Central 1 (Frankfurt)**, close to the
+   app's Fly region. Copy its connection string, the one that starts with `postgresql://` and ends
+   with `?sslmode=require`.
+2. **Fly:** install [flyctl](https://fly.io/docs/flyctl/install/) and log in with `fly auth login`.
+3. Create the app: `fly apps create cleaning-scheduler`. If that name is taken, pick another and
+   change `app` in `fly.toml` to it.
+4. Set the secrets in your own terminal, so that they never end up anywhere else:
+
+   ```sh
+   fly secrets set --stage      DATABASE_URL='postgresql://…?sslmode=require'      JWT_SECRET="$(openssl rand -hex 32)"      MANAGER_PASSWORD='a long password of your own'
+   ```
+
+5. Deploy: `fly deploy`. The app is then at `https://<app name>.fly.dev`. Run `fly deploy` again
+   after each change.
+
+The demo employee passwords are listed above, so anyone who finds the address can log in as an
+employee. The manager password is yours alone. The machine sleeps when nobody uses it, and so does
+Neon's free database, so the first visit after a while takes a few seconds.
+
 ## Development
 
 You need Node.js 22.12 or newer, and the `.env` file from above. The backend and its tests read it.
