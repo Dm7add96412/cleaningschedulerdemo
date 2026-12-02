@@ -17,7 +17,6 @@ export function UserMenu({ me }: { me: UserDto }) {
   const box = useRef<HTMLDivElement>(null);
   const logout = useLogout();
   const navigate = useNavigate();
-  const label = me.role === 'manager' ? `${me.name} (manager)` : me.name;
 
   useEffect(() => {
     if (!open) return;
@@ -51,7 +50,7 @@ export function UserMenu({ me }: { me: UserDto }) {
       )}
       <button
         type="button"
-        aria-label={label}
+        aria-label={me.name}
         aria-haspopup="menu"
         aria-expanded={open}
         className={styles.user}
@@ -60,7 +59,7 @@ export function UserMenu({ me }: { me: UserDto }) {
         <span aria-hidden="true" className={styles.avatar}>
           {initials(me.name)}
         </span>
-        <span className={styles.name}>{label}</span>
+        <span className={styles.name}>{me.name}</span>
       </button>
     </div>
   );

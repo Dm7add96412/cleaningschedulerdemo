@@ -51,16 +51,16 @@ describe('AppShell sidebar', () => {
     renderShell();
     const [top, bottom] = [sidebar().firstElementChild!, sidebar().lastElementChild!];
     expect(top).toHaveTextContent(/^ViewsLocationEmployee$/);
-    const user = within(bottom as HTMLElement).getByRole('button', { name: 'Tiina Lehtonen (manager)' });
+    const user = within(bottom as HTMLElement).getByRole('button', { name: 'Tiina Lehtonen' });
     expect(user).toHaveAttribute('aria-expanded', 'false');
-    expect(user).toHaveTextContent(/^TLTiina Lehtonen/);
+    expect(user).toHaveTextContent(/^TLTiina Lehtonen$/);
     // Log out waits in the menu.
     expect(screen.queryByRole('menuitem', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
   it('opens and closes the user menu', async () => {
     renderShell();
-    const user = within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen (manager)' });
+    const user = within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen' });
     await userEvent.click(user);
     expect(user).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -111,7 +111,7 @@ describe('AppShell sidebar', () => {
   it('logs out and goes to the login page', async () => {
     const fake = mockFetch({ 'POST /api/auth/logout': { status: 204 } });
     renderShell();
-    await userEvent.click(within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen (manager)' }));
+    await userEvent.click(within(sidebar()).getByRole('button', { name: 'Tiina Lehtonen' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     expect(await screen.findByText('login page')).toBeInTheDocument();
