@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { AutofillConflictDto, PeriodDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { ApiError } from '../api/client';
@@ -46,6 +47,15 @@ export function PlannerPage({ me }: { me: UserDto }) {
   const preview = usePlanPreview(planning?.period ?? null);
   const schedule = useSchedule(planning?.period.from ?? '', planning?.period.to ?? '', planning !== null);
   const apply = useAutofillApply();
+  const client = useQueryClient();
+
+  // A period that could not be planned may no longer be empty: ask for the list again.
+  const previewFailed = preview.error !== null;
+  useEffect(() => {
+    if (!previewFailed) return;
+    setSelected(null);
+    void client.invalidateQueries({ queryKey: ['planner-periods'] });
+  }, [previewFailed, client]);
 
   const places = preview.data?.places ?? [];
   const choiceAt = (i: number): Choice => choices[i] ?? places[i]?.proposed?.employeeId ?? '';
@@ -169,6 +179,13 @@ export function PlannerPage({ me }: { me: UserDto }) {
             <p role="alert" className="error">
               {(preview.error ?? schedule.error)!.message}
             </p>
+          )}
+          {!(preview.data && schedule.data) && (
+            <div className={styles.actions}>
+              <button type="button" onClick={discard}>
+                Back
+              </button>
+            </div>
           )}
           {preview.data && draft && locations.data && employees.data && (
             <>

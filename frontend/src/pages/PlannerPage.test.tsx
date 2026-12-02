@@ -172,4 +172,23 @@ describe('PlannerPage', () => {
     expect(screen.queryByRole('table', { name: 'Hours' })).not.toBeInTheDocument();
     expect(sentBodies(fake, 'POST', '/api/autofill/apply')).toEqual([]);
   });
+
+  it('goes back to the list when the period could not be planned, and asks for the list again', async () => {
+    const fake = setup({
+      'POST /api/planner/preview': {
+        status: 409,
+        body: { error: { code: 'PERIOD_NOT_EMPTY', message: 'Someone is already planned in this period' } },
+      },
+    });
+    await userEvent.click(await screen.findByRole('radio', { name: /Week 51/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Plan automatically' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Someone is already planned in this period');
+    await waitFor(() =>
+      expect(fake.mock.calls.filter(([u]) => String(u) === '/api/planner/periods').length).toBeGreaterThan(1),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('button', { name: 'Plan automatically' })).toBeDisabled();
+  });
 });
