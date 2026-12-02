@@ -6,7 +6,7 @@
   white-space: nowrap;
 }
 
-.button[aria-pressed='true'] {
+.button.active {
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;

@@ -15,7 +15,7 @@ describe('EmployeeFilter', () => {
     expect(show([]).button).toHaveTextContent('All employees');
   });
 
-  it('names one chosen person, and counts several', () => {
+  it('names one chosen person', () => {
     expect(show([3]).button).toHaveTextContent('Mikko Virtanen');
   });
 
@@ -48,5 +48,22 @@ describe('EmployeeFilter', () => {
     await userEvent.click(button);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Employees' })).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it('keeps its Escape from closing other panels too', async () => {
+    const other = vi.fn();
+    document.addEventListener('keydown', other);
+    const { button } = show([]);
+    await userEvent.click(button);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Anna Korhonen' }));
+    await userEvent.keyboard('{Escape}');
+    document.removeEventListener('keydown', other);
+    expect(screen.queryByRole('dialog', { name: 'Employees' })).not.toBeInTheDocument();
+    expect(other).not.toHaveBeenCalledWith(expect.objectContaining({ key: 'Escape' }));
+  });
+
+  it('is not announced as a pressed toggle', () => {
+    expect(show([2]).button).not.toHaveAttribute('aria-pressed');
   });
 });

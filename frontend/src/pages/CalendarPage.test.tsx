@@ -242,10 +242,32 @@ describe('CalendarPage, autofill', () => {
       await userEvent.click(screen.getByRole('button', { name: /^Employees/ }));
       await userEvent.click(screen.getByRole('checkbox', { name: 'Anna Korhonen' }));
 
-      expect(cards()).toEqual([11, 14]);
+      // Shifts that still need people (12 and 13) stay, so they can be filled.
+      expect(cards()).toEqual([11, 13, 14, 12]);
 
       await userEvent.click(screen.getByRole('checkbox', { name: 'Sanna Heikkinen' }));
-      expect(cards()).toEqual([11, 14, 15]);
+      expect(cards()).toEqual([11, 13, 14, 12, 15]);
+    });
+
+    it('ignores ids in the address that are no employee', async () => {
+      open('/?date=2026-12-01&view=employee&people=999');
+      await screen.findByRole('table');
+      expect(screen.getByRole('button', { name: /^Employees/ })).toHaveTextContent('All employees');
+      expect(people().join()).toMatch(/Anna Korhonen/);
+    });
+
+    it('counts only the chosen people as absent', async () => {
+      open('/?date=2026-12-01&view=employee&people=2');
+      await screen.findByRole('table');
+      expect(screen.queryByRole('button', { name: /absent$/ })).not.toBeInTheDocument();
+    });
+
+    it("offers only the chosen people in the month's Show list, and forgets anyone else", async () => {
+      open('/?date=2026-12-01&view=employee&range=month&people=2&focus=3');
+      await screen.findByRole('button', { name: 'Show week of 1.12' });
+      const show = screen.getByRole('combobox', { name: 'Show' });
+      expect(show).toHaveValue('all');
+      expect(within(show).getAllByRole('option').map((o) => o.textContent)).toEqual(['All employees', 'Anna Korhonen']);
     });
 
     it('reads the choice from the address, and shows only those people in the Employee view', async () => {
@@ -272,22 +294,35 @@ describe('CalendarPage, autofill', () => {
         .map((h) => within(h).queryByRole('button')?.textContent)
         .filter(Boolean);
 
-    it('sorts by name, most hours or fewest hours', async () => {
+    const sortButton = () => screen.getByRole('button', { name: /^Sort by hours/ });
+    const nameHeader = () => screen.getAllByRole('columnheader')[0]!;
+
+    it('sorts fewest first on the first click, most first on the second, by name on the third', async () => {
       open('/?date=2026-12-01&view=employee');
       await screen.findByRole('table');
       expect(order()).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
+      expect(nameHeader()).not.toHaveAttribute('aria-sort');
 
-      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort' }), 'Fewest hours');
+      await userEvent.click(sortButton());
       expect(order()).toEqual(['Sanna Heikkinen', 'Mikko Virtanen', 'Anna Korhonen']);
+      expect(nameHeader()).toHaveAttribute('aria-sort', 'ascending');
 
-      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sort' }), 'Most hours');
+      await userEvent.click(sortButton());
       expect(order()).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
+      expect(nameHeader()).toHaveAttribute('aria-sort', 'descending');
+
+      await userEvent.click(sortButton());
+      expect(nameHeader()).not.toHaveAttribute('aria-sort');
     });
 
-    it("is only offered in the Employee view's week", async () => {
-      open('/?date=2026-12-01');
+    it('sits in the top left corner of the grid, in the Employee view only', async () => {
+      open('/?date=2026-12-01&view=employee');
       await screen.findByRole('table');
+      expect(within(nameHeader()).getByRole('button', { name: /^Sort by hours/ })).toBeInTheDocument();
       expect(screen.queryByRole('combobox', { name: 'Sort' })).not.toBeInTheDocument();
+
+      await userEvent.click(within(screen.getByRole('complementary', { name: 'Sidebar' })).getByRole('button', { name: 'Location' }));
+      expect(screen.queryByRole('button', { name: /^Sort by hours/ })).not.toBeInTheDocument();
     });
   });
 });

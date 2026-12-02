@@ -13,6 +13,7 @@ interface Props {
 export function EmployeeFilter({ employees, chosen, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const known = chosen.filter((id) => employees.some((e) => e.id === id));
   const summary =
     known.length === 0
@@ -26,29 +27,32 @@ export function EmployeeFilter({ employees, chosen, onChange }: Props) {
     const closeOutside = (event: MouseEvent) => {
       if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
     document.addEventListener('mousedown', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('mousedown', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
+    return () => document.removeEventListener('mousedown', closeOutside);
   }, [open]);
 
   const toggle = (id: number) =>
     onChange(known.includes(id) ? known.filter((k) => k !== id) : employees.map((e) => e.id).filter((e) => e === id || known.includes(e)));
 
   return (
-    <div ref={box} className={styles.filter}>
+    <div
+      ref={box}
+      className={styles.filter}
+      // Escape closes only this list, not a side panel that is open too, and goes back to the button.
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        event.stopPropagation();
+        setOpen(false);
+        opener.current?.focus();
+      }}
+    >
       <button
         type="button"
         aria-label={`Employees: ${summary}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-pressed={known.length > 0}
-        className={styles.button}
+        ref={opener}
+        className={known.length > 0 ? `${styles.button} ${styles.active}` : styles.button}
         onClick={() => setOpen(!open)}
       >
         {summary} <span aria-hidden="true">▾</span>

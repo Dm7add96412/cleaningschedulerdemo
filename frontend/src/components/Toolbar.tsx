@@ -4,7 +4,7 @@ import type { EmployeeDto, LocationDto } from '@shared/dto';
 import { monthLabel, step, toDateString, weekDatesLabel, weekNumberLabel, type Range } from '../lib/calendar';
 import { DatePicker } from './DatePicker';
 import { EmployeeFilter } from './EmployeeFilter';
-import type { CalendarParams, Sort } from '../state/useCalendarParams';
+import type { CalendarParams } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
 import { WarningSign } from './WarningSign';
 
@@ -54,7 +54,10 @@ function Segmented<T extends string>(props: {
 }
 
 export function Toolbar({ params, locations, employees, unfilled, absent, autofill }: Props) {
-  const choices = params.view === 'location' ? locations : employees;
+  // With people chosen, the Employee month offers only them: anyone else's month would be empty.
+  const chosen = employees.filter((e) => params.people.includes(e.id));
+  const choices = params.view === 'location' ? locations : chosen.length > 0 ? chosen : employees;
+  const focus = choices.some((c) => c.id === params.focus) ? params.focus : 'all';
   const unit = params.range === 'week' ? 'week' : 'month';
   const [picking, setPicking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -69,7 +72,7 @@ export function Toolbar({ params, locations, employees, unfilled, absent, autofi
       {params.range === 'month' && (
         <select
           aria-label="Show"
-          value={String(params.focus)}
+          value={String(focus)}
           onChange={(e) => params.set({ focus: e.target.value === 'all' ? 'all' : Number(e.target.value) })}
         >
           <option value="all">{params.view === 'location' ? 'All locations' : 'All employees'}</option>
@@ -82,14 +85,6 @@ export function Toolbar({ params, locations, employees, unfilled, absent, autofi
       )}
 
       <EmployeeFilter employees={employees} chosen={params.people} onChange={(people) => params.set({ people })} />
-
-      {params.view === 'employee' && params.range === 'week' && (
-        <select aria-label="Sort" className={styles.sort} value={params.sort} onChange={(e) => params.set({ sort: e.target.value as Sort })}>
-          <option value="name">Name</option>
-          <option value="most">Most hours</option>
-          <option value="fewest">Fewest hours</option>
-        </select>
-      )}
 
       {unfilled && (
         <button type="button" className={styles.chip} aria-pressed={unfilled.active} onClick={unfilled.toggle}>

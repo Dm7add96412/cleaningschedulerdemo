@@ -24,8 +24,17 @@ interface Props {
   /** Employee view: only these people's rows; none or missing is everyone. */
   people?: number[];
   /** Employee view: rows by name (as given), or by hours in these days. */
-  sort?: 'name' | 'most' | 'fewest';
+  sort?: Sort;
+  /** Employee view: given, the top left corner is a button that sorts by hours. */
+  onSort?(sort: Sort): void;
 }
+
+type Sort = 'name' | 'most' | 'fewest';
+
+/** Each click of the corner button: fewest hours first, then most first, then back to names. */
+const NEXT_SORT: Record<Sort, Sort> = { name: 'fewest', fewest: 'most', most: 'name' };
+const ARIA_SORT = { name: undefined, fewest: 'ascending', most: 'descending' } as const;
+const SORT_ARROW: Record<Sort, string> = { name: '↕', fewest: '↑', most: '↓' };
 
 interface Row {
   key: string;
@@ -42,6 +51,16 @@ export function WeekGrid(props: Props) {
   const { view, days, schedule, locations, employees, me, onlyUnfilled } = props;
   const visible = onlyUnfilled ? schedule.shifts.filter((s) => shiftStatus(s) !== 'filled') : schedule.shifts;
   const locationName = (id: number) => locations.find((l) => l.id === id)?.name;
+
+  /** Each person's hours in these days, counted from every shift so that a filter changes no one's hours. */
+  const hours = new Map<number, number>();
+  if (view === 'employee') {
+    for (const shift of schedule.shifts) {
+      if (!days.includes(shift.date)) continue;
+      for (const a of shift.assignments) hours.set(a.employeeId, (hours.get(a.employeeId) ?? 0) + shiftHours(shift));
+    }
+  }
+  const hoursOf = (id: number) => hours.get(id) ?? 0;
 
   /** `rowEmployeeId` is given for cards in a person's row, which also name the location. */
   const cards = (shifts: ShiftDto[], rowEmployeeId?: number) =>
@@ -69,10 +88,6 @@ export function WeekGrid(props: Props) {
   /** Each person gets a morning row and an evening row, so that empty halves of the day stand out. */
   const personRows = (employee: EmployeeDto): Row[] => {
     const isAssigned = (shift: ShiftDto) => shift.assignments.some((a) => a.employeeId === employee.id);
-    // Counted from every shift, so that the filter does not change anyone's hours.
-    const hours = schedule.shifts
-      .filter((s) => days.includes(s.date) && isAssigned(s))
-      .reduce((sum, s) => sum + shiftHours(s), 0);
     const { onMarkAbsent } = props;
     const build = (part: 'Morning' | 'Evening'): Row => ({
       key: `employee-${employee.id}-${part}`,
@@ -96,7 +111,7 @@ export function WeekGrid(props: Props) {
               <span>{employee.name}</span>
             )}
             <small>
-              {formatHours(hours)} / {formatHours(employee.maxWeeklyHours)} h
+              {formatHours(hoursOf(employee.id))} / {formatHours(employee.maxWeeklyHours)} h
             </small>
           </>
         ) : (
@@ -132,10 +147,6 @@ export function WeekGrid(props: Props) {
   };
 
   const employeeRows = (): Row[] => {
-    const hoursOf = (id: number) =>
-      schedule.shifts
-        .filter((s) => days.includes(s.date) && s.assignments.some((a) => a.employeeId === id))
-        .reduce((sum, s) => sum + shiftHours(s), 0);
     const byHours = props.sort === 'most' ? -1 : props.sort === 'fewest' ? 1 : 0;
     const chosen = props.people && props.people.length > 0 ? new Set(props.people) : null;
     // A logged-in employee's own row comes first; then by hours if asked, else as given (by name).
@@ -150,6 +161,8 @@ export function WeekGrid(props: Props) {
   };
 
   const rows = view === 'location' ? locationRows() : employeeRows();
+  const sort = props.sort ?? 'name';
+  const sortable = view === 'employee' && props.onSort;
 
   if (view === 'employee' && props.onlyAbsent && rows.length === 0) {
     return <p className={styles.empty}>No one is absent this week.</p>;
@@ -162,8 +175,25 @@ export function WeekGrid(props: Props) {
         className={[styles.table, view === 'employee' && styles.people, props.draft && styles.draft].filter(Boolean).join(' ')}
       >
         <div role="row" className={styles.row}>
-          <div role="columnheader" className={styles.corner}>
+          <div role="columnheader" className={styles.corner} aria-sort={sortable ? ARIA_SORT[sort] : undefined}>
             <span className={styles.hidden}>{view === 'location' ? 'Location' : 'Employee'}</span>
+            {sortable && (
+              <button
+                type="button"
+                className={sort === 'name' ? styles.sort : `${styles.sort} ${styles.sorted}`}
+                aria-label={`Sort by hours${sort === 'fewest' ? ', fewest first' : sort === 'most' ? ', most first' : ''}`}
+                title={
+                  sort === 'name'
+                    ? 'Sort by hours, fewest first'
+                    : sort === 'fewest'
+                      ? 'Sort by hours, most first'
+                      : 'Sort by name'
+                }
+                onClick={() => props.onSort!(NEXT_SORT[sort])}
+              >
+                Hours <span aria-hidden="true">{SORT_ARROW[sort]}</span>
+              </button>
+            )}
           </div>
           {days.map((day) => (
             <div key={day} role="columnheader" className={styles.dayHeader}>

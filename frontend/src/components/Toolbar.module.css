@@ -54,11 +54,6 @@
   max-width: 100%;
 }
 
-/* The sort choices are short. */
-.toolbar select.sort {
-  width: auto;
-}
-
 .navigation {
   display: flex;
   flex-wrap: wrap;

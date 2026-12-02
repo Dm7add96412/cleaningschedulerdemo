@@ -29,7 +29,9 @@ export function MonthGrid(props: Props) {
   const { view, date, schedule, locations, employees, me } = props;
   const weeks = monthGrid(date);
   const month = date.slice(0, 7);
-  const choices: { id: number }[] = view === 'location' ? locations : employees;
+  const chosen = employees.filter((e) => props.people?.includes(e.id));
+  // With people chosen, someone else's month would be empty: it shows everyone's instead.
+  const choices: { id: number }[] = view === 'location' ? locations : chosen.length > 0 ? chosen : employees;
   // A stale or mistyped link may name an id that does not exist.
   const focus = choices.some((c) => c.id === props.focus) ? (props.focus as number) : 'all';
 

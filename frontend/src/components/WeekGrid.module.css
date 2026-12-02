@@ -162,3 +162,16 @@
   border-style: dashed;
   border-color: var(--accent);
 }
+
+/* Employee view: the top left corner sorts the people by their hours. */
+.sort {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.sorted {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
