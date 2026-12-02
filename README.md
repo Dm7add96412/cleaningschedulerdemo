@@ -73,11 +73,19 @@ all its data.
 1. Log in as the manager. Unfilled shifts have red stripes and half-filled ones are amber. The
    **unfilled** button shows only those.
 2. Click one. The side panel ranks who can take it and says why the others cannot.
-3. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are
+3. Click **Autofill**, next to the unfilled button. It proposes a person for every open place from
+   today on, fewest hours first. Change or drop any proposal, then **Assign** them all at once, or
+   **Cancel** to save nothing.
+4. An amber ⚠ on a shift means a **tight trip**: someone has two shifts in a row at places too far
+   apart to cycle between in the gap. Hover it, or open the shift, to see the estimate. It never
+   blocks anything; it is for you to decide. The estimate is the straight-line distance × 1.3 at
+   15 km/h, plus 5 minutes; set `BIKE_SPEED_KMH`, `DETOUR_FACTOR` and `BUFFER_MINUTES` in `.env` to
+   change it.
+5. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are
    away) and click a name to mark that person absent. After
    you confirm, the freed shifts are listed so you can cover them one by one. A warning sign on
    **Location** shows that the week or month you are viewing has shifts that still need people.
-4. Log out and log in as an employee. Their own row comes first, and colleagues' absences show only
+6. Log out and log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".
 
 ![Suggestions for an unfilled shift](docs/screenshots/suggestions.png)

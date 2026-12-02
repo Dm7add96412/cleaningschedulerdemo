@@ -3,6 +3,9 @@
 Date: 2026-12-01
 Status: Draft, awaiting approval
 
+Later additions: autofill and the bike travel check, in
+`docs/superpowers/specs/2026-12-02-autofill-and-travel-check-design.md`.
+
 ## 1. Intent
 
 This is a demo app for a job application. It is a shift-scheduling tool for a fictional cleaning company in Oulu, Finland.
