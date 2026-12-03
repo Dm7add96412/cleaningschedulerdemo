@@ -183,14 +183,23 @@ export function openPlacesIn(shifts: ShiftDto[], scope: AutofillScope): number {
     .reduce((n, s) => n + Math.max(0, s.requiredStaff - s.assignments.length), 0);
 }
 
-/** The shifts in the scope that Clear shifts would take someone off: anyone, or only the chosen people. */
-export function clearableShifts(shifts: ShiftDto[], scope: AutofillScope, people: number[]): ShiftDto[] {
+/**
+ * The shifts in the scope that Clear shifts would take someone off: anyone, or only the chosen
+ * people. Shifts that have started by `now` (a date and an HH:MM time) are kept, as the server keeps them.
+ */
+export function clearableShifts(
+  shifts: ShiftDto[],
+  scope: AutofillScope,
+  people: number[],
+  now: { date: string; time: string },
+): ShiftDto[] {
   const { from, to } = scope;
   const chosen = new Set(people);
   return shifts.filter(
     (s) =>
       s.date >= from &&
       s.date <= to &&
+      (s.date > now.date || (s.date === now.date && s.startTime > now.time)) &&
       atScopeLocation(s, scope) &&
       s.assignments.some((a) => chosen.size === 0 || chosen.has(a.employeeId)),
   );

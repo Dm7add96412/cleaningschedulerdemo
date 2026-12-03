@@ -12,9 +12,17 @@ nothing is assigned automatically. Employees see the whole schedule, read-only.
 
 ## Run it
 
-You need Docker with Compose.
+You need Git and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker
+Engine with Compose). Nothing else: Node.js and PostgreSQL run inside the containers.
 
-**1. Create the `.env` file.** It holds the database password, the key that signs logins and the
+**1. Get the code.**
+
+```sh
+git clone <this repository's URL> cleaning-scheduler
+cd cleaning-scheduler
+```
+
+**2. Create the `.env` file.** It holds the database password, the key that signs logins and the
 manager's password, and the app does not start without it. Copy the example and fill in all three values:
 
 ```sh
@@ -30,7 +38,7 @@ docker run --rm node:22-alpine node -e "console.log(require('crypto').randomByte
 
 Git ignores `.env`. Never commit it.
 
-**2. Start the app.**
+**3. Start the app.**
 
 ```sh
 docker compose up --build
@@ -39,7 +47,12 @@ docker compose up --build
 Then open <http://localhost:8080>. The first start creates the database and fills it with demo data
 dated around today.
 
-To start again with fresh data, run `docker compose down -v` first. **This deletes the database.**
+The app runs from images built at that moment. **After pulling or changing the code, run
+`docker compose up -d --build` again**, or you keep seeing the old version. Your data is kept: on
+start the API applies any new database changes (migrations) by itself.
+
+To stop the app, run `docker compose down`. To start again with fresh data, run
+`docker compose down -v` first. **This deletes the database.**
 
 The database keeps the password it was first created with. If you change `POSTGRES_PASSWORD` later,
 change it in the database too, or delete the database with `docker compose down -v`.
@@ -76,24 +89,33 @@ all its data.
 3. Click **Autofill**, next to the unfilled button. It proposes a person for every open place from
    today on, fewest hours first. Change or drop any proposal, then **Assign** them all at once, or
    **Cancel** to save nothing.
-4. An amber ⚠ on a shift means a **tight trip**: someone has two shifts in a row at places too far
+4. Narrow the calendar with the **employee** and **location** filters in the toolbar. The one you
+   choose first leads: pick two locations, and the employee list offers only the people working
+   there, while ticking people on and off leaves your locations alone. Pick people first, and it is
+   the other way round. **Clear all filters** turns every filter off. Autofill and the red **Clear
+   all shifts** (by the arrows) act only on what the filters show; Clear all shifts asks first, and
+   keeps shifts that have already started.
+5. Drag a row by its name to reorder the week's rows, in either view. The order is saved for your
+   account, so it follows you to another browser. In the Employee view, **Hours** in the top left
+   corner sorts people by their hours this week; **Reset** brings back the default order.
+6. An amber ⚠ on a shift means a **tight trip**: someone has two shifts in a row at places too far
    apart to cycle between in the gap. Hover it, or open the shift, to see the estimate. It never
    blocks anything; it is for you to decide. The shift panel suggests one-click
    fixes under the warning: hand one of the shifts to someone free, or swap shifts with a colleague. The estimate is the straight-line distance × 1.3 at
    15 km/h, plus 5 minutes; set `BIKE_SPEED_KMH`, `DETOUR_FACTOR` and `BUFFER_MINUTES` in `.env` to
    change it.
-5. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are
+7. In the sidebar, switch to the **Employee** view (its **absent** button shows only the people who are
    away) and click a name to mark that person absent. After
    you confirm, the freed shifts are listed so you can cover them one by one. Click a sick leave or holiday to
    move its dates or remove it; days it gains free that person's shifts in the same way. A warning sign on
    **Location** shows that the week or month you are viewing has shifts that still need people.
-6. Under **Plan**, open the **Shift planner**. It lists the coming weeks and months that nobody is
+8. Under **Plan**, open the **Shift planner**. It lists the coming weeks and months that nobody is
    planned on yet. Pick one and press **Plan automatically**: whoever worked fewer hours in the
    previous week or month gets more this time, and tight bike trips are avoided. The proposal is a
    dashed draft beside each person's hours (last period → this plan); click a shift to change who
    works it, then **Approve shifts** to save it all at once or **Discard** it. A warning sign on **Shift planner**
    means next week has nobody planned yet.
-7. Click your name at the bottom left and choose **Log out**, then log in as an employee. Their own row comes first, and colleagues' absences show only
+9. Click your name at the bottom left and choose **Log out**, then log in as an employee. Their own row comes first, and colleagues' absences show only
    as "Absent".
 
 ![Suggestions for an unfilled shift](docs/screenshots/suggestions.png)
@@ -152,7 +174,7 @@ One origin serves both the app and the API, so the login cookie needs no cross-s
 | `backend/` | Express, TypeScript, Drizzle ORM, zod; `routes/` → `services/` → `db/` |
 | `shared/` | The API's types, used by both |
 | `docker/` | nginx configuration and database setup |
-| `docs/` | The [design spec](docs/specs/2026-12-01-cleaning-scheduler-design.md) and [implementation plan](docs/plans/2026-12-01-cleaning-scheduler.md) |
+| `docs/` | The [design spec](docs/specs/2026-12-01-cleaning-scheduler-design.md) and [implementation plan](docs/plans/2026-12-01-cleaning-scheduler.md); later features (Autofill, swaps, the shift planner) in [`docs/superpowers/`](docs/superpowers/) |
 
 Contract times are turned into dated shifts the first time a date range is viewed. Passwords are
 stored as bcrypt hashes, and the session is a signed token in an `HttpOnly` cookie. Dates and times
@@ -173,8 +195,14 @@ its first start the app creates the tables and loads the demo data.
 4. Set the secrets in your own terminal, so that they never end up anywhere else:
 
    ```sh
-   fly secrets set --stage      DATABASE_URL='postgresql://…?sslmode=require'      JWT_SECRET="$(openssl rand -hex 32)"      MANAGER_PASSWORD='a long password of your own'
+   fly secrets set --stage \
+     DATABASE_URL='postgresql://…?sslmode=require' \
+     JWT_SECRET="$(openssl rand -hex 32)" \
+     MANAGER_PASSWORD='a long password of your own'
    ```
+
+   In Windows PowerShell, write it on one line without the `\` marks, and for `JWT_SECRET` paste a
+   value made with the `docker run` command under [Run it](#run-it).
 
 5. Deploy: `fly deploy`. The app is then at `https://<app name>.fly.dev`. Run `fly deploy` again
    after each change.

@@ -74,9 +74,9 @@ function Segmented<T extends string>(props: {
 
 export function Toolbar({ params, locations, employees, unfilled, absent, autofill, clear, filters }: Props) {
   // With people chosen, the Employee month offers only them: anyone else's month would be empty.
-  const chosen = employees.filter((e) => params.people.includes(e.id));
+  const chosen = employees.filter((e) => filters.people.includes(e.id));
   // Likewise, with locations chosen, the Location month offers only them.
-  const chosenPlaces = locations.filter((l) => params.places.includes(l.id));
+  const chosenPlaces = locations.filter((l) => filters.places.includes(l.id));
   const choices =
     params.view === 'location'
       ? chosenPlaces.length > 0

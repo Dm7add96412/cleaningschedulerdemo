@@ -2,38 +2,28 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../auth/middleware';
 import { asyncHandler } from '../lib/asyncHandler';
-import { addDays } from '../lib/dates';
-import { calendarDate, id, idParams } from '../lib/validation';
+import { id, idParams } from '../lib/validation';
 import { clearAssignments, removeAssignment } from '../services/assignments';
 
-/** Six weeks, as for the schedule. */
-const MAX_DAYS = 42;
+/** A month of every location's shifts is a few hundred; this leaves room for more. */
+const MAX_SHIFTS = 2000;
 
-const clearBody = z
-  .object({
-    from: calendarDate,
-    to: calendarDate,
-    locationId: id.optional(),
-    locationIds: z.array(id).min(1).max(500).optional(),
-    employeeIds: z.array(id).min(1).max(500).optional(),
-  })
-  .refine(({ from, to }) => to >= from, { message: 'must not be before "from"', path: ['to'], abort: true })
-  .refine(({ from, to }) => to <= addDays(from, MAX_DAYS - 1), {
-    message: `the range can be at most ${MAX_DAYS} days`,
-    path: ['to'],
-  });
+const clearBody = z.object({
+  shiftIds: z.array(id).min(1).max(MAX_SHIFTS),
+  employeeIds: z.array(id).min(1).max(500).optional(),
+});
 
-/** `today` is given so that tests can fix the date. */
-export function createAssignmentsRouter(today: () => string): Router {
+/** `today` and `time` are given so that tests can fix the clock. */
+export function createAssignmentsRouter(today: () => string, time: () => string): Router {
   const router = Router();
   const managerOnly = [requireAuth, requireRole('manager')];
 
-  /** Takes everyone in the scope off their shifts, from today on. */
+  /** Takes people off the shifts the manager sees, except those that have started. */
   router.post(
     '/clear',
     managerOnly,
     asyncHandler(async (req, res) => {
-      res.json({ clearedShifts: await clearAssignments(clearBody.parse(req.body), today()) });
+      res.json({ clearedShifts: await clearAssignments(clearBody.parse(req.body), today(), time()) });
     }),
   );
 

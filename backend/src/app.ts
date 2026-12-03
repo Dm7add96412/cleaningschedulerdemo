@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import express, { Router, type Express } from 'express';
 import { createAuthRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
-import { todayInHelsinki } from './lib/today';
+import { timeInHelsinki, todayInHelsinki } from './lib/today';
 import { absencesRouter } from './routes/absences';
 import { createAssignmentsRouter } from './routes/assignments';
 import { createAutofillRouter } from './routes/autofill';
@@ -14,7 +14,10 @@ import { createSwapsRouter } from './routes/swaps';
 import { createPlannerRouter } from './routes/planner';
 import { rowOrdersRouter } from './routes/rowOrders';
 
-export function createApp({ today = () => todayInHelsinki() }: { today?: () => string } = {}): Express {
+export function createApp({
+  today = () => todayInHelsinki(),
+  time = () => timeInHelsinki(),
+}: { today?: () => string; time?: () => string } = {}): Express {
   const app = express();
   // Behind nginx, every request comes from the proxy; this reads the visitor's address that the
   // proxy passes on, which the login limit needs. Without a proxy, such a header could be forged.
@@ -29,7 +32,7 @@ export function createApp({ today = () => todayInHelsinki() }: { today?: () => s
   api.use('/auth', createAuthRouter());
   api.use('/schedule', createScheduleRouter(today));
   api.use('/shifts', shiftsRouter);
-  api.use('/assignments', createAssignmentsRouter(today));
+  api.use('/assignments', createAssignmentsRouter(today, time));
   api.use('/absences', absencesRouter);
   api.use('/autofill', createAutofillRouter(today));
   api.use('/swaps', createSwapsRouter(today));

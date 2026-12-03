@@ -16,7 +16,9 @@ import {
   step,
   weekDays,
   weekLabel,
+  clearableShifts,
 } from './calendar';
+import { makeShift } from '../test/fixtures';
 
 const shift = (assigned: number, requiredStaff = 2): ShiftDto => ({
   id: 1,
@@ -175,5 +177,26 @@ describe('openPlacesIn', () => {
     expect(openPlacesIn(shifts, { from: '2026-12-07', to: '2026-12-13' })).toBe(3);
     expect(openPlacesIn(shifts, { from: '2026-12-07', to: '2026-12-13', locationId: 1 })).toBe(2);
     expect(openPlacesIn(shifts, { from: '2026-12-14', to: '2026-12-13' })).toBe(0);
+  });
+});
+
+describe('clearableShifts', () => {
+  const scope = { from: '2026-12-09', to: '2026-12-13' };
+  const now = { date: '2026-12-09', time: '12:00' };
+  const ids = (shifts: ShiftDto[]) => shifts.map((s) => s.id);
+
+  it('keeps shifts that have started, and those nobody is on', () => {
+    const shifts = [
+      makeShift(1, 1, '2026-12-09', [2], { startTime: '06:00' }),
+      makeShift(2, 1, '2026-12-09', [2], { startTime: '18:00' }),
+      makeShift(3, 1, '2026-12-10', [2]),
+      makeShift(4, 1, '2026-12-10'),
+    ];
+    expect(ids(clearableShifts(shifts, scope, [], now))).toEqual([2, 3]);
+  });
+
+  it('counts only shifts with a chosen person on them, at the scope’s locations', () => {
+    const shifts = [makeShift(1, 1, '2026-12-10', [2]), makeShift(2, 1, '2026-12-10', [3]), makeShift(3, 2, '2026-12-10', [2])];
+    expect(ids(clearableShifts(shifts, { ...scope, locationIds: [1] }, [2], now))).toEqual([1]);
   });
 });

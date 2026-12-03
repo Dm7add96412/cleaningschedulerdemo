@@ -231,12 +231,12 @@ describe('CalendarPage, autofill', () => {
     // Shifts 14 and 15 have people; Tuesday's have passed.
     const dialog = screen.getByRole('dialog', { name: 'Clear all shifts' });
     expect(within(dialog).getByText('Are you sure you want to clear all shifts?')).toBeInTheDocument();
-    expect(within(dialog).getByText(/Clearing 2 shifts\./)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Clearing 2 shifts\. Shifts that have already started are kept\./)).toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Clear shifts' }));
 
     const clears = fake.mock.calls.filter(([url]) => String(url) === '/api/assignments/clear');
-    expect(JSON.parse(String(clears[0]![1]!.body))).toEqual({ from: '2026-12-02', to: '2026-12-06' });
+    expect(JSON.parse(String(clears[0]![1]!.body))).toEqual({ shiftIds: [14, 15] });
     expect(screen.queryByRole('dialog', { name: 'Clear all shifts' })).not.toBeInTheDocument();
   });
 
@@ -360,13 +360,42 @@ describe('CalendarPage, autofill', () => {
       expect(await options(/^Employees/)).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
     });
 
-    it('drops chosen people whom a change to the leading locations no longer offers', async () => {
-      // Valkea was chosen first; Mikko works there, Anna at City Hall.
-      open('/?date=2026-12-01&places=1,2&people=2,3&lead=places');
+    it('keeps a chosen person whom the leading locations no longer fit, ticked in the list', async () => {
+      // Anna works at City Hall only; Valkea leads.
+      open('/?date=2026-12-01&places=2&people=2&lead=places');
       await screen.findByRole('table');
-      await choose(/^Locations/, 'City Hall');
 
-      expect(screen.getByRole('button', { name: 'Employees: Mikko Virtanen' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Employees: Anna Korhonen' })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /^Employees/ }));
+      expect(screen.getByRole('checkbox', { name: 'Anna Korhonen' })).toBeChecked();
+      // Only the shift at Valkea that still needs people shows, as for any person without shifts there.
+      expect(cardIds()).toEqual([12]);
+    });
+
+    it('takes only the chosen people off, off only the shifts on screen', async () => {
+      setToday('2026-11-29');
+      const fake = open('/?date=2026-12-01&places=1&people=2', manager, {
+        'POST /api/assignments/clear': { body: { clearedShifts: 2 } },
+      });
+      await userEvent.click(await screen.findByRole('button', { name: 'Clear all shifts' }));
+      expect(screen.getByText(/Only Anna Korhonen will be taken off them\./)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Clear shifts' }));
+
+      const clears = fake.mock.calls.filter(([url]) => String(url) === '/api/assignments/clear');
+      // City Hall's shifts with Anna on them.
+      expect(JSON.parse(String(clears[0]![1]!.body))).toEqual({ shiftIds: [11, 14], employeeIds: [2] });
+    });
+
+    it('leaves the filled shifts that the unfilled filter hides', async () => {
+      setToday('2026-11-29');
+      const fake = open('/?date=2026-12-01', manager, { 'POST /api/assignments/clear': { body: { clearedShifts: 1 } } });
+      await userEvent.click(await screen.findByRole('button', { name: /unfilled$/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Clear all shifts' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Clear shifts' }));
+
+      const clears = fake.mock.calls.filter(([url]) => String(url) === '/api/assignments/clear');
+      // Shift 12 is half filled; 11, 14 and 15 are filled and hidden.
+      expect(JSON.parse(String(clears[0]![1]!.body))).toEqual({ shiftIds: [12] });
     });
 
     it('hands the lead over when the leading filter is emptied', async () => {

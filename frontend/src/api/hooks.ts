@@ -153,10 +153,10 @@ export const useAutofillApply = () =>
     postJson<AssignmentDto[]>('/api/autofill/apply', { assignments: rows }),
   );
 
-/** Takes everyone in the scope, or only the given people, off their shifts from today on. */
+/** Takes everyone, or only the given people, off the given shifts, except those that have started. */
 export const useClearShifts = () =>
-  useChange((scope: AutofillScope & { employeeIds?: number[] }) =>
-    postJson<{ clearedShifts: number }>('/api/assignments/clear', scope),
+  useChange((request: { shiftIds: number[]; employeeIds?: number[] }) =>
+    postJson<{ clearedShifts: number }>('/api/assignments/clear', request),
   );
 
 /**

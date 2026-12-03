@@ -1,4 +1,4 @@
-import { and, between, count, eq, inArray } from 'drizzle-orm';
+import { and, count, eq, gt, inArray, or } from 'drizzle-orm';
 import type { AssignmentDto } from '@shared/dto';
 import { db } from '../db/client';
 import { assignments, shifts, users } from '../db/schema';
@@ -42,40 +42,33 @@ export async function removeAssignment(id: number): Promise<void> {
   if (removed.length === 0) throw new AppError(404, 'NOT_FOUND', 'Assignment not found');
 }
 
-/** What Clear shifts takes everyone off: the shifts between two dates, optionally at one place or of some people. */
-export interface ClearScope {
-  from: string;
-  to: string;
-  locationId?: number;
-  /** Only these locations, as the calendar's location filter chooses; all of them when left out. */
-  locationIds?: number[];
-  /** Only these people's assignments; all of them when left out. */
+/** What Clear shifts takes people off: the shifts on the manager's screen, and maybe only some people. */
+export interface ClearRequest {
+  shiftIds: number[];
+  /** Only these people's assignments; everyone's when left out. */
   employeeIds?: number[];
 }
 
 /**
- * Takes people off the shifts in the scope, from today on: days that have passed are a record of
- * work done. Returns how many shifts lost someone.
+ * Takes people off the given shifts, except those that have started: a shift being worked, or
+ * worked already, is a record of that work. Returns how many shifts lost someone.
  */
-export async function clearAssignments(scope: ClearScope, today: string): Promise<number> {
-  const from = scope.from > today ? scope.from : today;
-  if (from > scope.to) return 0;
-  const inScope = db
+export async function clearAssignments(request: ClearRequest, today: string, time: string): Promise<number> {
+  const notStarted = db
     .select({ id: shifts.id })
     .from(shifts)
     .where(
       and(
-        between(shifts.date, from, scope.to),
-        scope.locationId === undefined ? undefined : eq(shifts.locationId, scope.locationId),
-        scope.locationIds === undefined ? undefined : inArray(shifts.locationId, scope.locationIds),
+        inArray(shifts.id, request.shiftIds),
+        or(gt(shifts.date, today), and(eq(shifts.date, today), gt(shifts.startTime, time))),
       ),
     );
   const removed = await db
     .delete(assignments)
     .where(
       and(
-        inArray(assignments.shiftId, inScope),
-        scope.employeeIds === undefined ? undefined : inArray(assignments.employeeId, scope.employeeIds),
+        inArray(assignments.shiftId, notStarted),
+        request.employeeIds === undefined ? undefined : inArray(assignments.employeeId, request.employeeIds),
       ),
     )
     .returning({ shiftId: assignments.shiftId });

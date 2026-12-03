@@ -12,6 +12,8 @@ export function useRowOrder(view: RowView): [number[] | null, (order: number[] |
   const client = useQueryClient();
   const orders = useQuery({ queryKey: ['row-orders'], queryFn: () => apiFetch<RowOrdersDto>('/api/row-orders') });
   const save = useMutation({
+    // One save at a time, in order, so a quick second drag cannot be overwritten by the first.
+    scope: { id: 'row-orders' },
     mutationFn: (ids: number[] | null) =>
       ids
         ? apiFetch<void>(`/api/row-orders/${view}`, { method: 'PUT', body: JSON.stringify({ ids }) })
