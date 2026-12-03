@@ -204,8 +204,9 @@ its first start the app creates the tables and loads the demo data.
    In Windows PowerShell, write it on one line without the `\` marks, and for `JWT_SECRET` paste a
    value made with the `docker run` command under [Run it](#run-it).
 
-5. Deploy: `fly deploy`. The app is then at `https://<app name>.fly.dev`. Run `fly deploy` again
-   after each change.
+5. Deploy: `fly deploy --ha=false`. The flag keeps it to one machine: by default Fly starts two,
+   and both would try to set up the empty database at once. The app is then at
+   `https://<app name>.fly.dev`. Run `fly deploy` again after each change.
 
 The demo employee passwords are listed above, so anyone who finds the address can log in as an
 employee. The manager password is yours alone. The machine sleeps when nobody uses it, and so does
