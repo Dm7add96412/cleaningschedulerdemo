@@ -1,6 +1,6 @@
 # Fly.io settings. The secrets (DATABASE_URL, JWT_SECRET, MANAGER_PASSWORD) are set with
 # `fly secrets set`, never here; see "Deploying to Fly.io" in the README.
-app = "cleaning-scheduler"
+app = "thecleaningscheduler"
 # Frankfurt, next to a Neon database in AWS eu-central-1 (Frankfurt).
 primary_region = "fra"
 
