@@ -7,6 +7,9 @@ nothing is assigned automatically. Employees see the whole schedule, read-only.
 
 ![The manager's week view by location](docs/screenshots/manager-week.png)
 
+**Live demo:** <https://thecleaningscheduler.fly.dev>, with the employee logins below. It sleeps
+when unused, so the first visit takes a few seconds.
+
 > Demo – all people, contracts and schedules are fictional; location names and addresses are real
 > public places in Oulu.
 
@@ -187,11 +190,13 @@ too (`Dockerfile.fly`, `fly.toml`). The database is a free [Neon](https://neon.t
 its first start the app creates the tables and loads the demo data.
 
 1. **Neon:** create a project in the region **AWS Europe Central 1 (Frankfurt)**, close to the
-   app's Fly region. Copy its connection string, the one that starts with `postgresql://` and ends
-   with `?sslmode=require`.
+   app's Fly region. Any Postgres version from 16 on works. Leave the database empty. Under
+   **Connect**, turn **connection pooling off** and copy the connection string, the one that
+   starts with `postgresql://`. Keep `?sslmode=require` at its end, but remove
+   `&channel_binding=require` if it is there.
 2. **Fly:** install [flyctl](https://fly.io/docs/flyctl/install/) and log in with `fly auth login`.
-3. Create the app: `fly apps create cleaning-scheduler`. If that name is taken, pick another and
-   change `app` in `fly.toml` to it.
+3. Create the app with a name of your own, `fly apps create <app name>`, and set `app` in
+   `fly.toml` to it. The name there now, `thecleaningscheduler`, is the live demo's.
 4. Set the secrets in your own terminal, so that they never end up anywhere else:
 
    ```sh
@@ -201,12 +206,17 @@ its first start the app creates the tables and loads the demo data.
      MANAGER_PASSWORD='a long password of your own'
    ```
 
-   In Windows PowerShell, write it on one line without the `\` marks, and for `JWT_SECRET` paste a
-   value made with the `docker run` command under [Run it](#run-it).
+   In Windows PowerShell, make the key first and then set all three on one line:
+
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $jwt = ($b | ForEach-Object { $_.ToString('x2') }) -join ''
+   fly secrets set --stage DATABASE_URL='postgresql://…?sslmode=require' JWT_SECRET=$jwt MANAGER_PASSWORD='a long password of your own'
+   ```
 
 5. Deploy: `fly deploy --ha=false`. The flag keeps it to one machine: by default Fly starts two,
    and both would try to set up the empty database at once. The app is then at
-   `https://<app name>.fly.dev`. Run `fly deploy` again after each change.
+   `https://<app name>.fly.dev`, and `fly logs` shows `Seeded the demo data`. Run `fly deploy`
+   again after each change; new migrations run on start.
 
 The demo employee passwords are listed above, so anyone who finds the address can log in as an
 employee. The manager password is yours alone. The machine sleeps when nobody uses it, and so does
