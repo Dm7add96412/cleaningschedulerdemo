@@ -153,6 +153,12 @@ export const useAutofillApply = () =>
     postJson<AssignmentDto[]>('/api/autofill/apply', { assignments: rows }),
   );
 
+/** Takes everyone in the scope, or only the given people, off their shifts from today on. */
+export const useClearShifts = () =>
+  useChange((scope: AutofillScope & { employeeIds?: number[] }) =>
+    postJson<{ clearedShifts: number }>('/api/assignments/clear', scope),
+  );
+
 /**
  * Ways to remove this person's tight trip at the shift: hand-overs, then swaps. Manager only. Finding
  * them is a long search, so it runs again only after a change, which refreshes it.

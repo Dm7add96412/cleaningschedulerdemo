@@ -5,7 +5,7 @@ import { createAuthRouter } from './auth/routes';
 import { AppError, errorHandler } from './lib/errors';
 import { todayInHelsinki } from './lib/today';
 import { absencesRouter } from './routes/absences';
-import { assignmentsRouter } from './routes/assignments';
+import { createAssignmentsRouter } from './routes/assignments';
 import { createAutofillRouter } from './routes/autofill';
 import { catalogRouter } from './routes/catalog';
 import { createScheduleRouter } from './routes/schedule';
@@ -28,7 +28,7 @@ export function createApp({ today = () => todayInHelsinki() }: { today?: () => s
   api.use('/auth', createAuthRouter());
   api.use('/schedule', createScheduleRouter(today));
   api.use('/shifts', shiftsRouter);
-  api.use('/assignments', assignmentsRouter);
+  api.use('/assignments', createAssignmentsRouter(today));
   api.use('/absences', absencesRouter);
   api.use('/autofill', createAutofillRouter(today));
   api.use('/swaps', createSwapsRouter(today));

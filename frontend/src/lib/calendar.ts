@@ -166,3 +166,15 @@ export function openPlacesIn(shifts: ShiftDto[], { from, to, locationId }: Autof
     .filter((s) => s.date >= from && s.date <= to && (locationId === undefined || s.locationId === locationId))
     .reduce((n, s) => n + Math.max(0, s.requiredStaff - s.assignments.length), 0);
 }
+
+/** The shifts in the scope that Clear shifts would take someone off: anyone, or only the chosen people. */
+export function clearableShifts(shifts: ShiftDto[], { from, to, locationId }: AutofillScope, people: number[]): ShiftDto[] {
+  const chosen = new Set(people);
+  return shifts.filter(
+    (s) =>
+      s.date >= from &&
+      s.date <= to &&
+      (locationId === undefined || s.locationId === locationId) &&
+      s.assignments.some((a) => chosen.size === 0 || chosen.has(a.employeeId)),
+  );
+}

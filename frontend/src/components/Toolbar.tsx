@@ -18,6 +18,8 @@ interface Props {
   absent?: Filter;
   /** Next to the unfilled filter: proposes people for the open places. */
   autofill?: { disabled: boolean; open(): void };
+  /** Next to Autofill: takes everyone off the shifts in view. */
+  clear?: { disabled: boolean; open(): void };
 }
 
 interface Filter {
@@ -53,7 +55,7 @@ function Segmented<T extends string>(props: {
   );
 }
 
-export function Toolbar({ params, locations, employees, unfilled, absent, autofill }: Props) {
+export function Toolbar({ params, locations, employees, unfilled, absent, autofill, clear }: Props) {
   // With people chosen, the Employee month offers only them: anyone else's month would be empty.
   const chosen = employees.filter((e) => params.people.includes(e.id));
   const choices = params.view === 'location' ? locations : chosen.length > 0 ? chosen : employees;
@@ -101,6 +103,17 @@ export function Toolbar({ params, locations, employees, unfilled, absent, autofi
           onClick={autofill.open}
         >
           Autofill
+        </button>
+      )}
+
+      {clear && (
+        <button
+          type="button"
+          disabled={clear.disabled}
+          title={clear.disabled ? 'Nobody on a shift from today on' : 'Take everyone off the shifts in view'}
+          onClick={clear.open}
+        >
+          Clear all shifts
         </button>
       )}
 

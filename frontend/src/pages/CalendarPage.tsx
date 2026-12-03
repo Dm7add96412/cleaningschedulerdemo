@@ -4,6 +4,7 @@ import { useEmployees, useLocations, useSchedule } from '../api/hooks';
 import { AbsenceDialog } from '../components/AbsenceDialog';
 import { AbsencePopover } from '../components/AbsencePopover';
 import { AutofillPanel } from '../components/AutofillPanel';
+import { ClearShiftsDialog } from '../components/ClearShiftsDialog';
 import { CoverPanel } from '../components/CoverPanel';
 import { MonthGrid } from '../components/MonthGrid';
 import { ShiftPanel } from '../components/ShiftPanel';
@@ -12,6 +13,7 @@ import { WeekGrid } from '../components/WeekGrid';
 import {
   absentEmployeeIds,
   autofillScope,
+  clearableShifts,
   type AutofillScope,
   monthLabel,
   openPlacesIn,
@@ -50,6 +52,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
   // Fixed when the panel opens, so the proposals stay the ones the manager is editing.
   const [autofillAt, setAutofillAt] = useState<AutofillScope | null>(null);
   const closeAutofill = useCallback(() => setAutofillAt(null), []);
+  // Fixed when the dialog opens, like Autofill's scope, so it clears what it counted.
+  const [clearing, setClearing] = useState<{ scope: AutofillScope; people: number[]; count: number } | null>(null);
+  const closeClear = useCallback(() => setClearing(null), []);
 
   // The side panels take turns.
   const openShift = (shiftId: number) => {
@@ -95,6 +100,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const showOnlyUnfilled = canFilter && onlyUnfilled && unfilledCount > 0;
   const scope = autofillScope(params.range, params.date, params.focus, toDateString(new Date()));
   const label = params.range === 'week' ? weekLabel(params.date) : monthLabel(params.date);
+  const clearCount = clearableShifts(shown?.shifts ?? [], scope, people).length;
   const absentCount = absentEmployeeIds(shown?.absences ?? [], params.range, params.date).size;
   // As with unfilled: with nobody away the button is gone, and so is its filter.
   const showOnlyAbsent = canFilterAbsent && onlyAbsent && absentCount > 0;
@@ -113,6 +119,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
         autofill={
           canFilter
             ? { disabled: openPlacesIn(shown?.shifts ?? [], scope) === 0, open: openAutofill }
+            : undefined
+        }
+        clear={
+          canFilter
+            ? { disabled: clearCount === 0, open: () => setClearing({ scope, people, count: clearCount }) }
             : undefined
         }
         absent={
@@ -174,6 +185,9 @@ export function CalendarPage({ me }: { me: UserDto }) {
           locations={locations.data}
           onClose={closeAutofill}
         />
+      )}
+      {clearing && canFilter && (
+        <ClearShiftsDialog scope={clearing.scope} people={clearing.people} count={clearing.count} onClose={closeClear} />
       )}
       {selectedShift && selectedLocation && employees.data && (
         <ShiftPanel

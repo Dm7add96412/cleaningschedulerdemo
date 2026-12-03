@@ -1,4 +1,4 @@
-import { and, count, eq } from 'drizzle-orm';
+import { and, between, count, eq, inArray } from 'drizzle-orm';
 import type { AssignmentDto } from '@shared/dto';
 import { db } from '../db/client';
 import { assignments, shifts, users } from '../db/schema';
@@ -40,4 +40,41 @@ export function assignEmployee(shiftId: number, employeeId: number): Promise<Ass
 export async function removeAssignment(id: number): Promise<void> {
   const removed = await db.delete(assignments).where(eq(assignments.id, id)).returning({ id: assignments.id });
   if (removed.length === 0) throw new AppError(404, 'NOT_FOUND', 'Assignment not found');
+}
+
+/** What Clear shifts takes everyone off: the shifts between two dates, optionally at one place or of some people. */
+export interface ClearScope {
+  from: string;
+  to: string;
+  locationId?: number;
+  /** Only these people's assignments; all of them when left out. */
+  employeeIds?: number[];
+}
+
+/**
+ * Takes people off the shifts in the scope, from today on: days that have passed are a record of
+ * work done. Returns how many shifts lost someone.
+ */
+export async function clearAssignments(scope: ClearScope, today: string): Promise<number> {
+  const from = scope.from > today ? scope.from : today;
+  if (from > scope.to) return 0;
+  const inScope = db
+    .select({ id: shifts.id })
+    .from(shifts)
+    .where(
+      and(
+        between(shifts.date, from, scope.to),
+        scope.locationId === undefined ? undefined : eq(shifts.locationId, scope.locationId),
+      ),
+    );
+  const removed = await db
+    .delete(assignments)
+    .where(
+      and(
+        inArray(assignments.shiftId, inScope),
+        scope.employeeIds === undefined ? undefined : inArray(assignments.employeeId, scope.employeeIds),
+      ),
+    )
+    .returning({ shiftId: assignments.shiftId });
+  return new Set(removed.map((r) => r.shiftId)).size;
 }

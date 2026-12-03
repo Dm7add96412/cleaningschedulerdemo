@@ -220,6 +220,41 @@ describe('CalendarPage, autofill', () => {
     expect(screen.queryByRole('button', { name: 'Autofill' })).not.toBeInTheDocument();
   });
 
+  it('asks before clearing the shifts in view from today on, and clears them', async () => {
+    setToday('2026-12-02');
+    const fake = open('/?date=2026-12-01', manager, {
+      'POST /api/assignments/clear': { body: { clearedShifts: 2 } },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear all shifts' }));
+
+    // Shifts 14 and 15 have people; Tuesday's have passed.
+    const dialog = screen.getByRole('dialog', { name: 'Clear all shifts' });
+    expect(within(dialog).getByText('Are you sure you want to clear all shifts?')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Clearing 2 shifts\./)).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Clear shifts' }));
+
+    const clears = fake.mock.calls.filter(([url]) => String(url) === '/api/assignments/clear');
+    expect(JSON.parse(String(clears[0]![1]!.body))).toEqual({ from: '2026-12-02', to: '2026-12-06' });
+    expect(screen.queryByRole('dialog', { name: 'Clear all shifts' })).not.toBeInTheDocument();
+  });
+
+  it('clears nothing when the manager cancels', async () => {
+    setToday('2026-12-02');
+    const fake = open('/?date=2026-12-01');
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear all shifts' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Clear all shifts' })).not.toBeInTheDocument();
+    expect(fake.mock.calls.some(([url]) => String(url) === '/api/assignments/clear')).toBe(false);
+  });
+
+  it('disables Clear all shifts when nobody is on a shift from today on', async () => {
+    setToday('2026-12-10');
+    open('/?date=2026-12-01');
+    expect(await screen.findByRole('button', { name: 'Clear all shifts' })).toBeDisabled();
+  });
+
   it('shows a spinner while the calendar loads', async () => {
     const fake = mockFetch(routes);
     stall(fake, '/api/schedule');
