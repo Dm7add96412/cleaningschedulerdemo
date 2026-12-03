@@ -82,13 +82,42 @@ export function CalendarPage({ me }: { me: UserDto }) {
 
   const canFilterAbsent = isManager && params.view === 'employee';
 
-  // The employee filter. Ids in the address that are no employee (a stale or mistyped link) are left out.
-  const people = params.people.filter((id) => employees.data?.some((e) => e.id === id));
+  // The two filters narrow each other, in the Location view where both are offered: the employee
+  // list has only the people on a shift at the chosen locations, and the location list only the
+  // locations where a chosen person has a shift, in the days on screen.
+  const allShifts = schedule.data?.shifts;
+  const employeesAt = (placeIds: number[]) => {
+    const ids = new Set(allShifts?.filter((s) => placeIds.includes(s.locationId)).flatMap((s) => s.assignments.map((a) => a.employeeId)));
+    return (employees.data ?? []).filter((e) => ids.has(e.id));
+  };
+  const locationsWith = (personIds: number[]) => {
+    const ids = new Set(
+      allShifts?.filter((s) => s.assignments.some((a) => personIds.includes(a.employeeId))).map((s) => s.locationId),
+    );
+    return (locations.data ?? []).filter((l) => ids.has(l.id));
+  };
+  const synced = params.view === 'location' && allShifts !== undefined;
+  const employeeChoices = synced && params.places.length > 0 ? employeesAt(params.places) : (employees.data ?? []);
+  const locationChoices = synced && params.people.length > 0 ? locationsWith(params.people) : (locations.data ?? []);
+
+  // The employee filter. Ids in the address that are no choice (a stale or mistyped link, or someone
+  // the location filter leaves out) are left out.
+  const people = params.people.filter((id) => employeeChoices.some((e) => e.id === id));
   const chosen = new Set(people);
-  // The location filter, in the Location view only; ids that are no location are left out.
-  const places =
-    params.view === 'location' ? params.places.filter((id) => locations.data?.some((l) => l.id === id)) : [];
+  // The location filter, in the Location view only; ids that are no choice are left out.
+  const places = params.view === 'location' ? params.places.filter((id) => locationChoices.some((l) => l.id === id)) : [];
   const chosenPlaces = new Set(places);
+  // A change to one filter drops from the other what it no longer offers.
+  const setPeople = (next: number[]) =>
+    params.set({
+      people: next,
+      ...(synced && next.length > 0 && { places: params.places.filter((id) => locationsWith(next).some((l) => l.id === id)) }),
+    });
+  const setPlaces = (next: number[]) =>
+    params.set({
+      places: next,
+      ...(synced && next.length > 0 && { people: params.people.filter((id) => employeesAt(next).some((e) => e.id === id)) }),
+    });
   // A month focused on a location the filter hides shows all the chosen ones, as the toolbar says.
   const focus = params.view === 'location' && places.length > 0 && !places.includes(params.focus as number) ? 'all' : params.focus;
   // Only the chosen people's shifts and absences; shifts that still need people stay, to be filled.
@@ -116,6 +145,12 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const absentCount = absentEmployeeIds(shown?.absences ?? [], params.range, params.date).size;
   // As with unfilled: with nobody away the button is gone, and so is its filter.
   const showOnlyAbsent = canFilterAbsent && onlyAbsent && absentCount > 0;
+  const filtering = people.length > 0 || places.length > 0 || showOnlyUnfilled || showOnlyAbsent;
+  const clearFilters = () => {
+    setOnlyUnfilled(false);
+    setOnlyAbsent(false);
+    params.set({ people: [], places: [] });
+  };
 
   return (
     <>
@@ -123,6 +158,16 @@ export function CalendarPage({ me }: { me: UserDto }) {
         params={params}
         locations={locations.data ?? []}
         employees={employees.data ?? []}
+        filters={{
+          employees: employeeChoices,
+          locations: locationChoices,
+          people,
+          places,
+          setPeople,
+          setPlaces,
+          active: filtering,
+          clear: clearFilters,
+        }}
         unfilled={
           canFilter && unfilledCount > 0
             ? { count: unfilledCount, active: showOnlyUnfilled, toggle: () => setOnlyUnfilled(!showOnlyUnfilled) }

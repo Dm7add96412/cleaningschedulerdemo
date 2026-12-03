@@ -96,3 +96,11 @@
   font-weight: normal;
   color: var(--muted);
 }
+
+/* Clear all shifts: red, as it takes people off their shifts. */
+.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}

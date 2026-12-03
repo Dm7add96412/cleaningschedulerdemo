@@ -306,6 +306,62 @@ describe('CalendarPage, autofill', () => {
       expect(JSON.parse(String(previews[0]![1]!.body))).toEqual({ from: '2026-12-01', to: '2026-12-06', locationIds: [1] });
     });
 
+    const options = async (filter: RegExp) => {
+      await userEvent.click(screen.getByRole('button', { name: filter }));
+      const names = screen.getAllByRole('checkbox').map((c) => c.closest('label')!.textContent);
+      await userEvent.keyboard('{Escape}');
+      return names;
+    };
+
+    it('offers only the people at the chosen locations, and only the locations of the chosen people', async () => {
+      // City Hall has Anna; Valkea has Mikko and Sanna.
+      open('/?date=2026-12-01&places=2');
+      await screen.findByRole('table');
+      expect(await options(/^Employees/)).toEqual(['Mikko Virtanen', 'Sanna Heikkinen']);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+      await userEvent.click(screen.getByRole('button', { name: /^Employees/ }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Anna Korhonen' }));
+      await userEvent.keyboard('{Escape}');
+      expect(await options(/^Locations/)).toEqual(['City Hall']);
+    });
+
+    it('drops a chosen person whom newly chosen locations no longer offer', async () => {
+      // Anna works at City Hall, Mikko at Valkea.
+      open('/?date=2026-12-01&people=2,3');
+      await screen.findByRole('table');
+      await userEvent.click(screen.getByRole('button', { name: /^Locations/ }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Valkea' }));
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.getByRole('button', { name: 'Employees: Mikko Virtanen' })).toBeInTheDocument();
+      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Valkea']);
+      // Gone from the address too, so clearing the locations does not bring Anna back.
+      await userEvent.click(screen.getByRole('button', { name: /^Locations/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Show all locations' }));
+      expect(screen.getByRole('button', { name: 'Employees: Mikko Virtanen' })).toBeInTheDocument();
+    });
+
+    it('clears every filter at once, and is off with none on', async () => {
+      open('/?date=2026-12-01&people=3&places=2');
+      await screen.findByRole('table');
+      await userEvent.click(screen.getByRole('button', { name: '1 unfilled' }));
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+
+      expect(screen.getByRole('button', { name: 'Employees: All employees' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Locations: All locations' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /unfilled$/ })).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('button', { name: 'Clear all filters' })).toBeDisabled();
+    });
+
+    it('puts a red Clear all shifts by the arrows', async () => {
+      open('/?date=2026-12-01');
+      const button = await screen.findByRole('button', { name: 'Clear all shifts' });
+      expect(button).toHaveClass('danger');
+      expect(button.nextElementSibling).toHaveAccessibleName('Previous week');
+    });
+
     it('is not offered in the Employee view, where it changes nothing', async () => {
       open('/?date=2026-12-01&view=employee&places=1');
       await screen.findByRole('table');
