@@ -24,6 +24,7 @@ import {
   weekLabel,
 } from '../lib/calendar';
 import { useCalendarParams } from '../state/useCalendarParams';
+import { useRowOrder } from '../state/useRowOrder';
 import { Spinner } from '../components/Spinner';
 
 export function CalendarPage({ me }: { me: UserDto }) {
@@ -32,6 +33,8 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const schedule = useSchedule(from, to);
   const locations = useLocations();
   const employees = useEmployees();
+  // The rows' dragged order, for each view and user, kept in this browser.
+  const [rowOrder, setRowOrder] = useRowOrder(`${params.view}:${me.id}`);
   const [onlyUnfilled, setOnlyUnfilled] = useState(false);
   const [onlyAbsent, setOnlyAbsent] = useState(false);
   const isManager = me.role === 'manager';
@@ -159,6 +162,16 @@ export function CalendarPage({ me }: { me: UserDto }) {
           people={people}
           sort={params.sort}
           onSort={(sort) => params.set({ sort })}
+          order={rowOrder}
+          onReorder={(order) => {
+            setRowOrder(order);
+            // A dragged order replaces sorting by hours.
+            if (params.sort !== 'name') params.set({ sort: 'name' });
+          }}
+          onReset={() => {
+            setRowOrder(null);
+            if (params.sort !== 'name') params.set({ sort: 'name' });
+          }}
         />
       ) : (
         <MonthGrid

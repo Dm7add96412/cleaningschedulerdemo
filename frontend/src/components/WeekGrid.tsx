@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { AbsenceDto, EmployeeDto, LocationDto, ScheduleDto, ShiftDto, UserDto } from '@shared/dto';
 import { absentEmployeeIds, dayHeader, formatHours, isMorningShift, shiftHours, shiftStatus, travelMessagesFor, type View } from '../lib/calendar';
+import { inOrder, moved } from '../state/useRowOrder';
 import { AbsenceBand } from './AbsenceBand';
 import { ShiftCard } from './ShiftCard';
 import styles from './WeekGrid.module.css';
@@ -27,6 +28,12 @@ interface Props {
   sort?: Sort;
   /** Employee view: given, the top left corner is a button that sorts by hours. */
   onSort?(sort: Sort): void;
+  /** Location or person ids in the order the rows were dragged into; null or missing is the default. */
+  order?: number[] | null;
+  /** Given, the rows can be dragged by their headers into another order. */
+  onReorder?(order: number[]): void;
+  /** Given, the top left corner has a button that brings back the default order. */
+  onReset?(): void;
 }
 
 type Sort = 'name' | 'most' | 'fewest';
@@ -38,6 +45,8 @@ const SORT_ARROW: Record<Sort, string> = { name: '↕', fewest: '↑', most: '�
 
 interface Row {
   key: string;
+  /** The location or person the row belongs to: a person's two rows move together. */
+  id: number;
   header: ReactNode;
   own?: boolean;
   /** Employee view: each person has a morning row and an evening row. */
@@ -77,9 +86,13 @@ export function WeekGrid(props: Props) {
       />
     ));
 
+  const order = props.order ?? null;
+  const orderedLocations = inOrder(locations, order);
+
   const locationRows = (): Row[] =>
-    locations.map((location) => ({
+    orderedLocations.map((location) => ({
       key: `location-${location.id}`,
+      id: location.id,
       header: location.name,
       cell: (day) =>
         cards(visible.filter((s) => s.locationId === location.id && s.date === day)),
@@ -91,6 +104,7 @@ export function WeekGrid(props: Props) {
     const { onMarkAbsent } = props;
     const build = (part: 'Morning' | 'Evening'): Row => ({
       key: `employee-${employee.id}-${part}`,
+      id: employee.id,
       own: employee.id === me.id,
       part,
       tint: employee.color,
@@ -146,16 +160,21 @@ export function WeekGrid(props: Props) {
     return [build('Morning'), build('Evening')];
   };
 
-  const employeeRows = (): Row[] => {
+  /**
+   * Everyone, in the order their rows come: by hours if asked, else as dragged, else as given (by
+   * name). Unless dragged elsewhere, a logged-in employee's own row comes first.
+   */
+  const orderedEmployees = (): EmployeeDto[] => {
     const byHours = props.sort === 'most' ? -1 : props.sort === 'fewest' ? 1 : 0;
+    const ownFirst = (a: EmployeeDto, b: EmployeeDto) => (order ? 0 : Number(b.id === me.id) - Number(a.id === me.id));
+    return [...inOrder(employees, byHours === 0 ? order : null)].sort(
+      (a, b) => ownFirst(a, b) || byHours * (hoursOf(a.id) - hoursOf(b.id)),
+    );
+  };
+
+  const employeeRows = (): Row[] => {
     const chosen = props.people && props.people.length > 0 ? new Set(props.people) : null;
-    // A logged-in employee's own row comes first; then by hours if asked, else as given (by name).
-    const ordered = employees
-      .filter((e) => !chosen || chosen.has(e.id))
-      .sort(
-        (a, b) =>
-          Number(b.id === me.id) - Number(a.id === me.id) || byHours * (hoursOf(a.id) - hoursOf(b.id)),
-      );
+    const ordered = orderedEmployees().filter((e) => !chosen || chosen.has(e.id));
     const absent = absentEmployeeIds(schedule.absences, 'week', days[0]!);
     return ordered.filter((e) => !props.onlyAbsent || absent.has(e.id)).flatMap(personRows);
   };
@@ -163,6 +182,23 @@ export function WeekGrid(props: Props) {
   const rows = view === 'location' ? locationRows() : employeeRows();
   const sort = props.sort ?? 'name';
   const sortable = view === 'employee' && props.onSort;
+  const canReset = order !== null || sort !== 'name';
+
+  // Dragging a row: whose it is, and the row it would land on.
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
+  const { onReorder } = props;
+  /** All ids in their current order, filtered-out ones included, so a drag keeps their places. */
+  const allIds = () => (view === 'location' ? orderedLocations : orderedEmployees()).map((x) => x.id);
+  const shownIds = [...new Set(rows.map((r) => r.id))];
+  const endDrag = () => {
+    setDragged(null);
+    setOver(null);
+  };
+  const dropMark = (id: number) => {
+    if (dragged === null || over !== id || dragged === id) return undefined;
+    return shownIds.indexOf(dragged) < shownIds.indexOf(id) ? styles.dropAfter : styles.dropBefore;
+  };
 
   if (view === 'employee' && props.onlyAbsent && rows.length === 0) {
     return <p className={styles.empty}>No one is absent this week.</p>;
@@ -180,7 +216,7 @@ export function WeekGrid(props: Props) {
             {sortable && (
               <button
                 type="button"
-                className={sort === 'name' ? styles.sort : `${styles.sort} ${styles.sorted}`}
+                className={sort === 'name' ? styles.plain : `${styles.plain} ${styles.sorted}`}
                 aria-label={`Sort by hours${sort === 'fewest' ? ', fewest first' : sort === 'most' ? ', most first' : ''}`}
                 title={
                   sort === 'name'
@@ -194,6 +230,17 @@ export function WeekGrid(props: Props) {
                 Hours <span aria-hidden="true">{SORT_ARROW[sort]}</span>
               </button>
             )}
+            {props.onReset && (
+              <button
+                type="button"
+                className={styles.plain}
+                disabled={!canReset}
+                title={canReset ? 'Back to the default order' : 'The rows are in the default order'}
+                onClick={props.onReset}
+              >
+                Reset
+              </button>
+            )}
           </div>
           {days.map((day) => (
             <div key={day} role="columnheader" className={styles.dayHeader}>
@@ -205,12 +252,54 @@ export function WeekGrid(props: Props) {
           <div
             key={row.key}
             role="row"
-            className={[styles.row, row.own && styles.own, row.part === 'Evening' && styles.second, row.tint && styles.tinted]
+            className={[
+              styles.row,
+              row.own && styles.own,
+              row.part === 'Evening' && styles.second,
+              row.tint && styles.tinted,
+              dragged === row.id && styles.dragging,
+              dropMark(row.id),
+            ]
               .filter(Boolean)
               .join(' ')}
             style={row.tint ? ({ '--row-tint': row.tint } as CSSProperties) : undefined}
+            onDragOver={
+              onReorder && dragged !== null
+                ? (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (over !== row.id) setOver(row.id);
+                  }
+                : undefined
+            }
+            onDrop={
+              onReorder && dragged !== null
+                ? (e) => {
+                    e.preventDefault();
+                    if (dragged !== row.id) onReorder(moved(allIds(), dragged, row.id));
+                    endDrag();
+                  }
+                : undefined
+            }
           >
-            <div role="rowheader" className={styles.rowHeader}>
+            <div
+              role="rowheader"
+              className={[styles.rowHeader, view === 'location' && styles.centered, onReorder && styles.handle]
+                .filter(Boolean)
+                .join(' ')}
+              draggable={onReorder ? true : undefined}
+              title={onReorder ? 'Drag to move the row' : undefined}
+              onDragStart={
+                onReorder
+                  ? (e) => {
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', String(row.id));
+                      setDragged(row.id);
+                    }
+                  : undefined
+              }
+              onDragEnd={onReorder ? endDrag : undefined}
+            >
               {row.header}
               {row.part && <span className={styles.part}>{row.part}</span>}
             </div>

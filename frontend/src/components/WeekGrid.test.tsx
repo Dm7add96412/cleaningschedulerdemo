@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -304,5 +304,59 @@ describe('WeekGrid, tight bike trips', () => {
     expect(within(card(11)).getByLabelText('Tight trip')).toBeInTheDocument();
     expect(card(11).title).toBe(`Anna Korhonen: ${message}`);
     expect(card(19).title).toBe('');
+  });
+});
+
+describe('WeekGrid, dragging rows', () => {
+  const headerNames = () => rows().map((row) => within(row).getByRole('rowheader').textContent);
+  const drag = (from: string, to: string) => {
+    const header = within(rowFor(from)).getByRole('rowheader');
+    const target = rowFor(to);
+    fireEvent.dragStart(header, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+    fireEvent.dragOver(target, { dataTransfer: { dropEffect: '' } });
+    fireEvent.drop(target, { dataTransfer: {} });
+  };
+
+  it('orders the location rows as given, and reports a dragged row moved down past another', () => {
+    const props = renderGrid({ onReorder: vi.fn(), order: [2, 1] });
+    expect(headerNames()).toEqual(['Valkea', 'City Hall']);
+
+    drag('Valkea', 'City Hall');
+
+    expect(props.onReorder).toHaveBeenCalledWith([1, 2]);
+  });
+
+  it("moves both of a person's rows, starting from the order by hours", () => {
+    // By most hours: Anna 5 h, Mikko 3 h, Sanna 2.5 h.
+    const props = renderGrid({ view: 'employee', sort: 'most', onSort: vi.fn(), onReorder: vi.fn() });
+
+    drag('Anna Korhonen', 'Sanna Heikkinen');
+
+    expect(props.onReorder).toHaveBeenCalledWith([3, 4, 2]);
+  });
+
+  it('shows the rows of the employee view in the dragged order', () => {
+    renderGrid({ view: 'employee', order: [4, 2, 3] });
+    expect(rows().filter((_, i) => i % 2 === 0).map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+      expect.stringContaining('Sanna'),
+      expect.stringContaining('Anna'),
+      expect.stringContaining('Mikko'),
+    ]);
+  });
+
+  it('centres the location names', () => {
+    renderGrid();
+    expect(within(rows()[0]!).getByRole('rowheader')).toHaveClass('centered');
+  });
+
+  it('offers Reset only when the rows are out of the default order', () => {
+    renderGrid({ onReset: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+  });
+
+  it('resets a dragged order', async () => {
+    const props = renderGrid({ onReset: vi.fn(), order: [locations[1]!.id] });
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(props.onReset).toHaveBeenCalled();
   });
 });

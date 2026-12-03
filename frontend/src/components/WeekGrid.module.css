@@ -163,15 +163,56 @@
   border-color: var(--accent);
 }
 
-/* Employee view: the top left corner sorts the people by their hours. */
-.sort {
-  padding: 0.2rem 0.5rem;
+/* The top left corner: sorting by hours (Employee view) and Reset, as plain words without a frame. */
+.corner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.1rem 0.25rem;
+}
+
+.plain {
+  padding: 0.2rem 0.35rem;
+  border: 0;
+  background: none;
   font-size: 0.85rem;
   white-space: nowrap;
 }
 
+.plain:not(:disabled):hover {
+  color: var(--accent);
+}
+
 .sorted {
-  border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+/* Location view: the name in the middle of its box. */
+.centered {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Rows are dragged by their headers. */
+.handle {
+  cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.dragging {
+  opacity: 0.45;
+}
+
+/* Where a dragged row would land: a line above or below the row it is over. */
+.dropBefore {
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.dropAfter {
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
