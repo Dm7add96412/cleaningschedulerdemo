@@ -23,7 +23,7 @@ import {
   weekDays,
   weekLabel,
 } from '../lib/calendar';
-import { useCalendarParams } from '../state/useCalendarParams';
+import { useCalendarParams, type Lead } from '../state/useCalendarParams';
 import { useRowOrder } from '../state/useRowOrder';
 import { Spinner } from '../components/Spinner';
 
@@ -82,9 +82,11 @@ export function CalendarPage({ me }: { me: UserDto }) {
 
   const canFilterAbsent = isManager && params.view === 'employee';
 
-  // The two filters narrow each other, in the Location view where both are offered: the employee
-  // list has only the people on a shift at the chosen locations, and the location list only the
-  // locations where a chosen person has a shift, in the days on screen.
+  // In the Location view, where both filters are offered, the one chosen first leads: it offers
+  // everything, and narrows the other to what fits it in the days on screen. With locations first,
+  // the employee list has only the people on a shift there; with people first, the location list
+  // has only the locations where they have a shift.
+  // Ticking in the other filter never changes the lead one.
   const allShifts = schedule.data?.shifts;
   const employeesAt = (placeIds: number[]) => {
     const ids = new Set(allShifts?.filter((s) => placeIds.includes(s.locationId)).flatMap((s) => s.assignments.map((a) => a.employeeId)));
@@ -97,8 +99,13 @@ export function CalendarPage({ me }: { me: UserDto }) {
     return (locations.data ?? []).filter((l) => ids.has(l.id));
   };
   const synced = params.view === 'location' && allShifts !== undefined;
-  const employeeChoices = synced && params.places.length > 0 ? employeesAt(params.places) : (employees.data ?? []);
-  const locationChoices = synced && params.people.length > 0 ? locationsWith(params.people) : (locations.data ?? []);
+  const leadOf = (people: number[], places: number[], lead: Lead): Lead =>
+    places.length === 0 ? 'people' : people.length === 0 ? 'places' : lead;
+  const lead = leadOf(params.people, params.places, params.lead);
+  const employeeChoices =
+    synced && lead === 'places' && params.places.length > 0 ? employeesAt(params.places) : (employees.data ?? []);
+  const locationChoices =
+    synced && lead === 'people' && params.people.length > 0 ? locationsWith(params.people) : (locations.data ?? []);
 
   // The employee filter. Ids in the address that are no choice (a stale or mistyped link, or someone
   // the location filter leaves out) are left out.
@@ -107,17 +114,28 @@ export function CalendarPage({ me }: { me: UserDto }) {
   // The location filter, in the Location view only; ids that are no choice are left out.
   const places = params.view === 'location' ? params.places.filter((id) => locationChoices.some((l) => l.id === id)) : [];
   const chosenPlaces = new Set(places);
-  // A change to one filter drops from the other what it no longer offers.
-  const setPeople = (next: number[]) =>
+  // A filter chosen while the other is off becomes the lead; emptied, it hands the lead over.
+  // A change to the lead drops from the other what it no longer offers.
+  const setPeople = (next: number[]) => {
+    const nextLead = leadOf(next, params.places, lead);
     params.set({
       people: next,
-      ...(synced && next.length > 0 && { places: params.places.filter((id) => locationsWith(next).some((l) => l.id === id)) }),
+      lead: nextLead,
+      ...(synced &&
+        nextLead === 'people' &&
+        next.length > 0 && { places: params.places.filter((id) => locationsWith(next).some((l) => l.id === id)) }),
     });
-  const setPlaces = (next: number[]) =>
+  };
+  const setPlaces = (next: number[]) => {
+    const nextLead = leadOf(params.people, next, lead);
     params.set({
       places: next,
-      ...(synced && next.length > 0 && { people: params.people.filter((id) => employeesAt(next).some((e) => e.id === id)) }),
+      lead: nextLead,
+      ...(synced &&
+        nextLead === 'places' &&
+        next.length > 0 && { people: params.people.filter((id) => employeesAt(next).some((e) => e.id === id)) }),
     });
+  };
   // A month focused on a location the filter hides shows all the chosen ones, as the toolbar says.
   const focus = params.view === 'location' && places.length > 0 && !places.includes(params.focus as number) ? 'all' : params.focus;
   // Only the chosen people's shifts and absences; shifts that still need people stay, to be filled.

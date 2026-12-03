@@ -13,11 +13,15 @@ export interface CalendarState {
   people: number[];
   /** The Location view: only these locations; empty is every location. */
   places: number[];
+  /** Which of the two filters was chosen first, and so narrows the other. */
+  lead: Lead;
   /** The Employee view's week: rows by name, or by hours. */
   sort: Sort;
 }
 
 export type Sort = 'name' | 'most' | 'fewest';
+
+export type Lead = 'people' | 'places';
 
 export type CalendarParams = CalendarState & { set(changes: Partial<CalendarState>): void };
 
@@ -47,6 +51,7 @@ export function useCalendarParams(role: Role): CalendarParams {
     focus: Number.isInteger(focus) && focus > 0 ? focus : 'all',
     people: ids('people'),
     places: ids('places'),
+    lead: oneOf(search.get('lead'), ['people', 'places'], 'places'),
     sort: oneOf(search.get('sort'), ['name', 'most', 'fewest'], 'name'),
   };
 
@@ -64,6 +69,8 @@ export function useCalendarParams(role: Role): CalendarParams {
         // Left out at their defaults, to keep the address short.
         ...(next.people.length > 0 && { people: next.people.join(',') }),
         ...(next.places.length > 0 && { places: next.places.join(',') }),
+        // Only needed while both filters are on.
+        ...(next.people.length > 0 && next.places.length > 0 && { lead: next.lead }),
         ...(next.sort !== 'name' && { sort: next.sort }),
       });
     },

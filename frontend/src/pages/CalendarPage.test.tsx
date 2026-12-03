@@ -326,20 +326,56 @@ describe('CalendarPage, autofill', () => {
       expect(await options(/^Locations/)).toEqual(['City Hall']);
     });
 
-    it('drops a chosen person whom newly chosen locations no longer offer', async () => {
+    const choose = async (filter: RegExp, name: string) => {
+      await userEvent.click(screen.getByRole('button', { name: filter }));
+      await userEvent.click(screen.getByRole('checkbox', { name }));
+      await userEvent.keyboard('{Escape}');
+    };
+
+    it('keeps the locations chosen first while people are ticked on and off', async () => {
+      open('/?date=2026-12-01');
+      await screen.findByRole('table');
+      await choose(/^Locations/, 'City Hall');
+      await choose(/^Locations/, 'Valkea');
+
+      await choose(/^Employees/, 'Anna Korhonen');
+      expect(screen.getByRole('button', { name: 'Locations: 2 locations' })).toBeInTheDocument();
+      // Locations lead: their list still offers every location.
+      expect(await options(/^Locations/)).toEqual(['City Hall', 'Valkea']);
+
+      await choose(/^Employees/, 'Anna Korhonen');
+      expect(screen.getByRole('button', { name: 'Employees: All employees' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Locations: 2 locations' })).toBeInTheDocument();
+      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['City Hall', 'Valkea']);
+    });
+
+    it('keeps the people chosen first while locations are ticked on and off', async () => {
       // Anna works at City Hall, Mikko at Valkea.
       open('/?date=2026-12-01&people=2,3');
       await screen.findByRole('table');
-      await userEvent.click(screen.getByRole('button', { name: /^Locations/ }));
-      await userEvent.click(screen.getByRole('checkbox', { name: 'Valkea' }));
-      await userEvent.keyboard('{Escape}');
+      await choose(/^Locations/, 'Valkea');
+
+      expect(screen.getByRole('button', { name: 'Employees: 2 employees' })).toBeInTheDocument();
+      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Valkea']);
+      expect(await options(/^Employees/)).toEqual(['Anna Korhonen', 'Mikko Virtanen', 'Sanna Heikkinen']);
+    });
+
+    it('drops chosen people whom a change to the leading locations no longer offers', async () => {
+      // Valkea was chosen first; Mikko works there, Anna at City Hall.
+      open('/?date=2026-12-01&places=1,2&people=2,3&lead=places');
+      await screen.findByRole('table');
+      await choose(/^Locations/, 'City Hall');
 
       expect(screen.getByRole('button', { name: 'Employees: Mikko Virtanen' })).toBeInTheDocument();
-      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Valkea']);
-      // Gone from the address too, so clearing the locations does not bring Anna back.
-      await userEvent.click(screen.getByRole('button', { name: /^Locations/ }));
-      await userEvent.click(screen.getByRole('button', { name: 'Show all locations' }));
-      expect(screen.getByRole('button', { name: 'Employees: Mikko Virtanen' })).toBeInTheDocument();
+    });
+
+    it('hands the lead over when the leading filter is emptied', async () => {
+      open('/?date=2026-12-01&places=2&people=3&lead=places');
+      await screen.findByRole('table');
+      await choose(/^Locations/, 'Valkea');
+
+      // Mikko alone now leads: the location list offers only where he works.
+      expect(await options(/^Locations/)).toEqual(['Valkea']);
     });
 
     it('clears every filter at once, and is off with none on', async () => {
