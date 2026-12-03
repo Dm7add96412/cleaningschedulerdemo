@@ -24,6 +24,8 @@ interface Props {
   draft?: boolean;
   /** Employee view: only these people's rows; none or missing is everyone. */
   people?: number[];
+  /** Location view: only these locations' rows; none or missing is every location. */
+  places?: number[];
   /** Employee view: rows by name (as given), or by hours in these days. */
   sort?: Sort;
   /** Employee view: given, the top left corner is a button that sorts by hours. */
@@ -90,7 +92,9 @@ export function WeekGrid(props: Props) {
   const orderedLocations = inOrder(locations, order);
 
   const locationRows = (): Row[] =>
-    orderedLocations.map((location) => ({
+    orderedLocations
+      .filter((location) => !props.places || props.places.length === 0 || props.places.includes(location.id))
+      .map((location) => ({
       key: `location-${location.id}`,
       id: location.id,
       header: location.name,

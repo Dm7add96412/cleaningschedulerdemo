@@ -148,33 +148,50 @@ export interface AutofillScope {
   from: string;
   to: string;
   locationId?: number;
+  /** The Location view's location filter: only these locations. */
+  locationIds?: number[];
 }
 
-export function autofillScope(range: Range, date: string, focus: 'all' | number, today: string): AutofillScope {
+/** `places` are the locations the filter chose; none is every location. */
+export function autofillScope(
+  range: Range,
+  date: string,
+  focus: 'all' | number,
+  today: string,
+  places: number[] = [],
+): AutofillScope {
   const days =
     range === 'week'
       ? weekDays(date)
       : [toDateString(startOfMonth(parseISO(date))), toDateString(endOfMonth(parseISO(date)))];
   const first = days[0]!;
   const scope: AutofillScope = { from: first > today ? first : today, to: days.at(-1)! };
-  return range === 'month' && focus !== 'all' ? { ...scope, locationId: focus } : scope;
+  if (range === 'month' && focus !== 'all') return { ...scope, locationId: focus };
+  return places.length > 0 ? { ...scope, locationIds: places } : scope;
 }
 
+/** Whether a shift is at the scope's location, or one of its locations. */
+const atScopeLocation = (shift: ShiftDto, { locationId, locationIds }: AutofillScope) =>
+  (locationId === undefined || shift.locationId === locationId) &&
+  (locationIds === undefined || locationIds.includes(shift.locationId));
+
 /** How many people the shifts in the scope still need. */
-export function openPlacesIn(shifts: ShiftDto[], { from, to, locationId }: AutofillScope): number {
+export function openPlacesIn(shifts: ShiftDto[], scope: AutofillScope): number {
+  const { from, to } = scope;
   return shifts
-    .filter((s) => s.date >= from && s.date <= to && (locationId === undefined || s.locationId === locationId))
+    .filter((s) => s.date >= from && s.date <= to && atScopeLocation(s, scope))
     .reduce((n, s) => n + Math.max(0, s.requiredStaff - s.assignments.length), 0);
 }
 
 /** The shifts in the scope that Clear shifts would take someone off: anyone, or only the chosen people. */
-export function clearableShifts(shifts: ShiftDto[], { from, to, locationId }: AutofillScope, people: number[]): ShiftDto[] {
+export function clearableShifts(shifts: ShiftDto[], scope: AutofillScope, people: number[]): ShiftDto[] {
+  const { from, to } = scope;
   const chosen = new Set(people);
   return shifts.filter(
     (s) =>
       s.date >= from &&
       s.date <= to &&
-      (locationId === undefined || s.locationId === locationId) &&
+      atScopeLocation(s, scope) &&
       s.assignments.some((a) => chosen.size === 0 || chosen.has(a.employeeId)),
   );
 }

@@ -14,6 +14,7 @@ const clearBody = z
     from: calendarDate,
     to: calendarDate,
     locationId: id.optional(),
+    locationIds: z.array(id).min(1).max(500).optional(),
     employeeIds: z.array(id).min(1).max(500).optional(),
   })
   .refine(({ from, to }) => to >= from, { message: 'must not be before "from"', path: ['to'], abort: true })

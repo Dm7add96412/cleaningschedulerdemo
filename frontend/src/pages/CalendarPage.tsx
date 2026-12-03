@@ -85,15 +85,24 @@ export function CalendarPage({ me }: { me: UserDto }) {
   // The employee filter. Ids in the address that are no employee (a stale or mistyped link) are left out.
   const people = params.people.filter((id) => employees.data?.some((e) => e.id === id));
   const chosen = new Set(people);
+  // The location filter, in the Location view only; ids that are no location are left out.
+  const places =
+    params.view === 'location' ? params.places.filter((id) => locations.data?.some((l) => l.id === id)) : [];
+  const chosenPlaces = new Set(places);
+  // A month focused on a location the filter hides shows all the chosen ones, as the toolbar says.
+  const focus = params.view === 'location' && places.length > 0 && !places.includes(params.focus as number) ? 'all' : params.focus;
   // Only the chosen people's shifts and absences; shifts that still need people stay, to be filled.
+  // With locations chosen, only the shifts there.
   const shown: ScheduleDto | undefined =
-    schedule.data && chosen.size > 0
+    schedule.data && (chosen.size > 0 || chosenPlaces.size > 0)
       ? {
           ...schedule.data,
           shifts: schedule.data.shifts.filter(
-            (s) => shiftStatus(s) !== 'filled' || s.assignments.some((a) => chosen.has(a.employeeId)),
+            (s) =>
+              (chosen.size === 0 || shiftStatus(s) !== 'filled' || s.assignments.some((a) => chosen.has(a.employeeId))) &&
+              (chosenPlaces.size === 0 || chosenPlaces.has(s.locationId)),
           ),
-          absences: schedule.data.absences.filter((a) => chosen.has(a.employeeId)),
+          absences: chosen.size > 0 ? schedule.data.absences.filter((a) => chosen.has(a.employeeId)) : schedule.data.absences,
         }
       : schedule.data;
 
@@ -101,7 +110,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const unfilledCount = shown?.shifts.filter((s) => shiftStatus(s) !== 'filled').length ?? 0;
   // With nothing unfilled the button is gone, so the filter must not keep hiding every shift.
   const showOnlyUnfilled = canFilter && onlyUnfilled && unfilledCount > 0;
-  const scope = autofillScope(params.range, params.date, params.focus, toDateString(new Date()));
+  const scope = autofillScope(params.range, params.date, focus, toDateString(new Date()), places);
   const label = params.range === 'week' ? weekLabel(params.date) : monthLabel(params.date);
   const clearCount = clearableShifts(shown?.shifts ?? [], scope, people).length;
   const absentCount = absentEmployeeIds(shown?.absences ?? [], params.range, params.date).size;
@@ -160,6 +169,7 @@ export function CalendarPage({ me }: { me: UserDto }) {
           onAbsenceClick={setOpenAbsence}
           onMarkAbsent={isManager ? markAbsent : undefined}
           people={people}
+          places={places}
           sort={params.sort}
           onSort={(sort) => params.set({ sort })}
           order={rowOrder}
@@ -177,10 +187,10 @@ export function CalendarPage({ me }: { me: UserDto }) {
         <MonthGrid
           view={params.view}
           date={params.date}
-          focus={params.focus}
+          focus={focus}
           schedule={shown}
           people={people}
-          locations={locations.data}
+          locations={places.length > 0 ? locations.data.filter((l) => chosenPlaces.has(l.id)) : locations.data}
           employees={employees.data}
           me={me}
           onlyUnfilled={showOnlyUnfilled}

@@ -103,6 +103,20 @@ describe('POST /api/autofill/preview', () => {
     expect(result.places.map((p) => p.shiftId)).toEqual([wanted.id]);
   });
 
+  it('limits to the chosen locations when asked', async () => {
+    const hall = await makeLocation('City Hall');
+    const library = await makeLocation('Library');
+    const depot = await makeLocation('Depot');
+    await makeEmployee('Ann');
+    const first = await makeShift(hall.id, '2026-12-09', '06:00', '07:00');
+    const second = await makeShift(library.id, '2026-12-09', '08:00', '09:00');
+    await makeShift(depot.id, '2026-12-09', '10:00', '11:00');
+
+    const result = await preview({ ...WEEK, locationIds: [hall.id, library.id] });
+
+    expect(result.places.map((p) => p.shiftId)).toEqual([first.id, second.id]);
+  });
+
   it('says when no one is available', async () => {
     const hall = await makeLocation('City Hall');
     const ann = await makeEmployee('Ann');

@@ -284,6 +284,36 @@ describe('CalendarPage, autofill', () => {
     expect(await screen.findByRole('status', { name: 'Loading the calendar' })).toBeInTheDocument();
   });
 
+  describe('filtering by location', () => {
+    const cardIds = () => [...document.querySelectorAll('[data-shift-id]')].map((c) => Number(c.getAttribute('data-shift-id')));
+
+    it('shows only the chosen locations in the Location view, and keeps them in the address', async () => {
+      open('/?date=2026-12-01');
+      await screen.findByRole('table');
+      await userEvent.click(screen.getByRole('button', { name: 'Locations: All locations' }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Valkea' }));
+
+      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Valkea']);
+      expect(cardIds()).toEqual([12, 15]);
+      expect(screen.getByRole('button', { name: 'Locations: Valkea' })).toBeInTheDocument();
+    });
+
+    it('autofills only the chosen locations', async () => {
+      setToday('2026-12-01');
+      const fake = open('/?date=2026-12-01&places=1');
+      await userEvent.click(await screen.findByRole('button', { name: 'Autofill' }));
+      const previews = fake.mock.calls.filter(([url]) => String(url) === '/api/autofill/preview');
+      expect(JSON.parse(String(previews[0]![1]!.body))).toEqual({ from: '2026-12-01', to: '2026-12-06', locationIds: [1] });
+    });
+
+    it('is not offered in the Employee view, where it changes nothing', async () => {
+      open('/?date=2026-12-01&view=employee&places=1');
+      await screen.findByRole('table');
+      expect(screen.queryByRole('button', { name: /^Locations/ })).not.toBeInTheDocument();
+      expect(cardIds()).toContain(15);
+    });
+  });
+
   describe('filtering by employee', () => {
     const cards = () => [...document.querySelectorAll('[data-shift-id]')].map((c) => Number(c.getAttribute('data-shift-id')));
     const people = () => screen.getAllByRole('rowheader').map((h) => h.textContent);

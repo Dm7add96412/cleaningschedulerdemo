@@ -47,6 +47,8 @@ export interface ClearScope {
   from: string;
   to: string;
   locationId?: number;
+  /** Only these locations, as the calendar's location filter chooses; all of them when left out. */
+  locationIds?: number[];
   /** Only these people's assignments; all of them when left out. */
   employeeIds?: number[];
 }
@@ -65,6 +67,7 @@ export async function clearAssignments(scope: ClearScope, today: string): Promis
       and(
         between(shifts.date, from, scope.to),
         scope.locationId === undefined ? undefined : eq(shifts.locationId, scope.locationId),
+        scope.locationIds === undefined ? undefined : inArray(shifts.locationId, scope.locationIds),
       ),
     );
   const removed = await db

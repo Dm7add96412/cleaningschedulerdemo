@@ -10,7 +10,12 @@ import { applyAutofill, previewAutofill } from '../services/autofill';
 const MAX_DAYS = 42;
 
 const previewBody = z
-  .object({ from: calendarDate, to: calendarDate, locationId: id.optional() })
+  .object({
+    from: calendarDate,
+    to: calendarDate,
+    locationId: id.optional(),
+    locationIds: z.array(id).min(1).max(500).optional(),
+  })
   .refine(({ from, to }) => to >= from, { message: 'must not be before "from"', path: ['to'], abort: true })
   .refine(({ from, to }) => to <= addDays(from, MAX_DAYS - 1), {
     message: `the range can be at most ${MAX_DAYS} days`,

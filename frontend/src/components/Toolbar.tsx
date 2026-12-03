@@ -4,6 +4,7 @@ import type { EmployeeDto, LocationDto } from '@shared/dto';
 import { monthLabel, step, toDateString, weekDatesLabel, weekNumberLabel, type Range } from '../lib/calendar';
 import { DatePicker } from './DatePicker';
 import { EmployeeFilter } from './EmployeeFilter';
+import { LocationFilter } from './LocationFilter';
 import type { CalendarParams } from '../state/useCalendarParams';
 import styles from './Toolbar.module.css';
 import { WarningSign } from './WarningSign';
@@ -58,7 +59,16 @@ function Segmented<T extends string>(props: {
 export function Toolbar({ params, locations, employees, unfilled, absent, autofill, clear }: Props) {
   // With people chosen, the Employee month offers only them: anyone else's month would be empty.
   const chosen = employees.filter((e) => params.people.includes(e.id));
-  const choices = params.view === 'location' ? locations : chosen.length > 0 ? chosen : employees;
+  // Likewise, with locations chosen, the Location month offers only them.
+  const chosenPlaces = locations.filter((l) => params.places.includes(l.id));
+  const choices =
+    params.view === 'location'
+      ? chosenPlaces.length > 0
+        ? chosenPlaces
+        : locations
+      : chosen.length > 0
+        ? chosen
+        : employees;
   const focus = choices.some((c) => c.id === params.focus) ? params.focus : 'all';
   const unit = params.range === 'week' ? 'week' : 'month';
   const [picking, setPicking] = useState(false);
@@ -87,6 +97,10 @@ export function Toolbar({ params, locations, employees, unfilled, absent, autofi
       )}
 
       <EmployeeFilter employees={employees} chosen={params.people} onChange={(people) => params.set({ people })} />
+
+      {params.view === 'location' && (
+        <LocationFilter locations={locations} chosen={params.places} onChange={(places) => params.set({ places })} />
+      )}
 
       {unfilled && (
         <button type="button" className={styles.chip} aria-pressed={unfilled.active} onClick={unfilled.toggle}>

@@ -1,4 +1,4 @@
-import { and, asc, between, count, eq, TransactionRollbackError } from 'drizzle-orm';
+import { and, asc, between, count, eq, inArray, TransactionRollbackError } from 'drizzle-orm';
 import type { AssignmentDto, AutofillConflictDto, AutofillPlaceDto, AutofillPreviewDto } from '@shared/dto';
 import { db, type Executor } from '../db/client';
 import { assignments, shifts, users } from '../db/schema';
@@ -10,6 +10,8 @@ export interface AutofillScope {
   from: string;
   to: string;
   locationId?: number;
+  /** Only these locations, as the calendar's location filter chooses; all of them when left out. */
+  locationIds?: number[];
 }
 
 export interface AutofillRow {
@@ -40,6 +42,7 @@ export async function previewAutofill(scope: AutofillScope, today: string): Prom
           and(
             between(shifts.date, from, scope.to),
             scope.locationId === undefined ? undefined : eq(shifts.locationId, scope.locationId),
+            scope.locationIds === undefined ? undefined : inArray(shifts.locationId, scope.locationIds),
           ),
         )
         .orderBy(asc(shifts.date), asc(shifts.startTime), asc(shifts.locationId), asc(shifts.id));

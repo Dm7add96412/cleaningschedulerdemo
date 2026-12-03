@@ -60,6 +60,21 @@ describe('POST /api/assignments/clear', () => {
     expect(await remaining()).toEqual([bens.id, elsewhere.id].sort((a, b) => a - b));
   });
 
+  it('keeps to the chosen locations', async () => {
+    const hall = await makeLocation('City Hall');
+    const mall = await makeLocation('Valkea');
+    const depot = await makeLocation('Depot');
+    const ann = await makeEmployee('Ann');
+    await assign((await makeShift(hall.id, '2026-12-10', '06:00', '07:00')).id, ann.id);
+    await assign((await makeShift(mall.id, '2026-12-10', '08:00', '09:00')).id, ann.id);
+    const kept = await assign((await makeShift(depot.id, '2026-12-10', '10:00', '11:00')).id, ann.id);
+
+    const res = await manager.post('/api/assignments/clear').send({ ...WEEK, locationIds: [hall.id, mall.id] });
+
+    expect(res.body).toEqual({ clearedShifts: 2 });
+    expect(await remaining()).toEqual([kept.id]);
+  });
+
   it('refuses a range longer than six weeks', async () => {
     const res = await manager.post('/api/assignments/clear').send({ from: '2026-12-01', to: '2027-02-01' });
     expect(res.status).toBe(400);

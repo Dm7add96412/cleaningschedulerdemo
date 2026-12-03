@@ -11,6 +11,8 @@ export interface CalendarState {
   focus: 'all' | number;
   /** Only these employees' shifts, and in the Employee view only their rows; empty is everyone. */
   people: number[];
+  /** The Location view: only these locations; empty is every location. */
+  places: number[];
   /** The Employee view's week: rows by name, or by hours. */
   sort: Sort;
 }
@@ -30,19 +32,21 @@ export function useCalendarParams(role: Role): CalendarParams {
   const [search, setSearch] = useSearchParams();
   const date = search.get('date');
   const focus = Number(search.get('focus'));
+  const ids = (name: string) => [
+    ...new Set(
+      (search.get(name) ?? '')
+        .split(',')
+        .map(Number)
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
   const state: CalendarState = {
     view: oneOf(search.get('view'), ['location', 'employee'], role === 'manager' ? 'location' : 'employee'),
     range: oneOf(search.get('range'), ['week', 'month'], 'week'),
     date: isDate(date) ? date : format(new Date(), 'yyyy-MM-dd'),
     focus: Number.isInteger(focus) && focus > 0 ? focus : 'all',
-    people: [
-      ...new Set(
-        (search.get('people') ?? '')
-          .split(',')
-          .map(Number)
-          .filter((id) => Number.isInteger(id) && id > 0),
-      ),
-    ],
+    people: ids('people'),
+    places: ids('places'),
     sort: oneOf(search.get('sort'), ['name', 'most', 'fewest'], 'name'),
   };
 
@@ -59,6 +63,7 @@ export function useCalendarParams(role: Role): CalendarParams {
         focus: String(next.focus),
         // Left out at their defaults, to keep the address short.
         ...(next.people.length > 0 && { people: next.people.join(',') }),
+        ...(next.places.length > 0 && { places: next.places.join(',') }),
         ...(next.sort !== 'name' && { sort: next.sort }),
       });
     },
