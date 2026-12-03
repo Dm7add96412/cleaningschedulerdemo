@@ -1,37 +1,29 @@
-import { useCallback, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { RowOrdersDto } from '@shared/dto';
+import { apiFetch } from '../api/client';
 
-/** The ids of the rows in the order the user dragged them into, kept in this browser. Null is the default order. */
-export function useRowOrder(name: string): [number[] | null, (order: number[] | null) => void] {
-  const key = `row-order:${name}`;
-  const [order, setOrder] = useState<number[] | null>(() => read(key));
-  // The view can change while the page stays: read the stored order again for the new key.
-  const [shownKey, setShownKey] = useState(key);
-  if (shownKey !== key) {
-    setShownKey(key);
-    setOrder(read(key));
-  }
-  const save = useCallback(
-    (next: number[] | null) => {
-      setOrder(next);
-      try {
-        if (next) localStorage.setItem(key, JSON.stringify(next));
-        else localStorage.removeItem(key);
-      } catch {
-        // Storage may be full or turned off: the order then lasts until the page is left.
-      }
+type RowView = keyof RowOrdersDto;
+
+/**
+ * The ids of the rows in the order the user dragged them into, kept on the server so it follows
+ * them to any browser. Null is the default order. A change shows at once and is then saved.
+ */
+export function useRowOrder(view: RowView): [number[] | null, (order: number[] | null) => void] {
+  const client = useQueryClient();
+  const orders = useQuery({ queryKey: ['row-orders'], queryFn: () => apiFetch<RowOrdersDto>('/api/row-orders') });
+  const save = useMutation({
+    mutationFn: (ids: number[] | null) =>
+      ids
+        ? apiFetch<void>(`/api/row-orders/${view}`, { method: 'PUT', body: JSON.stringify({ ids }) })
+        : apiFetch<void>(`/api/row-orders/${view}`, { method: 'DELETE' }),
+    onMutate: async (ids) => {
+      await client.cancelQueries({ queryKey: ['row-orders'] });
+      client.setQueryData<RowOrdersDto>(['row-orders'], (old) => ({ location: null, employee: null, ...old, [view]: ids }));
     },
-    [key],
-  );
-  return [order, save];
-}
-
-function read(key: string): number[] | null {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return Array.isArray(value) && value.every((v) => Number.isInteger(v)) ? (value as number[]) : null;
-  } catch {
-    return null;
-  }
+    // A failed save shows the order the server kept.
+    onError: () => client.invalidateQueries({ queryKey: ['row-orders'] }),
+  });
+  return [orders.data?.[view] ?? null, save.mutate];
 }
 
 /** The items in the stored order; any the order does not name keep their place after those it does. */

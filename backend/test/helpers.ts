@@ -3,9 +3,9 @@ import type { Express } from 'express';
 import request from 'supertest';
 import { db, pool } from '../src/db/client';
 import { isoWeekday } from '../src/lib/dates';
-import { absences, assignments, contractSlots, locations, shifts, users } from '../src/db/schema';
+import { absences, assignments, contractSlots, locations, rowOrders, shifts, users } from '../src/db/schema';
 
-const allTables = [users, locations, contractSlots, shifts, assignments, absences].map(getTableName);
+const allTables = [users, locations, contractSlots, shifts, assignments, absences, rowOrders].map(getTableName);
 
 /** Empties every table. Refuses to touch anything but a test database. */
 export async function resetDb(): Promise<void> {

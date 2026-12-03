@@ -15,6 +15,13 @@
       "when": 1796217665565,
       "tag": "0001_harsh_betty_brant",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796295651326,
+      "tag": "0002_row_orders",
+      "breakpoints": true
     }
   ]
 }

@@ -335,6 +335,23 @@ describe('WeekGrid, dragging rows', () => {
     expect(props.onReorder).toHaveBeenCalledWith([3, 4, 2]);
   });
 
+  it("marks one line where a person's rows would land: above the first going up, below the last going down", () => {
+    renderGrid({ view: 'employee', onReorder: vi.fn() });
+    const marks = () =>
+      rows().flatMap((r, i) =>
+        r.classList.contains('dropBefore') ? [`${i} above`] : r.classList.contains('dropAfter') ? [`${i} below`] : [],
+      );
+    // Rows: Anna 0-1, Mikko 2-3, Sanna 4-5.
+    const header = (i: number) => within(rows()[i]!).getByRole('rowheader');
+    fireEvent.dragStart(header(0), { dataTransfer: { setData: vi.fn() } });
+    fireEvent.dragOver(rows()[2]!, { dataTransfer: {} });
+    expect(marks()).toEqual(['3 below']);
+
+    fireEvent.dragStart(header(4), { dataTransfer: { setData: vi.fn() } });
+    fireEvent.dragOver(rows()[3]!, { dataTransfer: {} });
+    expect(marks()).toEqual(['2 above']);
+  });
+
   it('shows the rows of the employee view in the dragged order', () => {
     renderGrid({ view: 'employee', order: [4, 2, 3] });
     expect(rows().filter((_, i) => i % 2 === 0).map((r) => within(r).getByRole('rowheader').textContent)).toEqual([

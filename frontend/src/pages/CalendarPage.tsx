@@ -33,8 +33,8 @@ export function CalendarPage({ me }: { me: UserDto }) {
   const schedule = useSchedule(from, to);
   const locations = useLocations();
   const employees = useEmployees();
-  // The rows' dragged order, for each view and user, kept in this browser.
-  const [rowOrder, setRowOrder] = useRowOrder(`${params.view}:${me.id}`);
+  // The order the user dragged the rows into, for each view, kept on the server.
+  const [rowOrder, setRowOrder] = useRowOrder(params.view);
   const [onlyUnfilled, setOnlyUnfilled] = useState(false);
   const [onlyAbsent, setOnlyAbsent] = useState(false);
   const isManager = me.role === 'manager';

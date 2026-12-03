@@ -8,6 +8,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -109,4 +110,17 @@ export const absences = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check('absences_end_not_before_start', sql`${t.endDate} >= ${t.startDate}`)],
+);
+
+/** The order a user dragged the calendar's rows into, for each view: location or person ids. */
+export const rowOrders = pgTable(
+  'row_orders',
+  {
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    view: text('view').notNull(),
+    ids: integer('ids').array().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.view] }), check('row_orders_view', sql`${t.view} in ('location', 'employee')`)],
 );

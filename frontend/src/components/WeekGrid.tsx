@@ -195,9 +195,12 @@ export function WeekGrid(props: Props) {
     setDragged(null);
     setOver(null);
   };
-  const dropMark = (id: number) => {
-    if (dragged === null || over !== id || dragged === id) return undefined;
-    return shownIds.indexOf(dragged) < shownIds.indexOf(id) ? styles.dropAfter : styles.dropBefore;
+  /** One line where the dragged row would land: above the target's first row, or below its last. */
+  const dropMark = (row: Row) => {
+    if (dragged === null || over !== row.id || dragged === row.id) return undefined;
+    const down = shownIds.indexOf(dragged) < shownIds.indexOf(row.id);
+    if (down) return row.part === 'Morning' ? undefined : styles.dropAfter;
+    return row.part === 'Evening' ? undefined : styles.dropBefore;
   };
 
   if (view === 'employee' && props.onlyAbsent && rows.length === 0) {
@@ -258,7 +261,7 @@ export function WeekGrid(props: Props) {
               row.part === 'Evening' && styles.second,
               row.tint && styles.tinted,
               dragged === row.id && styles.dragging,
-              dropMark(row.id),
+              dropMark(row),
             ]
               .filter(Boolean)
               .join(' ')}

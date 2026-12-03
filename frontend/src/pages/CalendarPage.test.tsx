@@ -10,6 +10,7 @@ const routes = {
   'GET /api/schedule': { body: schedule },
   'GET /api/locations': { body: locations },
   'GET /api/employees': { body: employees },
+  'GET /api/row-orders': { body: { location: null, employee: null } },
   'GET /api/shifts/13/suggestions': { body: [] },
   'POST /api/autofill/preview': { body: { places: [] } },
   'GET /api/absences/preview': { body: [schedule.shifts[0]] },
@@ -253,6 +254,22 @@ describe('CalendarPage, autofill', () => {
     setToday('2026-12-10');
     open('/?date=2026-12-01');
     expect(await screen.findByRole('button', { name: 'Clear all shifts' })).toBeDisabled();
+  });
+
+  it("shows the rows in the user's order from the server, and Reset clears it there", async () => {
+    const fake = open('/?date=2026-12-01', manager, {
+      'GET /api/row-orders': { body: { location: [2, 1], employee: null } },
+      'DELETE /api/row-orders/location': { status: 204 },
+    });
+    await screen.findByRole('table');
+    await vi.waitFor(() =>
+      expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Valkea', 'City Hall']),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['City Hall', 'Valkea']);
+    expect(fake.mock.calls.some(([url, init]) => String(url) === '/api/row-orders/location' && init?.method === 'DELETE')).toBe(true);
   });
 
   it('shows a spinner while the calendar loads', async () => {

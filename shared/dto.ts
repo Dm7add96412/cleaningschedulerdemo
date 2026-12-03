@@ -38,3 +38,5 @@ export interface PlannerPeriodsDto { weeks: PeriodDto[]; months: PeriodDto[]; ne
 export interface PlannerPreviewDto { previousHours: { employeeId: number; hours: number }[]; places: AutofillPlaceDto[] }
 /** The dates that have a shift still short of people. */
 export interface OpenDaysDto { dates: string[] }
+/** The order the user dragged the calendar's rows into in each view: location or person ids; null is the default. */
+export interface RowOrdersDto { location: number[] | null; employee: number[] | null }
